@@ -4,7 +4,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Archive, ArchiveRestore, Check, CircleCheck, CircleSlash, Clock, Database, Eye, Globe, Loader2, PauseCircle, PowerOff, ShieldCheck, Star, StarOff, Trash2, TriangleAlert, Users, Wallet, X } from 'lucide-react';
-import { onLive, runTool } from '../../lib/api';
+import { onLive, readTool, reportLoad, runTool } from '../../lib/api';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { act, Badge, Button, cx, HoldButton, Input, Modal, timeAgo, StatusMark, Form } from '../../ui';
 import { plainError } from '../../lib/words';
@@ -20,10 +20,11 @@ export const ARCHIVED_WORDS = 'Archived: Unit7 won’t watch, alert on or change
 // --- the archived list, shared by every page: one fetch, refreshed when something is archived or deleted ------------
 let rows: ArchivedRow[] = [];
 let loaded = false, loading: Promise<void> | null = null;
+const KEY = {}; // its place in the "didn't load" banner
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 function load() {
-  loading ??= runTool('asset.archived').then((r) => { if (r.status === 'ok') { rows = r.output as ArchivedRow[]; loaded = true; tell(); } }).catch(() => {}).finally(() => { loading = null; });
+  loading ??= readTool<ArchivedRow[]>('asset.archived', {}, { key: KEY, retry: load, has: loaded }).then((out) => { if (out) { rows = out; loaded = true; tell(); } }).finally(() => { loading = null; });
   return loading;
 }
 let offLive: (() => void) | undefined;
@@ -31,7 +32,7 @@ function subscribe(f: () => void) {
   subs.add(f);
   if (!loaded) void load();
   offLive ??= onLive((e) => { if (/^asset\.(archived|unarchived|deleted)$/.test(e.type)) void load(); });
-  return () => { subs.delete(f); };
+  return () => { subs.delete(f); if (!subs.size) reportLoad(KEY); }; // no page shows it now: no banner for it either
 }
 let snap = { rows, loaded };
 const snapshot = () => (snap.rows === rows && snap.loaded === loaded ? snap : (snap = { rows, loaded }));

@@ -40,7 +40,7 @@ export function CoolifyServers({ serverId, uuid, human, className }: { serverId:
         <p className="rounded-tile bg-raised px-3.5 py-2.5 text-[12.5px] text-ink-2"><span className="font-medium text-ink">Can’t run on more servers yet:</span> {data.refusal.reason}{data.refusal.fix && <> {data.refusal.fix}</>}</p>
       ) : human && data.candidates.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <Select value={pick ?? ''} onChange={setTo} options={data.candidates.map((c) => ({ value: c.uuid, label: c.name }))} className="min-w-[160px]" />
+          <Select label={'Server'} value={pick ?? ''} onChange={setTo} options={data.candidates.map((c) => ({ value: c.uuid, label: c.name }))} className="min-w-[160px]" />
           <HoverCard content={<p className="max-w-[240px] text-[12.5px] text-ink-2">Coolify builds it once, pushes it to {data.app.image ?? 'its registry image'}, and every server pulls that same image.</p>}>
             <Button size="sm" variant="soft" icon={<Plus size={13} />} loading={busy} onClick={() => add()}>Run it there too</Button>
           </HoverCard>

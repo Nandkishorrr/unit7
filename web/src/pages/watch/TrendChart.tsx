@@ -180,7 +180,7 @@ export function TrendsView({ data, range, onRange, compact, initialScope }: { da
             </button>
           ); })}
         </div>
-        {data.series.length > 1 && <Select value={s.scope} onChange={setScope} options={data.series.map((x) => ({ value: x.scope, label: x.scope === 'server' ? 'Whole server' : x.name }))} className="h-9 max-w-[220px]" />}
+        {data.series.length > 1 && <Select label={'Show'} value={s.scope} onChange={setScope} options={data.series.map((x) => ({ value: x.scope, label: x.scope === 'server' ? 'Whole server' : x.name }))} className="h-9 max-w-[220px]" />}
         {onRange && <span className="ml-auto"><ChipSelect label="Time range" value={range ?? data.range} onChange={(v) => onRange(v as Range)} options={[{ value: '6h', label: '6h' }, { value: '24h', label: '24h' }, { value: '7d', label: '7d' }, { value: '30d', label: '30d' }]} /></span>}
       </div>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

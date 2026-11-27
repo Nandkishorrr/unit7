@@ -137,12 +137,12 @@ export function FilesPage({ me }: { me: Me }) {
           <div className="flex flex-wrap items-center gap-2">
             <label className="w-full sm:w-auto">
               <span className="sr-only">Server</span>
-              <Select className="w-full sm:w-[220px]" value={serverId} onChange={(v) => go({ server: v, part: '', container: '', path: '' })} options={[...(serverId ? [] : [{ value: '', label: 'Pick a server' }]), ...servers.map((s) => ({ value: s.id, label: s.name }))]} />
+              <Select label={'Server'} className="w-full sm:w-[220px]" value={serverId} onChange={(v) => go({ server: v, part: '', container: '', path: '' })} options={[...(serverId ? [] : [{ value: '', label: 'Pick a server' }]), ...servers.map((s) => ({ value: s.id, label: s.name }))]} />
             </label>
             {serverId && (
               <label className="w-full sm:w-auto">
                 <span className="sr-only">Server or app</span>
-                <Select className="w-full sm:w-[280px]" value={picked} onChange={(v) => { const [p = '', c = ''] = v.split('|'); go({ part: p, container: c, path: '' }); }} options={apps.some((a) => a.value === picked) ? apps : [...apps, { value: picked, label: container || part }]} />
+                <Select label={'Server or app'} className="w-full sm:w-[280px]" value={picked} onChange={(v) => { const [p = '', c = ''] = v.split('|'); go({ part: p, container: c, path: '' }); }} options={apps.some((a) => a.value === picked) ? apps : [...apps, { value: picked, label: container || part }]} />
               </label>
             )}
             {list?.places?.map((p) => <button key={p} type="button" onClick={() => go({ path: p })} className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[12.5px] font-medium text-ink-2 transition hover:border-line-strong hover:text-ink" title="Where this app keeps stored data"><HardDrive size={14} className="shrink-0" /><span className="truncate">{p}</span></button>)}

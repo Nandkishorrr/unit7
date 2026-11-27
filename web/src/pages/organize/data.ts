@@ -2,7 +2,7 @@
 // page changes), the client the person picked to filter by (remembered on this computer), and the shapes map.get and
 // group.suggest send.
 import { useSyncExternalStore } from 'react';
-import { onLive, runTool } from '../../lib/api';
+import { onLive, readTool, reportLoad, runTool } from '../../lib/api';
 
 export type Health = 'ok' | 'warn' | 'bad';
 export interface Cost { currency: string; amount: number }
@@ -32,9 +32,10 @@ export const initials = (name: string) => name.split(/\s+/).filter(Boolean).map(
 let list: ClientList | undefined;
 let loading: Promise<void> | null = null;
 const subs = new Set<() => void>();
+const BANNER = {}; // its place in the "didn't load" banner
 const tell = () => subs.forEach((f) => f());
 export function reloadClients() {
-  loading ??= runTool('client.list').then((r) => { if (r.status === 'ok') { list = r.output as ClientList; ids = undefined; tell(); } }).catch(() => {}).finally(() => { loading = null; });
+  loading ??= readTool<ClientList>('client.list', {}, { key: BANNER, retry: reloadClients, has: !!list }).then((out) => { if (out) { list = out; ids = undefined; tell(); } }).finally(() => { loading = null; });
   return loading;
 }
 const touches = (e: { type: string; data?: any }) => /^(client|group|status)\./.test(e.type) || (/^action\./.test(e.type) && /^(client|group)\./.test(String(e.data?.tool ?? '')));
@@ -43,7 +44,7 @@ function subscribe(f: () => void) {
   subs.add(f);
   if (!list) void reloadClients();
   offLive ??= onLive((e) => { if (!e.live && touches(e)) void reloadClients(); });
-  return () => { subs.delete(f); };
+  return () => { subs.delete(f); if (!subs.size) reportLoad(BANNER); }; // no page shows it now: no banner for it either
 }
 export const useClients = () => useSyncExternalStore(subscribe, () => list);
 

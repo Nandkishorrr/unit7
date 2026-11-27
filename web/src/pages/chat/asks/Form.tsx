@@ -52,7 +52,7 @@ export function Form({ spec, askId, busy, error, send }: KindProps<'form'>) {
                   ))}
                 </div>
               ) : f.type === 'select' ? (
-                <Select value={v} onChange={(x) => set(f.id, x)} options={[{ value: '', label: f.placeholder ?? 'Choose…' }, ...f.options!.map((o) => ({ value: o, label: o }))]} className="w-full" />
+                <Select label={f.label} value={v} onChange={(x) => set(f.id, x)} options={[{ value: '', label: f.placeholder ?? 'Choose…' }, ...f.options!.map((o) => ({ value: o, label: o }))]} className="w-full" />
               ) : (
                 <div className="relative">
                   <Input id={id} name={f.id} value={v} onChange={(e) => set(f.id, e.target.value)} placeholder={f.placeholder} aria-invalid={!!err || undefined} aria-describedby={err ? `${id}-err` : f.type === 'secret' ? `${id}-hint` : undefined}

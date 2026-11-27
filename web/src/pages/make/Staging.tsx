@@ -209,7 +209,7 @@ function TestKey({ k, project, value, onChange }: { k: string; project: string; 
   return (
     <div className="mt-2.5 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Select className="min-w-0 flex-1" value={REF.test(value) ? value : 'test'} onChange={onChange} options={options} />
+        <Select label={'Which value'} className="min-w-0 flex-1" value={REF.test(value) ? value : 'test'} onChange={onChange} options={options} />
         {!adding && <Button size="sm" variant="ghost" icon={<Plus size={14} />} onClick={() => setAdding(true)}>New test key</Button>}
       </div>
       {adding && (

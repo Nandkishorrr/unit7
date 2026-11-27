@@ -29,7 +29,7 @@ function Setup({ serviceId, name, onDone }: { serviceId: string; name: string; o
       {options.length ? (
         <>
           <label className="min-w-[180px] flex-1 text-[12.5px] text-muted">On which server
-            <Select value={chosen ?? ''} onChange={setServer} options={options.map((o) => ({ value: o.serverId, label: `${o.name}${o.ready ? '' : ' (Unit7 prepares it first)'}` }))} className="mt-1 w-full" />
+            <Select label={'On which server'} value={chosen ?? ''} onChange={setServer} options={options.map((o) => ({ value: o.serverId, label: `${o.name}${o.ready ? '' : ' (Unit7 prepares it first)'}` }))} className="mt-1 w-full" />
           </label>
           <div className="text-[12.5px] text-muted"><p className="mb-1">Copy its data every</p><ChipSelect label="Copy its data every" value={hours} onChange={setHours} options={['2', '6', '12', '24'].map((h) => ({ value: h, label: `${h} h` }))} /></div>
           <Button variant="dark" icon={<LifeBuoy size={15} />} loading={busy} onClick={() => go()}>Keep a warm copy</Button>

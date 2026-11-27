@@ -204,7 +204,7 @@ function Move({ serverId, others }: { serverId: string; others: { id: string; na
       <p className="mt-2 text-[13px] text-muted">Copies Coolify’s data, volumes and databases to an empty server. This one keeps running, untouched. The switch is yours, one step at a time.</p>
       {!others.length ? <p className="mt-4 text-[13px] text-muted">Add the new server first. It has to be empty.</p> : (
         <div className="mt-4 flex flex-wrap items-end gap-2">
-          <div className="min-w-[200px] flex-1"><Field label="The new server"><Select className="w-full" value={to} onChange={(v) => { setTo(v); setPlan(null); setMoved(null); }} options={others.map((o) => ({ value: o.id, label: o.name }))} /></Field></div>
+          <div className="min-w-[200px] flex-1"><Field label="The new server"><Select label={'The new server'} className="w-full" value={to} onChange={(v) => { setTo(v); setPlan(null); setMoved(null); }} options={others.map((o) => ({ value: o.id, label: o.name }))} /></Field></div>
           <Button loading={busy && !plan} onClick={() => look()}>See the plan</Button>
         </div>
       )}

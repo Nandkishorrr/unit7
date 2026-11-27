@@ -95,7 +95,7 @@ export function AutopilotPage({ me }: { me: Me }) {
                   <h3 className="text-[16px] font-medium tracking-[-0.015em]">{p}</h3>
                 </div>
                 {/* two environments share the row; three or more get a column each */}
-                <div className={cx('grid gap-3 md:grid-cols-2', d.environments.filter((e) => e.project === p).length > 2 && 'xl:grid-cols-3')}>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(22rem,100%),1fr))] gap-3">{/* as many as fit beside the sidebar: the five-step dial needs about 22rem */}
                   {d.environments.filter((e) => e.project === p).map((e) => <EnvLevel key={e.id} e={e} admin={admin} reload={v.reload} />)}
                 </div>
               </Card>
@@ -212,7 +212,7 @@ function EnvLevel({ e, admin, reload }: { e: Env; admin: boolean; reload: () => 
               {!!e.earn && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[12.5px]">
                   <span className="text-muted">Highest level</span>
-                  <Select value={String(cap)} onChange={async (val) => { if (await act('environment.earn', { environmentId: e.id, on: true, cap: Number(val) })) reload(); }}
+                  <Select label={'Highest level'} value={String(cap)} onChange={async (val) => { if (await act('environment.earn', { environmentId: e.id, on: true, cap: Number(val) })) reload(); }}
                     options={LEVELS.slice(1).map((l, i) => ({ value: String(i + 1), label: `${i + 1} · ${l.name}` }))} />
                   {e.earn_note && <span className="text-muted">Last change: {tidy(e.earn_note)} ({timeAgo(e.earn_changed_at)})</span>}
                 </div>
@@ -269,7 +269,7 @@ function BudgetCard({ b, admin, reload }: { b: View['budget']; admin: boolean; r
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <Field label="Monthly budget"><Input type="number" min={0} inputMode="decimal" defaultValue={b.monthly ?? ''} placeholder="No limit"
               onBlur={(e) => { const n = e.target.value === '' ? null : Number(e.target.value); if (n !== b.monthly) void set({ monthly: n }); }} /></Field>
-            <Field label="Currency"><div><Select className="w-full sm:w-28" value={b.currency} onChange={(c) => void set({ currency: c })} options={['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD', 'JPY'].map((c) => ({ value: c, label: c }))} /></div></Field>
+            <Field label="Currency"><div><Select label={'Currency'} className="w-full sm:w-28" value={b.currency} onChange={(c) => void set({ currency: c })} options={['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD', 'JPY'].map((c) => ({ value: c, label: c }))} /></div></Field>
           </div>
           <div>
             <p className="text-[13px] font-medium text-ink-2">When the budget runs out</p>
@@ -357,7 +357,7 @@ function RotationCard({ rotation, admin, reload }: { rotation: View['rotation'];
           <div key={k} className="py-3.5">
             <div className="flex items-center gap-3">
               <p className="min-w-0 flex-1 text-[14px] font-medium">{label}</p>
-              {admin ? <Select value={String(rotation[k])} onChange={async (val) => { if (await act('secrets.rotation', { [k]: Number(val) }, { success: 'Saved' })) reload(); }}
+              {admin ? <Select label={`How often: ${label}`} value={String(rotation[k])} onChange={async (val) => { if (await act('secrets.rotation', { [k]: Number(val) }, { success: 'Saved' })) reload(); }}
                 options={[0, 30, 60, 90, 180, 365].map((n) => ({ value: String(n), label: n === 90 ? `${every(n)} (recommended)` : every(n) }))} /> : <Badge>{every(rotation[k])}</Badge>}
             </div>
             <p className="mt-1 text-[12.5px] text-muted">{hint}</p>
@@ -379,7 +379,7 @@ function AutoSyncCard({ a, admin, reload }: { a: AutoSync; admin: boolean; reloa
       <div className="mt-2 py-3.5">
         <label className="flex items-center gap-3">
           <span className="min-w-0 flex-1 text-[14px] font-medium">Auto-sync</span>
-          {admin ? <Select value={a.every} onChange={async (val) => { if (await act('sync.schedule', { every: val }, { success: 'Saved' })) reload(); }} options={AUTO_SYNC} /> : <Badge>{label}</Badge>}
+          {admin ? <Select label={'Auto-sync'} value={a.every} onChange={async (val) => { if (await act('sync.schedule', { every: val }, { success: 'Saved' })) reload(); }} options={AUTO_SYNC} /> : <Badge>{label}</Badge>}
         </label>
         <p className="mt-1 text-[12.5px] text-muted">{a.lastSyncAt ? `Synced ${timeAgo(a.lastSyncAt)}${next ? ` · ${next}` : ''}` : 'Not synced yet'}</p>
       </div>

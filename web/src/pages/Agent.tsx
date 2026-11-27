@@ -319,7 +319,7 @@ export function Composer({ chat, items = [], starters = STARTERS, next = [] }: {
           </span>
         ) : <span className="flex-1" />}
         {/* (not there at all beside the starters, which would lose its room) */}
-        <span className={cx('hidden text-[12px] text-faint transition-opacity', !starting && 'md:block', text ? 'opacity-100' : 'opacity-0')}>Enter to send · Shift+Enter for a new line</span>
+        <span className={cx('hidden min-w-0 shrink-[100] truncate text-[12px] text-faint transition-opacity', !starting && 'md:block', text ? 'opacity-100' : 'w-0 opacity-0')}>{/* gives way before the picker does; no room at all while it's invisible */}Enter to send · Shift+Enter for a new line</span>
         {chat.running && !chat.stalled && !flying
           ? <Button type="button" size="md" variant="dark" className="animate-pop" onClick={chat.stop} title="Stop (Esc)" icon={<Square size={12} fill="currentColor" />}>Stop</Button>
           : <button disabled={(!text.trim() || chat.running) && !flying} aria-label="Send" title="Send (Enter)"

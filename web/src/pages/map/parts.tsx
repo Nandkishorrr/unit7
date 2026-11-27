@@ -1,7 +1,7 @@
 // The map's shared pieces: its context, logos, chips, the little menu, and a domain's actions.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, AppWindow, ArrowRight, Boxes, CalendarClock, Database, Globe, HardDrive, Inbox, Layers, Lock, Mail, MoreHorizontal, Server, X } from 'lucide-react';
-import { act, Badge, Button, Dot, confirmDialog, cx, toast, stepAction, Form } from '../../ui';
+import { act, Badge, Button, Dot, confirmDialog, cx, toast, stepAction, Form, menuKeys, menuOpened } from '../../ui';
 import { runTool } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { tidy } from '../../lib/words';
@@ -102,7 +102,7 @@ export function Menu({ label, items, className, extra }: { label: string; items:
       <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
         className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-ink"><MoreHorizontal size={18} /></button>
       {open && (
-        <div role="menu" onClick={(e) => e.stopPropagation()} className="animate-pop absolute right-0 top-full z-30 mt-1 w-60 rounded-tile border border-line bg-surface p-1.5 shadow-float">
+        <div role="menu" ref={menuOpened} onKeyDown={menuKeys} onClick={(e) => e.stopPropagation()} className="animate-pop absolute right-0 top-full z-30 mt-1 w-60 rounded-tile border border-line bg-surface p-1.5 shadow-float">
           {list.map((i) => (
             <button key={i.label} role="menuitem" type="button" onClick={() => { setOpen(false); i.run(); }}
               className={cx('flex h-10 w-full items-center gap-2.5 rounded-control px-3 text-left text-[13.5px] transition hover:bg-raised', i.danger ? 'text-bad' : 'text-ink-2 hover:text-ink')}>

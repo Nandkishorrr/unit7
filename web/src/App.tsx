@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { api, onLive, startLive, stopLive, useApi, useConnected, useLoadFailures } from './lib/api';
 import { match, navigate, usePath } from './lib/router';
-import { A, Button, Dialog, Kbd, Modal, Prompts, Skeleton, Toaster, cx, promptDialog } from './ui';
+import { A, Button, Dialog, Kbd, Modal, Prompts, Skeleton, Toaster, cx, menuKeys, menuOpened, promptDialog } from './ui';
 import { askWords, verbAsks } from './lib/words';
 import { askOnHome, HelpPage } from './pages/Help';
 import { isDb } from './pages/kit';
@@ -574,7 +574,7 @@ function UserMenu({ me, connected }: { me: Me; connected: boolean }) {
         <ChevronDown size={15} className={cx('hidden text-muted transition-transform xl:block', open && 'rotate-180')} />
       </button>
       {open && (
-        <div role="menu" className="animate-pop absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-96px)] w-[290px] origin-top-right overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-2 shadow-float">
+        <div role="menu" ref={menuOpened} onKeyDown={menuKeys} className="animate-pop absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-96px)] w-[290px] origin-top-right overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-2 shadow-float">
           <div className="flex items-center gap-3 px-3 pb-3 pt-2">
             <Avatar name={me.user.name} size={40} />
             <div className="min-w-0">

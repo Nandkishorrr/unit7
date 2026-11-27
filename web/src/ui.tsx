@@ -1,5 +1,5 @@
 // Unit7's component kit. Small on purpose: every piece is used on more than one page.
-import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type AnchorHTMLAttributes, type FormHTMLAttributes, type CSSProperties } from 'react';
+import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type AnchorHTMLAttributes, type FormHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Check, Copy, Loader2, X, AlertTriangle, CircleCheck, Info, ShieldAlert, ChevronDown, ArrowUpRight, Search, Clock } from 'lucide-react';
 import { navigate, onLinkClick } from './lib/router';
 import { runTool, type ToolResult } from './lib/api';
@@ -75,7 +75,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
   <textarea ref={ref} className={cx('px-3.5 py-2.5', field, className)} {...rest} />
 ));
 
-export function Select({ value, onChange, options, className, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string; label?: string }) {
+export function Select({ value, onChange, options, className, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string; label: string }) {
   return (
     <span className={cx('relative inline-flex', className)}>
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cx('h-10 appearance-none pl-3.5 pr-9', field)}>
@@ -98,6 +98,18 @@ export function ChipSelect({ value, onChange, options, label }: { value: string;
     </span>
   );
 }
+
+// A menu answers the keys a native one does: up and down move between its items (wrapping), Home and End jump to the ends.
+// `menuOpened` puts focus on the first item when it opens, so the keys work from the start.
+const ITEMS = '[role^=menuitem]:not([aria-disabled=true])';
+export function menuKeys(e: ReactKeyboardEvent<HTMLElement>) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+  e.preventDefault();
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(ITEMS)];
+  const i = all.indexOf(document.activeElement as HTMLElement);
+  all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+}
+export const menuOpened = (el: HTMLElement | null) => { el?.querySelector<HTMLElement>(ITEMS)?.focus(); };
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (

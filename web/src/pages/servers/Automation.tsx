@@ -199,7 +199,7 @@ export function RebootWindowCard({ serverId, name, className }: { serverId: stri
           </fieldset>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Starts at" hint="The server’s own clock"><Input type="time" required value={start} onChange={(e) => setStart(e.target.value)} /></Field>
-            <Field label="For"><Select className="flex w-full [&>select]:w-full" value={minutes} onChange={setMinutes} options={LENGTHS} /></Field>
+            <Field label="For"><Select label={'For'} className="flex w-full [&>select]:w-full" value={minutes} onChange={setMinutes} options={LENGTHS} /></Field>
           </div>
           {v.coolify && <p className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">Coolify runs here: its apps restart too, and come back by themselves.</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button><Button variant="primary" loading={busy} disabled={!days.length || !start}>Save</Button></div>

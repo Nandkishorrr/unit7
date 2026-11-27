@@ -157,7 +157,7 @@ function TeamTab({ me }: { me: Me }) {
                 <Avatar name={m.name} size={36} />
                 <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-medium">{m.name}{m.id === me.user.id && <span className="font-normal text-muted"> (you)</span>}</p><p className="truncate text-[12.5px] text-muted">{m.email}</p></div>
                 {admin && m.id !== me.user.id ? (
-                  <Select value={m.role} onChange={async (r) => { try { await api(`/api/members/${m.id}`, { method: 'PATCH', body: { role: r } }); toast('ok', `${m.name} is now ${role(r).toLowerCase()}`); data.reload(); } catch (e) { toast('bad', 'Couldn’t change that', tidy((e as Error).message)); } }}
+                  <Select label={`${m.name}’s role`} value={m.role} onChange={async (r) => { try { await api(`/api/members/${m.id}`, { method: 'PATCH', body: { role: r } }); toast('ok', `${m.name} is now ${role(r).toLowerCase()}`); data.reload(); } catch (e) { toast('bad', 'Couldn’t change that', tidy((e as Error).message)); } }}
                     options={['owner', 'admin', 'developer', 'readonly', 'auditor'].map((r) => ({ value: r, label: role(r) }))} />
                 ) : <Badge>{role(m.role)}</Badge>}
                 {admin && m.id !== me.user.id && <button type="button" aria-label={`Remove ${m.name}`} onClick={async () => { if (confirm(`Remove ${m.name}? They’re signed out of ${me.org.name} right away.`)) { try { const r = await api(`/api/members/${m.id}`, { method: 'DELETE' }); data.reload(); if (r.stillOn?.length) toast('warn', `${m.name} can still sign in to ${r.stillOn.map((x: { server: string }) => x.server).join(', ')}`, 'Take them off on each server’s Advanced tab. Unit7 doesn’t remove that by itself.'); } catch (e) { toast('bad', 'Couldn’t remove them', tidy((e as Error).message)); } } }} className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-bad"><Trash2 size={15} /></button>}
@@ -187,7 +187,7 @@ function TeamTab({ me }: { me: Me }) {
         ) : (
           <Form onSubmit={invite} className="space-y-4">
             <Field label="Email"><Input autoFocus required type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
-            <Field label="Role" hint={ROLES[f.role]?.[1]}><Select className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['developer', 'admin', 'readonly', 'auditor', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
+            <Field label="Role" hint={ROLES[f.role]?.[1]}><Select label={'Role'} className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['developer', 'admin', 'readonly', 'auditor', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
             {!!graph.data?.servers.length && (
               <Field label="Server access (optional)" hint="Their own user on the servers you tick, signing in with this key. Paste the one line from their .pub file.">
                 <Textarea rows={2} className="font-mono text-[12.5px]" value={access.key} onChange={(e) => setAccess({ ...access, key: e.target.value })} />
@@ -330,7 +330,7 @@ function AiAppsTab() {
         ) : (
           <Form onSubmit={create} className="space-y-4">
             <Field label="Name" hint="So you know which app is which."><Input autoFocus required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-            <Field label="Role" hint={ROLES[f.role]?.[1]}><Select className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['agent', 'developer', 'readonly', 'auditor', 'admin', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
+            <Field label="Role" hint={ROLES[f.role]?.[1]}><Select label={'Role'} className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['agent', 'developer', 'readonly', 'auditor', 'admin', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
             <Field label="Stops working after (days)" hint="Leave empty to keep it until you turn it off."><Input type="number" min={1} value={f.expiresDays} onChange={(e) => setF({ ...f, expiresDays: e.target.value })} /></Field>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setCreating(false)}>Cancel</Button><Button variant="primary">Make the key</Button></div>
           </Form>
@@ -408,7 +408,7 @@ function BackupsTab({ me }: { me: Me }) {
           <CardHeader tone="grad" icon={<Archive size={20} />} title={st.bucket ? 'Change the bucket' : 'Add a bucket'} sub="A copy outside this computer too." />
           <Form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); if (await act('backup.storage_connect', f, { success: 'Bucket connected. A test copy worked.' })) { setF({ ...f, secretKey: '' }); void load(); } }}>
             <Field label="Storage" hint={STORES[kind]!.how}>
-              <div><Select className="w-full" value={kind} onChange={(v) => { setKind(v); setF((x) => ({ ...x, endpoint: STORES[v]!.endpoint, region: STORES[v]!.region })); }}
+              <div><Select label={'Storage'} className="w-full" value={kind} onChange={(v) => { setKind(v); setF((x) => ({ ...x, endpoint: STORES[v]!.endpoint, region: STORES[v]!.region })); }}
                 options={[{ value: 'r2', label: 'Cloudflare R2 (no download fees)' }, { value: 'b2', label: 'Backblaze B2' }, { value: 's3', label: 'AWS S3' }, { value: 'spaces', label: 'DigitalOcean Spaces' }, { value: 'wasabi', label: 'Wasabi' }, { value: 'other', label: 'Other S3-compatible' }]} /></div>
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Briefcase, Check, Globe, Layers, Pencil, Sparkles, Unlink, X } from 'lucide-react';
 import { runTool } from '../../lib/api';
+import { useTool } from '../care/data';
 import { navigate, useQuery } from '../../lib/router';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { act, Badge, Button, confirmDialog, cx, Dot, Empty, Field, Input, Modal, PageHeader, Skeleton, Illustration, Form } from '../../ui';
@@ -23,12 +24,9 @@ const Stack = ({ ids, size = 18 }: { ids: string[]; size?: number }) => (
 // why each one belongs, kept with the product so its pop-up can say it
 const reasonsOf = (items: { key: string; reason: string }[]) => Object.fromEntries(items.map((i) => [i.key, i.reason.slice(0, 200)]));
 
-function useSuggested() {
-  const [s, setS] = useState<Suggested | null>(null);
-  const load = () => runTool('group.suggest').then((r) => { if (r.status === 'ok') setS(r.output as Suggested); }).catch(() => {});
-  useEffect(() => { void load(); }, []);
-  return { data: s, reload: load };
-}
+const NONE = {};
+// a load that fails says so above the page, with Try again (care/data.ts useTool), instead of looking like "no suggestions"
+const useSuggested = () => useTool<Suggested>('group.suggest', NONE);
 
 export function ProductsPage() {
   const { data, reload } = useSuggested();
@@ -75,7 +73,7 @@ export function ProductsPage() {
           </section>
         </div>
       )}
-      <GroupReview suggestion={review} data={data} onClose={closeReview} onDone={done} />
+      <GroupReview suggestion={review} data={data ?? null} onClose={closeReview} onDone={done} />
       <ProductModal product={product} onClose={() => setOpen(null)} onChanged={() => { void reload(); void reloadClients(); }} />
     </div>
   );

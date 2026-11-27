@@ -70,7 +70,7 @@ function Picked({ part, serverId }: { part: XPart; serverId: string }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <Card className="min-w-0 p-5 md:p-6 lg:col-span-5">
         <CardHeader icon={<Database size={19} />} title="Tables" sub={t?.note ?? (t ? `${t.tables.length} here. Row counts are estimates.` : 'What’s inside')} />
-        {(t?.databases.length ?? 0) > 1 && <div className="mt-3"><Field label="Database"><Select value={db || t?.database || t?.databases[0] || ''} onChange={setDb} options={t!.databases.map((d) => ({ value: d, label: d }))} /></Field></div>}
+        {(t?.databases.length ?? 0) > 1 && <div className="mt-3"><Field label="Database"><Select label={'Database'} value={db || t?.database || t?.databases[0] || ''} onChange={setDb} options={t!.databases.map((d) => ({ value: d, label: d }))} /></Field></div>}
         {err ? <p role="alert" className="mt-4 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p> : !t ? <Skeleton className="mt-4 h-40 rounded-tile" /> : !t.tables.length ? <p className="mt-4 text-[13px] text-muted">No tables yet.</p> : (
           <ul className="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto">
             {t.tables.map((x) => (
@@ -262,7 +262,7 @@ function ImportCard({ input, table, engine, onDone }: { input: Record<string, un
       <Form className="mt-3 space-y-3" onSubmit={go}>
         <input type="file" aria-label="The file to load" accept=".sql,.gz,.csv,.dump,.backup" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-[12.5px] text-ink-2 file:mr-3 file:h-8 file:rounded-full file:border-0 file:bg-raised file:px-3.5 file:text-[12.5px] file:font-medium file:text-ink" />
         {csv && <Field label="Into which table"><Input value={target} onChange={(e) => setName(e.target.value)} autoComplete="off" /></Field>}
-        <Field label="Where to"><Select value={into} onChange={setInto} options={[{ value: 'copy', label: 'A side copy (safest)' }, { value: 'live', label: 'The live database' }]} /></Field>
+        <Field label="Where to"><Select label={'Where to'} value={into} onChange={setInto} options={[{ value: 'copy', label: 'A side copy (safest)' }, { value: 'live', label: 'The live database' }]} /></Field>
         <p className="text-[12px] text-muted">{into === 'copy' ? 'The live one doesn’t change.' : 'A backup comes first, and it waits for your OK on Approvals.'}</p>
         <Button type="submit" variant="secondary" size="sm" icon={<Upload size={13} />} loading={busy} disabled={!file || (csv && !target)}>Load it</Button>
       </Form>

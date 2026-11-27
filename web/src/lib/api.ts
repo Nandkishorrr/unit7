@@ -179,3 +179,15 @@ export type ToolResult =
 
 export const runTool = (name: string, input: unknown = {}, o: { dryRun?: boolean; reason?: string } = {}) =>
   api<ToolResult>(`/api/tools/${name}`, { body: { input, ...o } });
+
+// A read for a list several pages share (a module-level store): the output, or undefined if it didn't come. A failure while
+// the store has nothing to show yet is said above the page with Try again, like useApi; a failed refresh of data already
+// on screen stays quiet. Call reportLoad(key) when the last page using the store goes away.
+export async function readTool<T>(name: string, input: Record<string, unknown>, o: { key: object; retry: () => unknown; has: boolean }): Promise<T | undefined> {
+  const failed = (message: string, signedOut?: boolean) => { if (!o.has) reportLoad(o.key, { message, retry: o.retry, signedOut }); return undefined; };
+  try {
+    const r = await runTool(name, input);
+    if (r.status === 'ok') { reportLoad(o.key); return r.output as T; }
+    return failed(r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : 'Waiting for approval');
+  } catch (e) { return failed((e as Error).message, (e as ApiError).status === 401); }
+}

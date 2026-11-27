@@ -4,6 +4,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Briefcase, Check, ChevronDown, ExternalLink, FileSpreadsheet, Globe, ImagePlus, Link2, Pencil, Plus, Power, RefreshCw, Trash2, Users, X } from 'lucide-react';
 import { runTool, useApi } from '../../lib/api';
+import { useTool } from '../care/data';
+
+const NONE = {};
 import { BrandLogo } from '../../brand/BrandLogo';
 import { A, act, Badge, Button, Card, confirmDialog, CopyButton, cx, Dot, Empty, Field, Illustration, Input, Modal, PageHeader, Skeleton, timeAgo, Form } from '../../ui';
 import { Menu, type MenuItem } from '../kit';
@@ -198,8 +201,8 @@ function MemberRow({ m, client }: { m: ClientMember; client: Client }) {
 }
 
 function ClientCosts({ client, month }: { client: Client; month?: string }) {
-  const [c, setC] = useState<Costs | null>(null);
-  useEffect(() => { let on = true; setC(null); runTool('client.costs', { clientId: client.id }).then((r) => { if (on && r.status === 'ok') setC(r.output as Costs); }).catch(() => {}); return () => { on = false; }; }, [client.id, client.cost.map((x) => x.amount).join()]);
+  // a failed load says so above the page instead of a skeleton for ever; useTool reloads when Unit7 records a change
+  const { data: c } = useTool<Costs>('client.costs', { clientId: client.id });
   const label = month ? new Date(`${month}-01`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : 'This month';
   return (
     <section>
@@ -301,8 +304,7 @@ function StatusPageSection({ client }: { client: Client }) {
 
 // --- giving things to a client --------------------------------------------------------------------------------------------------------------
 function AddToClient({ open, client, onClose }: { open: boolean; client: Client; onClose: () => void }) {
-  const [data, setData] = useState<{ groups: { id: string; name: string; members: { logo: string }[]; client?: { id: string; name: string } }[]; projects: { id: string; name: string; groupId?: string }[] } | null>(null);
-  useEffect(() => { if (open) runTool('group.suggest').then((r) => { if (r.status === 'ok') setData(r.output as never); }).catch(() => {}); }, [open]);
+  const { data } = useTool<{ groups: { id: string; name: string; members: { logo: string }[]; client?: { id: string; name: string } }[]; projects: { id: string; name: string; groupId?: string }[] }>('group.suggest', open ? NONE : null);
   const own = new Set(client.members.map((m) => m.key));
   const options = data ? [
     ...data.groups.filter((g) => !own.has(g.id)).map((g) => ({ key: g.id, name: g.name, logos: [...new Set(g.members.map((m) => m.logo))], from: g.client?.id !== client.id ? g.client?.name : undefined, kind: 'Product' })),

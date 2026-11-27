@@ -99,8 +99,8 @@ export function NewDatabaseDialog({ accountId, onClose, onDone }: { accountId: s
     <Dialog open onClose={onClose} title="New PlanetScale database" wide>
       {error ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p> : !data ? <Skeleton className="h-[120px] rounded-tile" /> : (
         <div className="space-y-3">
-          {orgs.length > 1 && <Field label="Organisation"><Select className="w-full" value={org} onChange={setOrg} options={[...(org ? [] : [{ value: '', label: 'Pick the one that pays' }]), ...orgs.map((o) => ({ value: o, label: o }))]} /></Field>}
-          <Field label="Kind"><Select className="w-full" value={engine} onChange={setEngine} options={ENGINES} /></Field>
+          {orgs.length > 1 && <Field label="Organisation"><Select label={'Organisation'} className="w-full" value={org} onChange={setOrg} options={[...(org ? [] : [{ value: '', label: 'Pick the one that pays' }]), ...orgs.map((o) => ({ value: o, label: o }))]} /></Field>}
+          <Field label="Kind"><Select label={'Kind'} className="w-full" value={engine} onChange={setEngine} options={ENGINES} /></Field>
           {options.length > 0 ? <>
             <PlanPicker label="Size" options={options} on={p?.id} onPick={setPicked} />
             <p className="text-[12.5px] text-muted">PlanetScale has no free plan, so this adds to your bill from the start. The rate is its own number: <a className="underline" href="https://planetscale.com/pricing" target="_blank" rel="noreferrer">planetscale.com/pricing</a> says what it comes to a month.</p>

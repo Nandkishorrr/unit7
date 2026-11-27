@@ -3,7 +3,7 @@
 // important. Nothing shows when Unit7 knows nothing (never "unused" by default).
 import { useSyncExternalStore } from 'react';
 import { Star } from 'lucide-react';
-import { onLive, runTool } from '../../lib/api';
+import { onLive, readTool, reportLoad, runTool } from '../../lib/api';
 import { act, cx, Dot, HoverCard } from '../../ui';
 import type { LifecycleItem } from './Lifecycle';
 
@@ -12,14 +12,14 @@ export interface KeptRow { key: string; name: string; important: boolean; note: 
 
 let state = { kept: new Map<string, KeptRow>(), pulse: {} as Record<string, Pulse>, loaded: false };
 let loading: Promise<void> | null = null;
+const KEY = {}; // its place in the "didn't load" banner
 const subs = new Set<() => void>();
 function load() {
-  loading ??= runTool('asset.pulse').then((r) => {
-    if (r.status !== 'ok') return;
-    const o = r.output as { kept: KeptRow[]; pulse: Record<string, Pulse> };
+  loading ??= readTool<{ kept: KeptRow[]; pulse: Record<string, Pulse> }>('asset.pulse', {}, { key: KEY, retry: load, has: state.loaded }).then((o) => {
+    if (!o) return;
     state = { kept: new Map(o.kept.map((k) => [k.key, k])), pulse: o.pulse, loaded: true };
     subs.forEach((f) => f());
-  }).catch(() => {}).finally(() => { loading = null; });
+  }).finally(() => { loading = null; });
   return loading;
 }
 let offLive: (() => void) | undefined;
@@ -27,7 +27,7 @@ function subscribe(f: () => void) {
   subs.add(f);
   if (!state.loaded) void load();
   offLive ??= onLive((e) => { if (/^(asset\.(kept|unkept|archived|unarchived|deleted)|sync\.done)$/.test(e.type)) void load(); });
-  return () => { subs.delete(f); };
+  return () => { subs.delete(f); if (!subs.size) reportLoad(KEY); }; // no page shows it now: no banner for it either
 }
 export function useInUse() {
   const s = useSyncExternalStore(subscribe, () => state);

@@ -101,7 +101,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] One thing's data is never shown under another's address
 - [x] Buttons can't be pressed twice: a button whose click returns a promise stays busy until it settles (`ui.tsx`), and 73 handlers that threw their promise away with `void` now return it. Three fast clicks on Sync now sent 3 syncs before, 1 now.
 - [x] Forms send once: every form is a shared `Form` (`ui.tsx`) that ignores a second submit while the first runs, and its submit buttons rest meanwhile. Three quick sends of New project made one project.
-- [ ] Pages that run a tool directly and treat a failed load as "nothing here"
+- [x] The shared lists (clients, archived, in use), Products and the client panels say when a load fails, with Try again (`readTool` in `lib/api.ts`, `useTool` in `care/data.ts`)
+- [ ] The same for the rest that still run a tool directly (Activity's extras, the fleet fan, a fix batch, snoozed items)
 
 ### Design and navigation
 - [x] Sidebar with six groups, foldable, remembered
@@ -111,6 +112,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] `⌘K`: recent things, apps and databases, a real dialog
 - [x] Duplicate shortcut key fixed (Seven and Deep security both had `e`)
 - [ ] Font sizes as tokens
+- [x] Grids fit the room beside the sidebar instead of the window (Projects, Autopilot, the "who answers" card), and the ask box no longer covers Add context or cuts the picker short
+- [x] README screenshots of the new look (7 of 9; the two server shots stay old until a demo server answers)
 - [ ] Pages redesigned one by one (Connections, Home, the server page first)
 - [x] Dead files removed (`pages/Warden.tsx`, `Wiring.tsx`, `servers/Frames.tsx`)
 
@@ -120,7 +123,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] Tabs answer arrow keys
 - [x] A failed action is announced at once
 - [x] The browser's bar follows the theme
-- [ ] Menus with arrow keys; labels on every select; control border contrast
+- [x] Menus answer arrow keys, Home and End, and open with focus on the first item (`menuKeys` in `ui.tsx`); every `Select` must have a label (the type requires it, 24 were missing)
+- [ ] Control border contrast (O-7, a decision)
 
 ### Assistant, MCP and CLI
 - [x] A step carries about 70 tools, not 539 (14% to 17% of the text)

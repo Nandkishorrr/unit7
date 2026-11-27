@@ -89,8 +89,8 @@ export function Projects() {
       <PageHeader title="Projects" subtitle="Each app you build, with its live site, its test copies and everything they run on."
         actions={<><ClientFilter /><Button variant="secondary" icon={<Sparkles size={15} />} onClick={() => setCleaning(true)}>Clean up</Button><Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen(true)}>New project</Button></>} />
       {!graph.data ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 min-[105rem]:grid-cols-4" aria-busy="true" aria-label="Loading projects">
-          <Skeleton className="h-[244px] rounded-card lg:col-span-2" /><Skeleton className="h-[244px] rounded-card" /><Skeleton className="h-[244px] rounded-card" />
+        <div className="@container grid grid-cols-[repeat(auto-fill,minmax(min(21rem,100%),1fr))] gap-4" aria-busy="true" aria-label="Loading projects">
+          <Skeleton className="h-[244px] rounded-card @min-[43rem]:col-span-2" /><Skeleton className="h-[244px] rounded-card" /><Skeleton className="h-[244px] rounded-card" />
         </div>
       ) : everything.length === 0 ? (
         <Empty art={<Illustration name="projects" size={112} />} title="No projects yet" body="A project holds one app: its live site, a test copy and a place to try things." action={<Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen(true)}>Create your first project</Button>} />
@@ -113,7 +113,7 @@ export function Projects() {
             <Empty icon={<Search size={22} />} title="No projects match" body={search ? `Nothing called “${search}” here.` : 'Nothing in this group right now.'}
               action={<Button variant="soft" onClick={() => { setSearch(''); setFilter('all'); }}>Show all projects</Button>} />
           ) : (
-            <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 min-[105rem]:grid-cols-4">
+            <div className="stagger @container grid grid-cols-[repeat(auto-fill,minmax(min(21rem,100%),1fr))] gap-4">
               {shown.map((s, i) => (isFound(s) ? <FoundCard key={s.p.id} s={s} big={i === 0 && shown.length >= 3} onChanged={graph.reload} />
                 : <ProjectCard key={s.p.id} s={s} big={i === 0 && shown.length >= 3} audit={audit.data} onChanged={graph.reload} />))}
               <button type="button" onClick={() => setOpen(true)}
@@ -137,7 +137,7 @@ export function Projects() {
           {shelfOpen && (
             <>
               <p className="mb-3 ml-3.5 mt-1 text-[12.5px] text-muted">Unit7 won’t watch, alert on or change these. They keep running where they are.</p>
-              <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 min-[105rem]:grid-cols-4">
+              <div className="stagger @container grid grid-cols-[repeat(auto-fill,minmax(min(21rem,100%),1fr))] gap-4">
                 {shelf.map((s) => !isFound(s) && <ProjectCard key={s.p.id} s={s} big={false} audit={audit.data} onChanged={graph.reload} archived />)}
               </div>
             </>
@@ -158,7 +158,7 @@ function ProjectCard({ s, big, audit, onChanged, archived }: { s: Summary; big: 
     moveToClientItem(() => setMoving(true)),
   ];
   return (
-    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2', archived && 'border-dashed bg-surface/70 shadow-none [&_h2]:text-ink-2')}>
+    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && '@min-[43rem]:col-span-2', archived && 'border-dashed bg-surface/70 shadow-none [&_h2]:text-ink-2')}>
       <div className="flex items-start gap-3.5">
         <span className="relative shrink-0">
           <LogoTile id={s.main ? stackLogo(s.main) : undefined} size={big ? 56 : 48}>{!s.main && <FolderKanban size={20} className="text-muted" />}</LogoTile>
@@ -235,7 +235,7 @@ function FoundCard({ s, big, onChanged }: { s: Found; big: boolean; onChanged: (
     moveToClientItem(() => setMoving(true)),
   ];
   return (
-    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2')}>
+    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && '@min-[43rem]:col-span-2')}>
       <div className="flex items-start gap-3.5">
         <span className="relative shrink-0">
           <LogoTile id={s.logo} size={big ? 56 : 48} />
@@ -695,7 +695,7 @@ function EnvAccounts({ env }: { env: any }) {
               <li key={prov} className="flex items-center gap-3 rounded-tile bg-raised p-2.5">
                 <LogoTile id={prov} size={36} className="bg-surface" />
                 <span className="w-24 truncate text-[13.5px] font-medium">{providerName(prov)}</span>
-                <Select className="min-w-0 flex-1" value={bound?.id ?? ''} onChange={async (accountId) => { if (accountId && await act('account.bind', { environmentId: env.id, accountId }, { success: 'Saved' })) void load(); }}
+                <Select label={`${providerName(prov)} account`} className="min-w-0 flex-1" value={bound?.id ?? ''} onChange={async (accountId) => { if (accountId && await act('account.bind', { environmentId: env.id, accountId }, { success: 'Saved' })) void load(); }}
                   options={[{ value: '', label: 'Not set' }, ...(accounts ?? []).filter((a) => a.provider === prov).map((a) => ({ value: a.id, label: a.name }))]} />
               </li>
             );
@@ -734,7 +734,7 @@ function Rules({ envId }: { envId: string }) {
         {RULES.map(([k, label]) => (
           <li key={k} className="flex items-center gap-3 py-2">
             <span className="min-w-0 flex-1 text-[13px] text-ink-2">{label}</span>
-            <Select value={env.rules[k] ?? 'default'} onChange={(v) => setRule(k, v)} options={[{ value: 'default', label: 'Use the level' }, { value: 'allowed', label: 'Always OK' }, { value: 'restricted', label: 'Ask me first' }, { value: 'prohibited', label: 'Never' }]} />
+            <Select label={label} value={env.rules[k] ?? 'default'} onChange={(v) => setRule(k, v)} options={[{ value: 'default', label: 'Use the level' }, { value: 'allowed', label: 'Always OK' }, { value: 'restricted', label: 'Ask me first' }, { value: 'prohibited', label: 'Never' }]} />
           </li>
         ))}
       </ul>

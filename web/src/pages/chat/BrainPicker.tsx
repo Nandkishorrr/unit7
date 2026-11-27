@@ -129,7 +129,7 @@ export function BrainStrip({ brains }: { brains: Brains }) {
   return (
     <div data-brainstrip className="border-b border-line px-3 pb-3 pt-3 animate-rise">
       <p className="px-1 pb-2 text-[12.5px] font-medium text-ink-2">Who should answer? <span className="font-normal text-muted">Use your own account, no API key.</span></p>
-      <div className="grid gap-2 sm:grid-cols-2">{list.map((b) => <BrainRow key={b.id} b={b} brains={brains} dense />)}</div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(14rem,100%),1fr))] gap-2">{list.map((b) => <BrainRow key={b.id} b={b} brains={brains} dense />)}</div>
       <p className="px-1 pt-2 text-[12px] text-muted">Or <A href="/connections" className="font-medium text-blue-text hover:underline">add an API key</A> for a model.</p>
     </div>
   );
@@ -157,7 +157,7 @@ export function BrainPicker({ brains, working }: { brains: Brains; working?: boo
   const current = mine ? NAME[mine.id] : model?.label ?? 'Choose who answers';
   const setupNeeded = (status.brains ?? []).some((b) => b.state === 'sign-in' || b.state === 'not-installed');
   return (
-    <div ref={box} className="relative min-w-0">
+    <div ref={box} className="relative flex min-w-0">{/* flex: the button shrinks (and its name truncates) only when the row runs out of room */}
       <button ref={btn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog" aria-label={`Who answers: ${current}`}
         className={cx('inline-flex h-8 min-w-0 max-w-[230px] items-center gap-2 rounded-full pl-2 pr-2 text-[12.5px] text-ink-2 outline-none transition hover:bg-sunken focus-visible:ring-4 focus-visible:ring-blue-soft', open ? 'bg-sunken' : 'bg-raised')}>
         {mine || model

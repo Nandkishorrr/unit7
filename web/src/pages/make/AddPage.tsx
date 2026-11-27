@@ -274,7 +274,7 @@ function Wire({ wire, name }: { wire: NonNullable<Installed['wire']>; name: stri
       {wire.snippet && <div className="flex items-start gap-2 rounded-control bg-[#111115] px-3 py-2.5"><code className="min-w-0 flex-1 break-all font-mono text-[12px] text-white/90">{wire.snippet}</code><CopyButton text={wire.snippet} className="text-white/60 hover:bg-white/10 hover:text-white" /></div>}
       {!!wire.env?.length && apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <Select className="min-w-0 flex-1" value={app} onChange={setApp} options={[{ value: '', label: 'Add it to my app…' }, ...apps]} />
+          <Select label={'Add it to which app'} className="min-w-0 flex-1" value={app} onChange={setApp} options={[{ value: '', label: 'Add it to my app…' }, ...apps]} />
           <Button size="sm" variant="dark" disabled={!app} loading={busy} onClick={add}>Add {wire.env.map((e) => e.key).join(' and ')}</Button>
         </div>
       )}
