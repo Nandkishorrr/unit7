@@ -100,7 +100,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] The live stream skips a broken line instead of stopping
 - [x] One thing's data is never shown under another's address
 - [x] Buttons can't be pressed twice: a button whose click returns a promise stays busy until it settles (`ui.tsx`), and 73 handlers that threw their promise away with `void` now return it. Three fast clicks on Sync now sent 3 syncs before, 1 now.
-- [ ] Forms with no busy state (31): a form's submit isn't a button click, so it isn't covered yet
+- [x] Forms send once: every form is a shared `Form` (`ui.tsx`) that ignores a second submit while the first runs, and its submit buttons rest meanwhile. Three quick sends of New project made one project.
 - [ ] Pages that run a tool directly and treat a failed load as "nothing here"
 
 ### Design and navigation
@@ -158,5 +158,5 @@ Not there, and not built in this pass: one page each for all deployments, all da
 3. ~~Close O-1 to O-5.~~ O-1, O-4 and O-5 done; O-2 and O-3 need a decision first.
 4. Redesign Connections, Home and the server page by hand against DESIGN_SYSTEM.md.
 5. One page each for deployments, databases and domains.
-6. ~~Double-press~~ done; busy states on forms are next.
+6. ~~Double-press and busy states~~ done.
 7. Lint in CI.
