@@ -10,7 +10,7 @@ import { A, AiButton, Button, HoldButton, Modal, act, cx, promptDialog } from '.
 import { navigate } from '../../lib/router';
 import { tidy } from '../../lib/words';
 import { setupHref, type Choice, type Setup } from '../../lib/choices';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { openDomainLaunch } from '../flow/DomainLaunch';
 import { openCoolifyDomain } from '../servers/CoolifyDomain';
 import { confirmField, runAct, type ActResult } from '../watch/QuickFix';

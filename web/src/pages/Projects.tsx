@@ -12,7 +12,7 @@ import {
   Select, Skeleton, StatusMark, Tabs, Textarea, toast, cx, type MarkState, Illustration, Form } from '../ui';
 import { ServiceList } from './Services';
 import { NewProject } from './NewProject';
-import { AskButton, askOnHome } from './Help';
+import { AskButton, askOnHome } from './ask';
 import { LEVELS, LevelPicker, recommendedLevel } from './Autopilot';
 import { LifecycleMenu, DeleteDialog, CleanUp, useArchived, KeepStar, UsedPulse } from './lifecycle';
 import { ReadinessBadge, ReadinessCard } from './care';

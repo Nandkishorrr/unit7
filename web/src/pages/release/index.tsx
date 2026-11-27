@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, GitCommitHorizontal, RotateCcw, ShieldCheck, ThumbsUp } from 'lucide-react';
 import { onLive, runTool } from '../../lib/api';
 import { act, Button, Card, CardHeader, ChipSelect, HoverCard, Input, StatusMark, Switch, confirmDialog, cx, type MarkState, Form } from '../../ui';
-import { AskButton } from '../Help';
+import { AskButton } from '../ask';
 import { Choices } from '../choices';
 import { deployChoices, type Choice } from '../../lib/choices';
 

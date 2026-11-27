@@ -10,7 +10,7 @@ import { parseDotenv } from '../../lib/dotenv';
 import { isPublicKey, nextStep } from '../../lib/nextstep';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { A, Badge, Button, Card, CopyButton, ErrorLine, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, confirmDialog, cx, Form } from '../../ui';
-import { AskButton } from '../Help';
+import { AskButton } from '../ask';
 import { LogoTile, stackLogo } from '../kit';
 import { FromGithub } from '../NewProject';
 import { openDomainLaunch } from '../flow/DomainLaunch';

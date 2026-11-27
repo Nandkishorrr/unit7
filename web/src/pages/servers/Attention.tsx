@@ -6,7 +6,7 @@ import { ArrowUpRight, ChevronRight, RefreshCw } from 'lucide-react';
 import { onLive, runTool } from '../../lib/api';
 import { A, AiButton, Button, Modal, Skeleton, cx, timeAgo, StatusMark } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { ByHand, FixButton, SEV, handSteps } from '../security/SecurityCheck';
 import { BackBadge, ExplainBlock, HiddenList, SnoozeMenu, type Explain } from '../explain';
 import { AnomalyList, FindingsPanel, FixAction, investigatePrompt, isToolFix, type FindingsOut, type WAlert, type WFinding } from '../watch';

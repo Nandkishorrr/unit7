@@ -1,14 +1,15 @@
 // The cost radar: one big monthly number, a thin stacked bar of where it goes (by project), the providers that send the
 // bills, and "save" ideas with one action each. Shares of a server and usage projected over the month are marked as
 // estimates. compact: the version for Home's side panel (the number, the bar, the best two ideas, a link to /costs).
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Archive, Copy, PiggyBank, RefreshCw, Server, Sparkles, Trash2 } from 'lucide-react';
 import { navigate } from '../../lib/router';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { act, Badge, Button, Card, CountUp, cx, Fresh, HoverCard, Illustration, Meter, PageHeader, Skeleton } from '../../ui';
 import { tidy } from '../../lib/words';
 import { LifecycleMenu } from '../lifecycle';
-import { CloudBills } from '../Connections';
+// the cloud bills part lives with Connections: loaded when it's shown, so Home doesn't carry the whole Connections page
+const CloudBills = lazy(() => import('../Connections').then((m) => ({ default: m.CloudBills })));
 import { money, useTool, type Line, type Radar, type Saving } from './data';
 
 // the reference categorical palette (validated for colour-blind separation), light and dark steps; projects take a slot
@@ -196,7 +197,7 @@ export function CostsPage() {
     <>
       <PageHeader title="Costs" subtitle="What everything costs this month, where it goes, and where to save." />
       <CostRadar />
-      <CloudBills />
+      <Suspense fallback={null}><CloudBills /></Suspense>
     </>
   );
 }

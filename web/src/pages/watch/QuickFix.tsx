@@ -6,7 +6,7 @@ import { ArrowUpRight, Check, ChevronRight, Undo2, Wand2 } from 'lucide-react';
 import { runTool } from '../../lib/api';
 import { A, act, AiButton, Button, cx, promptDialog } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import type { Fix } from '../security/SecurityCheck';
 import { verifiedOf } from '../../lib/alertActions';
 import { openCoolifyDomain } from '../servers/CoolifyDomain';

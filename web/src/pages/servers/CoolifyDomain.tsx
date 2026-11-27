@@ -10,7 +10,7 @@ import { onLive, runTool, type ToolResult } from '../../lib/api';
 import { tidy } from '../../lib/words';
 import { AiButton, Button, CopyButton, HoldButton, Input, Modal, Skeleton, StatusMark, SwitchRow, act, cx, timeAgo } from '../../ui';
 import { StepMark } from '../flow/DomainLaunch';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 
 interface Dash {
   serverId: string; server: string; coolify: boolean; url: string; host?: string; https: boolean; answers?: boolean; why?: string; at: string; ipOnly: boolean; apiPort: number;

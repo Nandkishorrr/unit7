@@ -8,7 +8,7 @@ import { openSignIn } from '../lib/actions';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
 import { A, act, AiButton, Badge, Button, Dialog, Field, Input, SearchInput, Skeleton, cx, timeAgo, toast, StatusMark, Form } from '../ui';
 import { LogoTile, stackLogo } from './kit';
-import { askOnHome } from './Help';
+import { askOnHome } from './ask';
 
 type Step = 'pick' | 'github' | 'folder' | 'empty';
 interface Made { projectId: string; serviceId: string; name: string; repo?: string; branch?: string; folder?: string }

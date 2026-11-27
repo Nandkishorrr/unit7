@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ShieldCheck, Clock, Bell, Gauge, ArrowRight } from 'lucide-react';
 import { navigate, usePath } from '../lib/router';
-import { AskButton } from './Help';
+import { AskButton } from './ask';
 import { api, useApi } from '../lib/api';
 import { approvalWords, changeWords, foldRuns, tidy, whoWords, type Tone } from '../lib/words';
 import { Badge, Button, Card, IconCircle, Input, PageHeader, Skeleton, StatusMark, cx, nextAction, timeAgo, toast, askAction } from '../ui';
-import { LoadError, useNames, WhoMark } from './Activity';
+import { LoadError, useNames, WhoMark } from './who';
 import type { Me } from '../App';
 import { APPROVAL_LABELS, ExplainBlock, approvalExplain } from './explain';
 import { Choices } from './choices';

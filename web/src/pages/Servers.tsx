@@ -8,7 +8,7 @@ import { BrandLogo, providerName } from '../brand/BrandLogo';
 import { A, act, AiSparkle, Badge, Button, Card, CardHeader, CopyButton, Dialog, Dot, Empty, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, Textarea, toast, cx, Form } from '../ui';
 import { DarkCard, DarkChip, LogoTile, reach, stackLogo, Terminal, ago } from './kit';
 import { FixButton, ServerSecurityCheck, useSecurity } from './security/SecurityCheck';
-import { askOnHome } from './Help';
+import { askOnHome } from './ask';
 import { useServerXray, CoolifyChip } from './servers/Xray';
 import { size as xsize, type Xray } from './servers/shape';
 import { BackupsTab, Overview, useServerPage, type TabId } from './servers/Overview';

@@ -6,7 +6,7 @@ import { ArrowRight, Check, ChevronDown, Rocket } from 'lucide-react';
 import { navigate } from '../../lib/router';
 import { act, AiButton, Badge, Button, Card, cx, HoverCard, Skeleton } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { refreshReadiness, useReadinessOf, useTool, type Check as Item, type Fix, type Readiness } from './data';
 
 const BURST = ['#c6f432', '#1f5bff', '#8b5cf6', '#c6f432', '#26b5f0', '#1f5bff', '#d16bf5', '#c6f432'];

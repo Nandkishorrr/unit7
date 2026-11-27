@@ -8,7 +8,7 @@ import { runTool } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { act, Button, confirmDialog, cx, Dot, toast } from '../../ui';
 import { plainError } from '../../lib/words';
-import { AskButton } from '../Help';
+import { AskButton } from '../ask';
 import { StagingPlanModal } from '../make/Staging';
 import { envHealth, isDb, sortEnvs, svcState, type Tone } from '../kit';
 

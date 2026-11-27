@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Copy, Shield, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 import { useTool } from '../care/data';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { act, Badge, Button, Card, PageHeader, Skeleton, SwitchRow, cx, timeAgo } from '../../ui';
 
 export type Level = 'unprotected' | 'weak' | 'protected' | 'proven';

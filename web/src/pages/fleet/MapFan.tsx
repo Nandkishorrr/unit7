@@ -3,7 +3,7 @@
 // coordinates (it pans and zooms with it), between the domains and the servers they reach.
 import { useEffect, useState } from 'react';
 import { Globe, Shuffle } from 'lucide-react';
-import { onLive, runTool } from '../../lib/api';
+import { onLive, readTool, reportLoad } from '../../lib/api';
 import { HoverCard, cx } from '../../ui';
 import { S, type MapLayout } from '../map/layout';
 
@@ -13,11 +13,12 @@ interface Fan { serviceId: string; name: string; mode: 'front' | 'dns'; why: str
 function useFans() {
   const [fans, setFans] = useState<Fan[]>([]);
   useEffect(() => {
-    const load = () => void runTool('fleet.traffic', {}).then((r) => { if (r.status === 'ok') setFans((r.output as { fleets: Fan[] }).fleets); }).catch(() => undefined);
+    const key = {}; let has = false; // a failed first load says so above the page, not an empty map
+    const load = () => void readTool<{ fleets: Fan[] }>('fleet.traffic', {}, { key, retry: load, has }).then((out) => { if (out) { has = true; setFans(out.fleets); } });
     load();
     let t: ReturnType<typeof setTimeout> | undefined;
     const off = onLive((e) => { if (/^fleet\./.test(e.type)) { clearTimeout(t); t = setTimeout(load, 1500); } });
-    return () => { off(); clearTimeout(t); };
+    return () => { off(); clearTimeout(t); reportLoad(key); };
   }, []);
   return fans;
 }

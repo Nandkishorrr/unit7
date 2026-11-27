@@ -7,7 +7,7 @@ import { ArrowUpRight, RefreshCw, Route, Wand2 } from 'lucide-react';
 import { runTool } from '../../lib/api';
 import { A, AiButton, Button, StatusMark, cx, promptDialog } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { verifiedOf, type AlertAction, type AlertFix, type Verified } from '../../lib/alertActions';
 import { alertChoices, type Choice } from '../../lib/choices';
 import { Choices } from '../choices';

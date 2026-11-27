@@ -102,7 +102,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] Buttons can't be pressed twice: a button whose click returns a promise stays busy until it settles (`ui.tsx`), and 73 handlers that threw their promise away with `void` now return it. Three fast clicks on Sync now sent 3 syncs before, 1 now.
 - [x] Forms send once: every form is a shared `Form` (`ui.tsx`) that ignores a second submit while the first runs, and its submit buttons rest meanwhile. Three quick sends of New project made one project.
 - [x] The shared lists (clients, archived, in use), Products and the client panels say when a load fails, with Try again (`readTool` in `lib/api.ts`, `useTool` in `care/data.ts`)
-- [ ] The same for the rest that still run a tool directly (Activity's extras, the fleet fan, a fix batch, snoozed items)
+- [x] The same for Activity's extras, the fleet fan and snoozed items; a fix batch says it inside its dialog
 
 ### Design and navigation
 - [x] Sidebar with six groups, foldable, remembered
@@ -113,7 +113,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] Duplicate shortcut key fixed (Seven and Deep security both had `e`)
 - [ ] Font sizes as tokens
 - [x] Grids fit the room beside the sidebar instead of the window (Projects, Autopilot, the "who answers" card), and the ask box no longer covers Add context or cuts the picker short
-- [x] README screenshots of the new look (7 of 9; the two server shots stay old until a demo server answers)
+- [x] README screenshots of the new look (7 of 9; the two server shots stay old until a demo server answers), and 5 of the website's 6 (the Coolify one, same reason)
 - [ ] Pages redesigned one by one (Connections, Home, the server page first)
 - [x] Dead files removed (`pages/Warden.tsx`, `Wiring.tsx`, `servers/Frames.tsx`)
 
@@ -142,7 +142,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 ### Performance
 - [x] Pages load when first opened, then quietly in the background
 - [x] First-load JavaScript: 2,270 kB to 1,555 kB (663 to 490 kB gzip)
-- [ ] Chat card families and the logo set loaded on demand (the next large saving)
+- [x] The first screen no longer carries the logo set, the Activity and Help pages or the Connections page: logos load when first drawn, small shared helpers moved to `pages/ask.tsx` and `pages/who.tsx`. First load 1,652 kB to 1,280 kB (481 to 346 kB gzip)
 - [x] `/api/graph` fetched once per page: `useApi` shares a load that's already on its way (Home: 8 requests before, 1 now); an explicit reload always fetches fresh
 
 ### Engineering

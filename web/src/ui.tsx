@@ -663,7 +663,7 @@ export function moreChoices(r: ToolResult, o: { tool?: string; input?: unknown; 
 }
 
 // "Ask Unit7 why": the sentence goes into Home's ask box (nothing runs until the person presses Enter)
-export const askAction = (text: string, label = 'Ask Unit7 why'): ToastAction => ({ label, onClick: () => import('./pages/Help').then((m) => m.askOnHome(text)) });
+export const askAction = (text: string, label = 'Ask Unit7 why'): ToastAction => ({ label, onClick: () => import('./pages/ask').then((m) => m.askOnHome(text)) });
 
 export function timeAgo(iso: string | null | undefined) {
   if (!iso) return 'never';

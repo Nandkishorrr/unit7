@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, CalendarClock, ChevronDown, Eye, GitPullRequest, Package, PauseCircle, Rocket, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import { act, Badge, Button, cx, HoverCard, Input, Modal, Skeleton, StatusMark, type MarkState } from '../../ui';
 import { onLive, runTool } from '../../lib/api';
-import { AskButton } from '../Help';
+import { AskButton } from '../ask';
 import { ReleaseTimeline, dur } from '../release';
 import { STEPS, SEV_TONE, SEV_WORDS, ended, major, nice, stepsOf, useLiveSteps, type Batch, type Item, type Planned, type Step } from './data';
 
@@ -243,7 +243,12 @@ export function BatchModal({ open, onClose, serviceId, app, planned, batchId, on
   const [busy, setBusy] = useState(false);
   const [hold, setHold] = useState<{ pkg?: string } | null>(null);
   useEffect(() => { if (open) { setId(batchId); setB(null); } }, [open, batchId]);
-  const load = useCallback(async () => { if (!id) return; const r = await runTool('fresh.batch', { batch: id }).catch(() => null); if (r?.status === 'ok') setB(r.output as Batch); }, [id]);
+  const [failed, setFailed] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    if (!id) return;
+    const r = await runTool('fresh.batch', { batch: id }).catch((e: Error) => ({ status: 'error' as const, error: { code: 'http', message: e.message } }));
+    if (r.status === 'ok') { setFailed(null); setB(r.output as Batch); } else if (r.status === 'error' || r.status === 'denied') setFailed(r.status === 'error' ? r.error.message : r.why);
+  }, [id]);
   useEffect(() => { if (open) void load(); }, [open, load]);
   // a batch that starts while this is open (Release on a planned one): follow it
   useEffect(() => onLive((e) => { const d = e.data as { batch?: string; serviceId?: string } | undefined; if (open && !id && e.type === 'fresh.step' && d?.serviceId === serviceId && d.batch) setId(d.batch); }), [open, id, serviceId]);
@@ -263,7 +268,7 @@ export function BatchModal({ open, onClose, serviceId, app, planned, batchId, on
   return (
     <Modal open={open} onClose={onClose} size="xl" title={<span className="flex flex-wrap items-center gap-2">{isMajor ? `${nice(items[0]?.name ?? '')} ${major(items[0]?.from ?? '')} → ${major(items[0]?.to ?? '')}` : `${title}`}<span className="text-[13px] font-normal text-muted">for {app}</span>{view && <StatusBadge s={view.status} down={view.downSeconds} />}</span>}>
       <div className="space-y-5">
-        {id && !view ? <Skeleton className="h-24 rounded-tile" /> : view ? <FreshTimeline steps={view.steps} deploymentId={view.deploymentId} /> : (
+        {id && !view && failed ? <p role="alert" className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">This didn’t load: {failed} <button type="button" onClick={() => void load()} className="font-medium text-blue-text hover:underline">Try again</button></p> : id && !view ? <Skeleton className="h-24 rounded-tile" /> : view ? <FreshTimeline steps={view.steps} deploymentId={view.deploymentId} /> : (
           // not started yet: on a phone, the eight steps as one calm row
           <><FreshTimeline steps={[]} className="max-sm:hidden" /><FreshTimeline steps={[]} compact className="sm:hidden" /></>
         )}

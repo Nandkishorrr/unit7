@@ -5,7 +5,7 @@
 // The words come from the server (src/explain.ts); approvals are worded here from what the card already says.
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CalendarClock, ChevronRight, CircleAlert, Eye, EyeOff, Info, ThumbsUp, Wand2 } from 'lucide-react';
-import { runTool } from '../../lib/api';
+import { readTool, reportLoad, runTool } from '../../lib/api';
 import { Badge, Button, cx, Input, Modal, toast, Form } from '../../ui';
 import { Menu } from '../kit';
 import { tidy } from '../../lib/words';
@@ -58,10 +58,11 @@ interface HiddenRow { key: string; title: string; kind: string; until: string | 
 let rows: HiddenRow[] = [], loaded = false, inflight: Promise<void> | null = null;
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
-const load = () => (inflight ??= runTool('snooze.list').then((r) => { if (r.status === 'ok') { rows = (r.output as { hidden: HiddenRow[] }).hidden; loaded = true; tell(); } }).catch(() => {}).finally(() => { inflight = null; }));
+const KEY = {}; // its place in the "didn't load" banner
+const load = (): Promise<void> => (inflight ??= readTool<{ hidden: HiddenRow[] }>('snooze.list', {}, { key: KEY, retry: load, has: loaded }).then((out) => { if (out) { rows = out.hidden; loaded = true; tell(); } }).finally(() => { inflight = null; }));
 let snap = { rows, loaded };
 export function useHidden() {
-  const s = useSyncExternalStore((f) => { subs.add(f); if (!loaded) void load(); return () => { subs.delete(f); }; }, () => (snap.rows === rows && snap.loaded === loaded ? snap : (snap = { rows, loaded })));
+  const s = useSyncExternalStore((f) => { subs.add(f); if (!loaded) void load(); return () => { subs.delete(f); if (!subs.size) reportLoad(KEY); }; }, () => (snap.rows === rows && snap.loaded === loaded ? snap : (snap = { rows, loaded })));
   return { ...s, reload: load };
 }
 

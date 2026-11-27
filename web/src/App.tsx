@@ -8,20 +8,20 @@ import { api, onLive, startLive, stopLive, useApi, useConnected, useLoadFailures
 import { match, navigate, usePath } from './lib/router';
 import { A, Button, Dialog, Kbd, Modal, Prompts, Skeleton, Toaster, cx, menuKeys, menuOpened, promptDialog } from './ui';
 import { askWords, verbAsks } from './lib/words';
-import { askOnHome, HelpPage } from './pages/Help';
+import { askOnHome } from './pages/ask';
 import { isDb } from './pages/kit';
 import { Logo, Mark } from './brand/Logo';
 import { BrandLogo } from './brand/BrandLogo';
 import { AuthScreen, InviteScreen } from './pages/Auth';
 import { Home } from './pages/Home';
-import { ActivityPage, useNames } from './pages/Activity';
+import { useNames } from './pages/who';
 import { Approvals, ApprovalBell } from './pages/Approvals';
 import { WardenMascot } from './mascot/WardenMascot';
 import { DomainLaunchHost, openDomainLaunch } from './pages/flow/DomainLaunch';
 import { CoolifyDomainHost } from './pages/servers/CoolifyDomain';
 import { ChoicesHost } from './pages/choices';
 
-// Every page but Home, Activity, Approvals and Help loads when it's first opened, so the first screen doesn't carry
+// Every page but Home and Approvals loads when it's first opened, so the first screen doesn't carry
 // all of them. Once the app is idle the rest are fetched quietly (warmPages), so moving around stays instant.
 const pages: (() => Promise<unknown>)[] = [];
 function page<M extends Record<string, unknown>, K extends keyof M & string>(load: () => Promise<M>, name: K) {
@@ -29,6 +29,8 @@ function page<M extends Record<string, unknown>, K extends keyof M & string>(loa
   return lazy(() => load().then((m) => ({ default: m[name] as ComponentType<any> })));
 }
 const Projects = page(() => import('./pages/Projects'), 'Projects');
+const ActivityPage = page(() => import('./pages/Activity'), 'ActivityPage');
+const HelpPage = page(() => import('./pages/Help'), 'HelpPage');
 const ProjectDetail = page(() => import('./pages/Projects'), 'ProjectDetail');
 const Servers = page(() => import('./pages/Servers'), 'Servers');
 const ServerDetail = page(() => import('./pages/Servers'), 'ServerDetail');

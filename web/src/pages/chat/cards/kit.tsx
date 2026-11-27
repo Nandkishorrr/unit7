@@ -6,7 +6,7 @@ import { ArrowUpRight, ChevronDown, Loader2 } from 'lucide-react';
 import { api, onLive, runTool, type ToolResult } from '../../../lib/api';
 import { navigate } from '../../../lib/router';
 import { A, Badge, Button, CountUp, IconCircle, cx, stepAction, type ToastAction } from '../../../ui';
-import { askOnHome } from '../../Help';
+import { askOnHome } from '../../ask';
 import { fillAsk } from '../../Agent';
 import { derive, type Asset, type Derived, type MapData } from '../../map/data';
 import { LIST_MAX, type Managed, type Tone } from './shape';

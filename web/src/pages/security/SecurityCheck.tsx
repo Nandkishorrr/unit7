@@ -6,7 +6,7 @@ import { ShieldCheck, Check, Loader2, ArrowUpRight, Undo2, Server, Globe, Boxes,
 import { onLive, runTool } from '../../lib/api';
 import { A, AiButton, AiSparkle, Badge, Button, Card, CardHeader, Gauge, IconCircle, Skeleton, SwitchRow, cx, promptDialog, timeAgo, toast, StatusMark, stepAction } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { confirmField } from '../watch/QuickFix';
 import { openCoolifyDomain } from '../servers/CoolifyDomain';
 import { askFallback, verifiedOf } from '../../lib/alertActions';

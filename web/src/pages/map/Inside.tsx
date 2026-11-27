@@ -10,7 +10,7 @@ import { AccountLine, AddSub, DomainFacts, IssueBadge, KIND_NAME, LogoTile, SubR
 import { TrustBadge } from '../servers/Xray';
 import { OWNER_NAME, healthWords, ownerLogo, type Health, type Trust } from '../servers/shape';
 import { tidy } from '../../lib/words';
-import { AskButton } from '../Help';
+import { AskButton } from '../ask';
 import { LifecycleMenu, KeepStar, UsedPulse } from '../lifecycle';
 import { CloudAppActions } from '../clouds';
 import { openDomainLaunch } from '../flow/DomainLaunch';

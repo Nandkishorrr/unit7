@@ -6,7 +6,7 @@ import { Activity, Check, ChevronRight, Globe, ShieldAlert, ArrowUpRight } from 
 import { onLive, runTool } from '../../lib/api';
 import { A, AiButton, IconCircle, Skeleton, cx, timeAgo, StatusMark } from '../../ui';
 import { tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { FixButton, SEV, type Severity } from '../security/SecurityCheck';
 import type { WAlert } from './shape';
 import { ReplayButton } from '../story';

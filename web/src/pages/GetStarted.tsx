@@ -8,7 +8,7 @@ import { navigate } from '../lib/router';
 import { Button, Card, CopyButton, IconCircle, cx } from '../ui';
 import { BrandLogo } from '../brand/BrandLogo';
 import { AgentConnect, type AgentInfo } from './AgentConnect';
-import { AskButton } from './Help';
+import { AskButton } from './ask';
 import { BuyServerDialog } from './servers/BuyServer';
 
 export function useSetup() {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { runTool, api } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { Badge, Button, Card, Modal, PageHeader, toast } from '../../ui';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { JOBS, type Job } from './jobList';
 
 const servers = async () => ((await api<{ servers?: { id: string; name: string }[] }>('/api/graph')).servers ?? []);

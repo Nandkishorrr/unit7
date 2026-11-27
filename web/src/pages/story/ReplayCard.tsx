@@ -7,7 +7,7 @@ import { Clapperboard, Lightbulb, ScrollText, Undo2 } from 'lucide-react';
 import { runTool } from '../../lib/api';
 import { AiButton, Badge, Button, Card, cx, HoverCard, IconCircle, Modal, Skeleton } from '../../ui';
 import { rawWords, tidy } from '../../lib/words';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { CONFIDENCE, MARK, hhmm, mb, type Marker, type StoryOut } from './shape';
 import { KindIcon, undoItem } from './Timeline';
 

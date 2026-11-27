@@ -5,7 +5,7 @@ import { navigate } from '../lib/router';
 import { providerName } from '../brand/BrandLogo';
 import { A, act, Button, CopyButton, Empty, Illustration, cx } from '../ui';
 import { isDb, kindWord, LogoTile, mainDomain, stackLogo, StateBadge, svcState, urlOf, deployTime, ago } from './kit';
-import { AskButton } from './Help';
+import { AskButton } from './ask';
 
 export const statusTone = (s: string) => (s === 'healthy' || s === 'running' ? 'ok' : s === 'unhealthy' || s === 'failed' || s === 'down' ? 'bad' : s === 'deploying' || s === 'building' ? 'work' : 'idle') as 'ok' | 'bad' | 'work' | 'idle';
 

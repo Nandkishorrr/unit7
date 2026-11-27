@@ -8,7 +8,7 @@ import { navigate, useQuery } from '../../lib/router';
 import { act, AiButton, Badge, Button, Card, Meter, Modal, PageHeader, Skeleton, StatusMark, cx, timeAgo, toast } from '../../ui';
 import { useTool } from '../care/data';
 import { GiveToAI, StatusChip } from './GiveToAI';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { AREA_WORDS, WHO_WORDS, bytes, checkedLine, fullIn, type Area, type Checkup, type History, type Item, type RoomServer, type Saving, type Tone } from './shape';
 
 const TONE_MARK = { good: 'ok', look: 'warn', act: 'bad' } as const;

@@ -8,7 +8,7 @@ import { ArrowUpRight, ExternalLink, Loader2, MoreHorizontal, RotateCw, Rocket, 
 import { BrandLogo } from '../../brand/BrandLogo';
 import { A, AiButton as UiAiButton, Button, Dot, cx, stepAction, toast, StatusMark, type ToastAction } from '../../ui';
 import { runTool, type ToolResult } from '../../lib/api';
-import { askOnHome } from '../Help';
+import { askOnHome } from '../ask';
 import { Menu } from '../kit';
 import { Sure, Outcome, said, useProgress } from '../chat/cards/kit';
 import { OWNER_NAME, TRUST, canDeploy, coolifyKind, healthTone, healthWords, money, ownerLogo, partLogo, size, type Bar, type Card, type Trust, type Usage, type XPart, type Xray } from './shape';

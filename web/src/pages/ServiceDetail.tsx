@@ -5,7 +5,7 @@ import { navigate } from '../lib/router';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
 import { A, act, AiButton, Badge, Button, Card, CardHeader, ChipSelect, CopyButton, Dialog, Empty, Field, IconCircle, Input, Skeleton, toast, cx, StatusMark, Form } from '../ui';
 import { BarChart, DarkCard, DarkChip, dnsOf, hourBars, isDb, kindWord, LogoTile, mainDomain, Menu, reach, since, stackLogo, svcState, Terminal, urlOf, type MenuItem, ago } from './kit';
-import { AskButton } from './Help';
+import { AskButton } from './ask';
 import { whoWords } from '../lib/words';
 import { Timeline } from './story';
 import { StagingButton } from './make/Staging';

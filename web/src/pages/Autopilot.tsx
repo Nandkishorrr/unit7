@@ -9,10 +9,10 @@ import { LEVEL_NAMES, reasonWords, tidy, toolWords, whoWords, type Tone } from '
 import { A, act, ArrowLink, Badge, Button, Card, CardHeader, CountUp, Empty, Field, Fresh, HoldButton, IconCircle, Input, PageHeader, Select, Skeleton, SwitchRow, cx, timeAgo, Illustration, Form } from '../ui';
 import { BrandLogo } from '../brand/BrandLogo';
 import { AlertChannels } from './Connections';
-import { LoadError, WhoMark } from './Activity';
+import { LoadError, WhoMark } from './who';
 import type { Me } from '../App';
 import { AUTO_SYNC, nextSyncWords, type AutoSync } from './map/data';
-import { AskButton } from './Help';
+import { AskButton } from './ask';
 import { useTool, type Radar } from './care/data';
 import { AutofixCard } from './servers/Automation';
 
