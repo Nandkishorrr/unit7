@@ -600,7 +600,7 @@ export function createHttp(app: App) {
     try { return c.redirect(await githubCreated(app, c.req.query('state') ?? '', c.req.query('code') ?? '', p.user.id)); }
     catch (e) { return done(c, { oauth_error: (e as Error).message }); }
   });
-  http.get('/api/connect/github/installed', (c) => signedIn(c, async () => { const r = githubInstalled(app, c.req.query('state'), c.req.query('installation_id') ?? '', c.get('principal')!.user.id); return r.next ? { go: r.next } : r.name; }));
+  http.get('/api/connect/github/installed', (c) => signedIn(c, async () => { const r = githubInstalled(app, c.req.query('state'), c.req.query('installation_id') ?? '', c.get('principal')!.user.id); return r.next ? { go: r.next } : r.ours ? r.name : { go: '/connections' }; })); // no state of ours: nothing was connected, so no audit row (a link from another site can land here)
   // the person's own yes (a repo on a personal account takes their token), at the end of connecting or from the link an error gives
   http.get('/api/connect/github/authorize/:account', (c) => signedIn(c, async () => { const p = connector(c); return { go: githubSignIn(app, p.org.id, p.user.id, c.req.param('account')) }; }));
   http.get('/api/connect/github/authorized', (c) => signedIn(c, () => githubAuthorized(app, c.req.query('state') ?? '', c.req.query('code') ?? '', c.get('principal')!.user.id)));

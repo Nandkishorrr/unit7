@@ -44,13 +44,21 @@ Two existing tests were changed on purpose, because the behaviour changed: `test
 
 | ID | Severity | What | Why it's still open | What limits it |
 |---|---|---|---|---|
-| O-1 | Low | A key that was revoked, or a member who left, still has their pending approvals and held deletes run when approved. A replay the gate refuses leaves the approval marked approved. | Needs a small lifecycle change in the gate and a migration-free way to mark rows. | A person still has to approve. |
+| O-1 | Low | A replay the gate refuses leaves the approval marked approved. (The rest of O-1 is fixed: see Closed after the audit.) | Needs a small lifecycle change in the gate. | The approval can't be used twice. |
 | O-2 | Low | Uploads that are never used are never deleted, so a key that may upload can fill the disk. | Deleting by age could remove a source a redeploy needs. It needs a "is this referenced" check. | 100 MB each, 60 a minute per organization. |
 | O-3 | Low | A tool that crashes returns its own error text to the caller. | Many tools use plain errors as the words a person reads. | The text passes the secret scrubber. |
-| O-4 | Low | `GET /api/connect/github/installed` with no state writes an audit row, and a link from another site can trigger it. | Small. Not done in this pass. | It changes nothing else. |
-| O-5 | Medium | Other outbound calls check the address, then fetch, and follow redirects (`src/tools/map.ts`, `src/secure/panels.ts`, `src/outpost/index.ts`, `src/connectors/cloudcli.ts`, `src/ops/index.ts`). A name can also change its answer between the check and the fetch. | Each call site needs moving to `safeFetch`, and pinning the connection needs a custom dispatcher. | Response bodies aren't returned on these paths. |
 | O-6 | Info | The secret scrubber misses a URL password that contains `/`, and values that were base64- or URL-encoded. | Not done in this pass. | Known values are matched exactly, and key names are masked in the audit log. |
 | O-7 | Info | Control borders (inputs, the off switch) are fainter than the 3:1 contrast usually asked of them. | Raising it changes the look of every form, so it wasn't changed in this pass. | Focus rings and labels carry the meaning. |
+
+## Closed after the audit (2026-11-27, second pass)
+
+| ID | What was done | Test |
+|---|---|---|
+| O-1 | When a person approves, or a held delete's 48 hours end, Unit7 checks that whoever asked still has access: their membership in the organization, and the key they used (not revoked, not expired). If not, the approval is closed as expired, or the held delete is cancelled with a warning, and nothing runs. | `test/core.test.ts` "O-1" |
+| O-4 | A GitHub install link that carries no state of Unit7's connects nothing and writes no audit row; it just opens Connections. | `test/oneclick.test.ts` |
+| O-5 | The takeover check, the framework version probe (including the script it reads from the page, which had no check before), the outside heartbeat (now checked on every ping, not only when it was set), cloud API calls and event webhooks all go through `safeFetch`. It can follow a redirect when asked, checking every hop the same way, at most five. Still open: the name is resolved again by `fetch` itself, so a name that changes its answer between the check and the connection can slip through; pinning needs a custom dispatcher. | `test/transform-security.test.ts` "O-5" |
+| — | O-2 and O-3 stay open on purpose: deleting unused uploads by age could remove a source a redeploy needs, and hiding every tool's crash text would blank the plain messages many tools give people. Both need a design decision first. | |
+
 
 ## What this audit did not cover
 

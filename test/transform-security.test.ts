@@ -201,6 +201,24 @@ test('S-07: a webhook to a reserved address is refused before anything is sent, 
   assert.notEqual((r as any).output.status, 'verified');
 });
 
+// O-5: the probes, heartbeat, cloud calls and webhooks go through safeFetch; a followed redirect is checked again at every hop.
+test('O-5: a followed redirect into a reserved address is refused, a normal one is read', async () => {
+  const real = globalThis.fetch, asked: string[] = [];
+  globalThis.fetch = (async (u: URL | string) => {
+    const url = String(u); asked.push(url);
+    if (url === 'http://93.184.216.34/') return new Response('', { status: 301, headers: { location: 'https://93.184.216.34/home' } });
+    if (url === 'https://93.184.216.34/home') return new Response('ok');
+    if (url === 'http://93.184.216.35/') return new Response('', { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } });
+    throw new Error(`unexpected ${url}`);
+  }) as typeof fetch;
+  try {
+    assert.equal(await (await safeFetch('http://93.184.216.34/', {}, { follow: true })).text(), 'ok');
+    await assert.rejects(safeFetch('http://93.184.216.35/', {}, { follow: true }), (e: any) => e.code === 'blocked_host');
+    assert.ok(!asked.some((u) => u.includes('169.254')), 'the reserved address is never asked');
+    await assert.rejects(safeFetch('http://93.184.216.34/'), (e: any) => e.code === 'redirected', 'without follow, a redirect is still refused');
+  } finally { globalThis.fetch = real; }
+});
+
 // S-08: the first account on an empty install.
 test('S-08: two sign-ups racing on a new install make one owner, not two', async () => {
   const { http } = fresh();

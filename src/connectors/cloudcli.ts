@@ -4,7 +4,7 @@
 // Also the JSON-over-HTTPS call they share, whose errors say "refused" (401) the way the account checks expect.
 import { execFile } from 'node:child_process';
 import { Unit7Error } from '../errors.ts';
-import { assertReachable } from '../netguard.ts';
+import { safeFetch } from '../netguard.ts';
 
 // A stored secret may say "use this computer's CLI sign-in" instead of holding a key. That is honoured only when the
 // one-click sign-in stored it (kind cli_signin, written on this computer by connectors/oneclick.ts). The same words
@@ -120,13 +120,12 @@ export const dropCached = (key: string) => cache.delete(key);
 
 // JSON over HTTPS. 401 stays 401 (a refused credential), 404 means "not there" (an app not created yet), 429 slow down.
 export async function call<T = any>(who: string, url: string, init: { method?: string; headers?: Record<string, string>; body?: unknown; form?: Record<string, string> } = {}): Promise<T> {
-  await assertReachable(new URL(url).hostname);
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     method: init.method ?? (init.body !== undefined || init.form ? 'POST' : 'GET'),
     headers: { accept: 'application/json', ...(init.form ? { 'content-type': 'application/x-www-form-urlencoded' } : init.body !== undefined && { 'content-type': 'application/json' }), ...init.headers },
     body: init.form ? new URLSearchParams(init.form).toString() : init.body === undefined ? undefined : typeof init.body === 'string' ? init.body : JSON.stringify(init.body),
     signal: AbortSignal.timeout(30_000),
-  });
+  }, { follow: true });
   const text = await res.text();
   let data: any = text;
   try { data = text ? JSON.parse(text) : {}; } catch { /* XML or plain text: the caller reads it */ }

@@ -17,7 +17,7 @@ import { manageDirs, ROOM_PROBE, roomVerdict } from '../tools/manage.ts';
 import { storeRows } from '../sentinel/usage.ts';
 import { blindMs, gapsIn } from '../sentinel/gaps.ts';
 import { inBusyHours, protectionOf, quietHourOf, settingsOf } from '../care/safetynet.ts';
-import { assertReachable } from '../netguard.ts';
+import { assertReachable, safeFetch } from '../netguard.ts';
 import { engineOf } from '../discovery/xray.ts';
 import { BACKUPS, CRON, CRON_LINE, DIR, OUTPOST, configOf, jobsOf, parseReadings, uncovered, type Config } from './script.ts';
 
@@ -209,12 +209,12 @@ defineTool({
     if (u.protocol !== 'https:') throw new Unit7Error('bad_url', 'Use the service’s https:// address.', 400);
     await assertReachable(u.hostname);
     ctx.app.vault.put(ctx.orgId, HEART, i.url, { kind: 'heartbeat', by: ctx.actor.name, meta: { label: 'Outside heartbeat' } });
-    await fetch(i.url, { signal: AbortSignal.timeout(8000) }).catch(() => undefined);
+    await safeFetch(i.url, { signal: AbortSignal.timeout(8000) }, { follow: true }).catch(() => undefined);
     return { on: true, next: 'Install or re-install the Outpost so the server pings it too.' };
   },
 });
 export async function heartbeatTick(app: App) {
-  for (const o of all<{ id: string }>(app.db, 'SELECT id FROM orgs')) { const u = heartbeatUrl(app, o.id); if (u) await fetch(u, { signal: AbortSignal.timeout(8000) }).catch(() => undefined); }
+  for (const o of all<{ id: string }>(app.db, 'SELECT id FROM orgs')) { const u = heartbeatUrl(app, o.id); if (u) await safeFetch(u, { signal: AbortSignal.timeout(8000) }, { follow: true }).catch(() => undefined); } // checked each time: a name can point somewhere else later
 }
 
 // --- the lifeboat: danger on the way, so a fresh copy and the evidence leave the server now ---------------------------------------

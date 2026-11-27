@@ -227,13 +227,13 @@ export async function githubCreated(app: App, state: string, code: string, userI
   return `https://github.com/apps/${j.slug}/installations/new?state=${encodeURIComponent(state)}`;
 }
 
-export function githubInstalled(app: App, state: string | undefined, installationId: string, userId: string): { name: string; next?: string } {
+export function githubInstalled(app: App, state: string | undefined, installationId: string, userId: string): { name: string; next?: string; ours: boolean } {
   const p = state ? fresh(state, userId) : undefined;
   if (state) pending.delete(state);
   // without our state (installed later from GitHub's side), the token code finds the install itself
   if (p?.accountId && /^\d+$/.test(installationId)) run(app.db, `UPDATE accounts SET meta = json_remove(json_set(meta, '$.installationId', ?), '$.pending') WHERE id = ? AND org_id = ?`, Number(installationId), p.accountId, p.orgId);
   const name = get<{ name: string }>(app.db, 'SELECT name FROM accounts WHERE id = ?', p?.accountId ?? '')?.name ?? 'GitHub';
-  return { name, next: p?.accountId ? githubSignIn(app, p.orgId, userId, p.accountId) : undefined };
+  return { name, next: p?.accountId ? githubSignIn(app, p.orgId, userId, p.accountId) : undefined, ours: !!p };
 }
 
 // The Authorize page, for the person's own token. No redirect_uri: GitHub uses the callback the App was made with.

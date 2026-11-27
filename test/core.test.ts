@@ -121,6 +121,28 @@ test('project.delete: never while production runs something, only once it is emp
   assert.equal(get(app.db, 'SELECT 1 FROM projects WHERE id = ?', projectId), undefined);
 });
 
+test('O-1: an approval whose asker lost access (key revoked, or left) does not run', async () => {
+  const app = testApp();
+  const o = await testOrg(app);
+  const { environments } = ok(await o.h('project.create', { name: 'Api' }));
+  const prodEnv = environments.find((e: any) => e.kind === 'production').id;
+  setAutonomy(app, prodEnv, 2);
+  // a key: the actor carries its token id
+  run(app.db, `INSERT INTO api_tokens (id, org_id, user_id, name, prefix, token_hash, role) VALUES ('tok_gone', ?, ?, 'ci', 'unit7_pat_x', 'h1', 'agent')`, o.orgId, o.userId);
+  const viaKey = { ...o.agent, id: 'tok_gone' };
+  const r1 = await o.as(viaKey)('env.set', { environmentId: prodEnv, key: 'A', value: '1' });
+  run(app.db, `DELETE FROM api_tokens WHERE id = 'tok_gone'`);
+  await assert.rejects(decideApproval(app, o.orgId, o.human, (r1 as any).approvalId, true), (e: any) => e.code === 'approval_orphaned');
+  assert.equal(get<{ status: string }>(app.db, 'SELECT status FROM approvals WHERE id = ?', (r1 as any).approvalId)!.status, 'expired');
+  // a member who left
+  const other = await testOrg(app, 'Bo');
+  run(app.db, `INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, 'developer')`, o.orgId, other.userId);
+  const r2 = await o.as({ ...other.agent })('env.set', { environmentId: prodEnv, key: 'B', value: '2' });
+  run(app.db, 'DELETE FROM memberships WHERE org_id = ? AND user_id = ?', o.orgId, other.userId);
+  await assert.rejects(decideApproval(app, o.orgId, o.human, (r2 as any).approvalId, true), (e: any) => e.code === 'approval_orphaned');
+  assert.equal(all(app.db, 'SELECT 1 FROM env_vars').length, 0);
+});
+
 test('approvals: agent destructive action waits for a person, runs once', async () => {
   const app = testApp();
   const o = await testOrg(app);

@@ -635,6 +635,14 @@ export function hardToUndo(db: DB, orgId: string, a: { tool: string; input: stri
   return { tier, ...(confirm && { confirm }) };
 }
 
+// O-1: whoever asked must still be here when the yes comes (or when a held delete's wait ends): a key that was revoked
+// or expired, or a person who left the organization, no longer has anything run in their name.
+export function stillStanding(app: App, orgId: string, a: Actor): boolean {
+  if (a.userId && !get(app.db, 'SELECT 1 FROM memberships WHERE org_id = ? AND user_id = ?', orgId, a.userId)) return false;
+  if (a.id?.startsWith('tok_') && !get(app.db, 'SELECT 1 FROM api_tokens WHERE id = ? AND org_id = ? AND (expires_at IS NULL OR expires_at > ?)', a.id, orgId, now())) return false;
+  return true;
+}
+
 // A human decides on a pending approval. Approving runs the action right away, as the original
 // actor, with the approver recorded.
 export async function decideApproval(app: App, orgId: string, approver: Actor, approvalId: string, approve: boolean, confirm?: string): Promise<ToolResult | { status: 'rejected' }> {
@@ -651,6 +659,10 @@ export async function decideApproval(app: App, orgId: string, approver: Actor, a
   const needsAdmin = !env || env.kind === 'production';
   if (!(isAdmin(approver.role) || (approver.role === 'developer' && !needsAdmin))) {
     throw forbidden(needsAdmin ? 'Only an owner or admin can approve production and org-wide actions.' : 'Your role cannot approve actions.');
+  }
+  if (approve && !stillStanding(app, orgId, JSON.parse(a.actor) as Actor)) {
+    run(app.db, `UPDATE approvals SET status = 'expired', decided_by = ?, decided_at = ? WHERE id = ?`, approver.name, now(), approvalId);
+    throw new Unit7Error('approval_orphaned', 'Whoever asked for this no longer has access (their key was revoked, or they left), so it won’t run. Ask for it again yourself if it’s still needed.', 410);
   }
   // hard to undo: the person approving types its name, checked here so every way of approving (page, phone, API) needs it
   const hard = approve ? hardToUndo(app.db, orgId, a) : { tier: 0 };

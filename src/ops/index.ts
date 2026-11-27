@@ -4,10 +4,10 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { App } from '../app.ts';
 import { all, get, id, json, now, run, type DB } from '../db.ts';
-import { defineTool, execute, openInput, setHolds, tools as allTools, type Actor } from '../tools/runtime.ts';
+import { defineTool, execute, openInput, setHolds, stillStanding, tools as allTools, type Actor } from '../tools/runtime.ts';
 import { requireHuman } from '../tools/helpers.ts';
 import { Unit7Error, notFound } from '../errors.ts';
-import { assertReachable } from '../netguard.ts';
+import { assertReachable, safeFetch } from '../netguard.ts';
 import { lastCheckup } from '../care/checkup.ts';
 import { protectionOf, settingsOf } from '../care/safetynet.ts';
 import { blindMs, gapsIn } from '../sentinel/gaps.ts';
@@ -89,7 +89,7 @@ defineTool({
     return { on: true, signingKey: key, note: 'Keep this key. It’s shown once. Check X-Unit7-Signature with it.' };
   },
 });
-export async function postEvent(app: App, e: { org_id: string; type: string; severity: string; message: string; created_at: string; resource?: string | null }, send: typeof fetch = fetch) {
+export async function postEvent(app: App, e: { org_id: string; type: string; severity: string; message: string; created_at: string; resource?: string | null }, send: (url: string, init: RequestInit) => Promise<Response> = safeFetch) {
   if (!['warning', 'critical'].includes(e.severity)) return false;
   const h = hookOf(app, e.org_id);
   if (!h) return false;
@@ -129,6 +129,11 @@ export async function runHeld(app: App, nowMs = Date.now()) {
   const done: string[] = [];
   for (const h of all<{ id: string; org_id: string; approval_id: string; tool: string; actor: string; by: string }>(app.db, `SELECT id, org_id, approval_id, tool, actor, by FROM held_deletes WHERE status = 'held' AND run_at <= ?`, new Date(nowMs).toISOString())) {
     const a = get<{ input: string }>(app.db, 'SELECT input FROM approvals WHERE id = ?', h.approval_id), who = JSON.parse(h.actor) as Actor;
+    if (!stillStanding(app, h.org_id, who)) { // O-1: the key was revoked or the person left while it waited
+      run(app.db, `UPDATE held_deletes SET status = 'cancelled' WHERE id = ?`, h.id);
+      app.events.emit(h.org_id, 'delete.cancelled', `A held delete (${h.tool}) didn’t run: whoever asked for it no longer has access.`, { severity: 'warning', resource: h.approval_id });
+      continue;
+    }
     run(app.db, `UPDATE held_deletes SET status = 'done' WHERE id = ?`, h.id);
     if (a) { await execute(app, h.org_id, { ...who, name: `${who.name} (approved by ${h.by}, after 48 hours)` }, h.tool, openInput(app, h.org_id, h.approval_id, a.input), { approvalId: h.approval_id }).catch(() => undefined); done.push(h.id); }
   }

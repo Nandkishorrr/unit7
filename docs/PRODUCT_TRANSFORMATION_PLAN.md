@@ -89,7 +89,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] S-09 to S-22 (limits, Observe, approval redaction, MCP callers, routines, Warden look-only, dry runs, step cards, rate limits, CI, logo title, log)
 - [x] S-10 the command reader refuses what it can't follow
 - [ ] Command execution, SSH and Docker: full audit by a person
-- [ ] O-1 to O-7 in the audit
+- [x] O-1 (approvals of people and keys that lost access), O-4, O-5 closed after the audit, with tests
+- [ ] O-1's replay part, O-2, O-3, O-6, O-7, and pinning the connection for O-5
 
 ### Reliability
 - [x] R-01 the disk reserve for automatic backups stops at 50 GB (was 15% of any disk)
@@ -109,7 +110,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] Duplicate shortcut key fixed (Seven and Deep security both had `e`)
 - [ ] Font sizes as tokens
 - [ ] Pages redesigned one by one (Connections, Home, the server page first)
-- [ ] Dead files removed (`pages/Warden.tsx`, `Wiring.tsx`, `servers/Frames.tsx`)
+- [x] Dead files removed (`pages/Warden.tsx`, `Wiring.tsx`, `servers/Frames.tsx`)
 
 ### Accessibility
 - [x] Palette is a dialog; small dialogs have a name
@@ -141,7 +142,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 ### Engineering
 - [x] CI: actions pinned to commits, web build, weekly `npm audit`
 - [ ] A lint step
-- [ ] `.nvmrc` says 24.20.0 while `package.json` asks for 24.22.1
+- [x] `.nvmrc` matches `package.json` (24.22.1)
 
 ## Not built, and why
 
@@ -152,7 +153,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 
 1. A person reviews command execution, SSH and Docker.
 2. Try the assistant on a real model with the README's example requests. Tune the everyday tool list from what it reaches for.
-3. Close O-1 to O-5.
+3. ~~Close O-1 to O-5.~~ O-1, O-4 and O-5 done; O-2 and O-3 need a decision first.
 4. Redesign Connections, Home and the server page by hand against DESIGN_SYSTEM.md.
 5. One page each for deployments, databases and domains.
 6. Double-press and busy states, starting with the app page and Settings.

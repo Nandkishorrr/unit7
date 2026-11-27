@@ -11,7 +11,7 @@ import { all, get, id, json, now, run, tx, type DB } from '../db.ts';
 import { isAgent, requireRole } from './helpers.ts';
 import { pool, scanUnit7, SCANNERS, type Scan } from '../discovery/scanners.ts';
 import { mergeFound, resolve, domainKey, UNCLAIMED, type Found, type Issue, type Ref } from '../discovery/model.ts';
-import { assertReachable } from '../netguard.ts';
+import { safeFetch } from '../netguard.ts';
 import { publicResolver } from '../connectors/dnsinfo.ts';
 import { suggest, thingsFrom } from './links.ts';
 import { watchIssues, watchRows, checkSites, checkDaily } from '../sentinel/watch.ts';
@@ -127,7 +127,7 @@ export async function runSync(ctx: Ctx, o: { only?: string[]; hosts?: string[] }
     // gone from DNS, or the platform answers with its "nobody has this name" page (they answer every name)
     const nx = (await nameMissing(d.target)) === true;
     const sig = UNCLAIMED[d.platform];
-    const gone = nx || (!!sig && await assertReachable(d.domain).then(() => fetch(`http://${d.domain}/`, { signal: AbortSignal.timeout(8000) }).then((r) => r.text()).then((t) => sig.test(t.slice(0, 20_000)))).catch(() => false));
+    const gone = nx || (!!sig && await safeFetch(`http://${d.domain}/`, { signal: AbortSignal.timeout(8000) }, { follow: true }).then((r) => r.text()).then((t) => sig.test(t.slice(0, 20_000))).catch(() => false));
     if (!gone) return;
     issues.unshift({ severity: 'critical', key: `takeover:${d.domain}`, about: domainKey(d.domain), text: `${d.domain} points at ${d.target}, which no longer exists. Anyone can create a ${d.platform} app with that name and serve your domain. Remove or fix that DNS record.` });
     if (!partial || !flagged.has(d.domain)) ctx.emit('domain.takeover_risk', `${d.domain} points at ${d.target}, which no longer exists (anyone could claim it).`, { severity: 'critical', resource: d.domain });

@@ -76,6 +76,12 @@ test('one-click connections', async (t) => {
     assert.equal(meta.pending, undefined);
     const secret = app.vault.resolve(orgId, meta.ref);
     assert.equal(await githubAppToken(app, orgId, { id: acc.id, meta: JSON.stringify(meta) }, secret), 'ghs_installtoken123');
+
+    // O-4: a link from another site with no state of ours connects nothing and writes no audit row
+    const before = get<{ n: number }>(app.db, `SELECT COUNT(*) AS n FROM audit WHERE tool = 'account.oauth_connected'`)!.n;
+    const stray = await call('GET', '/api/connect/github/installed?installation_id=99&setup_action=install');
+    assert.equal(stray.location, '/connections');
+    assert.equal(get<{ n: number }>(app.db, `SELECT COUNT(*) AS n FROM audit WHERE tool = 'account.oauth_connected'`)!.n, before);
   });
 
   await t.test('OpenRouter: sign-in code becomes a stored key', async () => {

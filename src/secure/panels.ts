@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { all } from '../db.ts';
 import { defineTool, type Ctx } from '../tools/runtime.ts';
 import { lastXray } from '../tools/xray.ts';
-import { assertReachable } from '../netguard.ts';
+import { safeFetch } from '../netguard.ts';
 import { ownHosts } from './stranger.ts';
 import type { Finding } from '../tools/security.ts';
 import type { ServerRow } from '../connectors/ssh.ts';
@@ -89,11 +89,10 @@ defineTool({
     if (process.env.UNIT7_SKIP_NET_PROBE) return { sites: [], findings: [] };
     const findings: Finding[] = [], sites: { host: string; found: string[] }[] = [];
     for (const host of ownHosts(ctx).slice(0, 12)) {
-      try { await assertReachable(host); } catch { continue; }
-      const r = await fetch(`https://${host}/`, { headers: { 'user-agent': 'Unit7 security check' }, signal: AbortSignal.timeout(8000) }).catch(() => undefined);
+      const r = await safeFetch(`https://${host}/`, { headers: { 'user-agent': 'Unit7 security check' }, signal: AbortSignal.timeout(8000) }, { follow: true }).catch(() => undefined);
       if (!r) continue;
       const html = (await r.text().catch(() => '')).slice(0, 600_000), first = /<script[^>]+src=["']([^"']*(?:main|webpack|polyfills|framework)[^"']*)["']/i.exec(html)?.[1];
-      const js = first ? await fetch(new URL(first, `https://${host}`).href, { signal: AbortSignal.timeout(8000) }).then((x) => x.text()).catch(() => '') : '';
+      const js = first ? await safeFetch(new URL(first, `https://${host}`).href, { signal: AbortSignal.timeout(8000) }, { follow: true }).then((x) => x.text()).catch(() => '') : '';
       const found = versionsIn(Object.fromEntries(r.headers), html, js);
       sites.push({ host, found: found.map((f) => `${f.name} ${f.version}`) });
       for (const f of found) { const v = await osv(f); if (v?.length) findings.push({ id: `running:${host}:${f.name}`, severity: 'high', area: 'app', by: 'unit7', title: `${host} runs ${f.name} ${f.version}, which has ${v.length} known hole${v.length === 1 ? '' : 's'}`, detail: 'A stranger can read this version from your site, the same way Unit7 just did.', evidence: v.slice(0, 3).map((x) => x.id).join(', '), fix: { label: 'Give this to my AI', ask: `${host} runs ${f.name} ${f.version}, with known holes: ${v.slice(0, 3).map((x) => x.id).join(', ')}. Upgrade it, and run the tests.`, manual: [`Upgrade ${f.name}.`] } }); }

@@ -43,12 +43,20 @@ export async function assertReachable(host: string): Promise<string[]> {
 // resolved and checked first, and a redirect is never followed (it could point back inside after the check).
 // ponytail: the name is resolved again by fetch itself, so a name that changes its answer between the two can still
 // slip through; pinning the connection to the checked address needs a custom dispatcher.
-export async function safeFetch(url: string, init: RequestInit = {}): Promise<Response> {
+// `follow` lets a page that moved (http → https, a bare name → www) be read: every hop is checked the same way, at most 5.
+export async function safeFetch(url: string, init: RequestInit = {}, o: { follow?: boolean } = {}): Promise<Response> {
   let u: URL;
   try { u = new URL(url); } catch { throw new Unit7Error('bad_url', 'That isn’t a web address.'); }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Unit7Error('bad_url', 'Only http and https addresses work here.');
-  await assertReachable(u.hostname.replace(/^\[|\]$/g, ''));
-  const res = await fetch(u, { ...init, redirect: 'manual' });
-  if (res.status >= 300 && res.status < 400) throw new Unit7Error('redirected', `That address answered with a redirect (HTTP ${res.status}). Use the final address.`);
-  return res;
+  for (let hop = 0; ; hop++) {
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Unit7Error('bad_url', 'Only http and https addresses work here.');
+    await assertReachable(u.hostname.replace(/^\[|\]$/g, ''));
+    const res = await fetch(u, { ...init, redirect: 'manual' });
+    if (res.status < 300 || res.status >= 400) return res;
+    const to = res.headers.get('location');
+    if (!o.follow || !to || hop >= 5) throw new Unit7Error('redirected', `That address answered with a redirect (HTTP ${res.status}). Use the final address.`);
+    await res.body?.cancel();
+    u = new URL(to, u);
+    // 307 and 308 keep the method and body; the others become a plain GET, as browsers do
+    if (res.status !== 307 && res.status !== 308) init = { ...init, method: 'GET', body: undefined };
+  }
 }
