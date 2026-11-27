@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BellPlus, Check, ExternalLink, Flame, Loader2, OctagonPause, RefreshCw, TrendingUp, X } from 'lucide-react';
 import { runTool, useApi, type LiveEvent } from '../../lib/api';
 import { tidy } from '../../lib/words';
-import { act, Button, HoldButton, Input, Modal, cx, toast } from '../../ui';
+import { act, Button, HoldButton, Input, Modal, cx, toast, Form } from '../../ui';
 
 export const money = (n: number, currency = 'USD') => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: n < 100 ? 2 : 0 }).format(n); } catch { return `${n.toFixed(2)} ${currency}`; } };
 const fail = (r: Awaited<ReturnType<typeof runTool>>) => (r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : r.status === 'approval_required' ? `Waiting for approval: ${r.why}` : 'That didn’t work.');
@@ -44,7 +44,7 @@ export function BudgetAlertModal({ open, onClose, account, currency = 'USD', spe
   };
   return (
     <Modal open={open} onClose={onClose} title="Set a spending alert" size="sm">
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ok && !busy) void save(); }}>
+      <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ok && !busy) void save(); }}>
         <p className="text-[13.5px] text-ink-2">An email when {account.name} has spent part of a monthly amount. It only warns: nothing is stopped.</p>
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-medium">Each month, up to</span>
@@ -74,7 +74,7 @@ export function BudgetAlertModal({ open, onClose, account, currency = 'USD', spe
           <Button type="button" variant="ghost" onClick={onClose}>Not now</Button>
           <Button type="submit" variant="primary" icon={<BellPlus size={14} />} loading={busy} disabled={!ok}>Set the alert</Button>
         </div>
-      </form>
+      </Form>
     </Modal>
   );
 }
@@ -263,7 +263,7 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
             ) : <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">Unit7 found nothing it can stop safely here.</p>}
             {s.explain.length > 0 && <ul className="space-y-1">{s.explain.map((x) => <li key={x.name} className="text-[12.5px] text-muted"><b className="font-medium text-ink-2">{x.name}</b>: {x.why}</li>)}</ul>}
             {s.steps.length > 0 && (
-              <form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
+              <Form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
                 <label className="block">
                   <span className="mb-1.5 block text-[13px] font-medium">Type <span className="font-semibold">{s.account}</span> to confirm</span>
                   <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={s.account} autoComplete="off" spellCheck={false} />
@@ -274,7 +274,7 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
                   <HoldButton icon={state.busy ? <Loader2 size={14} className="animate-spin" /> : <OctagonPause size={14} />} disabled={!ready} onConfirm={go}>{`Stop ${pick.size} thing${pick.size === 1 ? '' : 's'}`}</HoldButton>
                 </div>
                 <p className="text-[12px] text-faint">Nothing is deleted. Each stop can be started again from Activity.</p>
-              </form>
+              </Form>
             )}
           </>
         )}

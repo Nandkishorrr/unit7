@@ -6,7 +6,7 @@ import { shieldOf, type Guarded } from '../protect';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUpRight, CalendarClock, Database, DatabaseBackup, FolderInput, History, RefreshCw } from 'lucide-react';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { Badge, Button, Dot, Empty, HoldButton, Modal, Skeleton, cx, timeAgo, toast, StatusMark, Illustration, stepAction } from '../../ui';
+import { Badge, Button, Dot, Empty, HoldButton, Modal, Skeleton, cx, timeAgo, toast, StatusMark, Illustration, stepAction, Form } from '../../ui';
 import { runTool, useApi, type ToolResult } from '../../lib/api';
 import { tidy } from '../../lib/words';
 import { OWNER_NAME, healthTone, healthWords, hoursAgo, partLogo, partWhat, projectCards, size, type Card, type XPart } from './shape';
@@ -250,7 +250,7 @@ function RestoreModal({ serverId, b, onClose, onDone }: { serverId: string; b: P
           <div className="flex justify-end"><Button variant="primary" onClick={onClose}>Done</Button></div>
         </div>
       ) : (
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'copy') void go(); }}>
+        <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'copy') void go(); }}>
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-medium">Which backup</legend>
             <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]">
@@ -273,7 +273,7 @@ function RestoreModal({ serverId, b, onClose, onDone }: { serverId: string; b: P
             {into === 'copy' ? <Button type="submit" variant="primary" loading={busy} disabled={!pick}>Make the test copy</Button>
               : <HoldButton loading={busy} disabled={typed.trim() !== b.name || !pick} onConfirm={() => void go()}>Restore over it</HoldButton>}
           </div>
-        </form>
+        </Form>
       )}
     </Modal>
   );
@@ -326,7 +326,7 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
           <div className="flex justify-end"><Button variant="primary" onClick={onClose}>Done</Button></div>
         </div>
       ) : (
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'folder') void go(); }}>
+        <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'folder') void go(); }}>
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-medium">Which copy</legend>
             <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]">
@@ -358,7 +358,7 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
             {into === 'folder' ? <Button type="submit" variant="primary" loading={busy} disabled={!pick}>Unpack into a folder</Button>
               : plan && <HoldButton loading={busy} disabled={typed.trim() !== b.name} onConfirm={() => void go()}>Replace the live files</HoldButton>}
           </div>
-        </form>
+        </Form>
       )}
     </Modal>
   );

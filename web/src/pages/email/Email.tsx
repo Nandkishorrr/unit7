@@ -6,7 +6,7 @@ import { runTool } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { noFlag, pressAgain, tidy } from '../../lib/words';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, Badge, Button, Card, CopyButton, ErrorLine, Field, Input, Mono, PageHeader, Skeleton, StatusMark, act, confirmDialog, cx, nextAction, toast, type MarkState } from '../../ui';
+import { A, Badge, Button, Card, CopyButton, ErrorLine, Field, Input, Mono, PageHeader, Skeleton, StatusMark, act, confirmDialog, cx, nextAction, toast, type MarkState, Form } from '../../ui';
 import { useTool } from '../care/data';
 import { isFree } from '../chat/cards/shape';
 import { derive, type MapData } from '../map/data';
@@ -165,7 +165,7 @@ function AddForward({ domain, reload }: { domain: string; reload: () => void }) 
   };
   const go = (e: FormEvent) => { e.preventDefault(); if (local && inbox && !busy) void add(); };
   return (
-    <form onSubmit={go} className="mt-4 space-y-3 border-t border-line pt-4">
+    <Form onSubmit={go} className="mt-4 space-y-3 border-t border-line pt-4">
       <p className="text-[13.5px] font-medium text-ink">Add a forward</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Address">
@@ -175,7 +175,7 @@ function AddForward({ domain, reload }: { domain: string; reload: () => void }) 
       </div>
       <Button type="submit" variant="secondary" icon={<Plus size={15} />} loading={busy} disabled={!local || !inbox}>Add the forward</Button>
       {said && <SaidBox said={said} />}
-    </form>
+    </Form>
   );
 }
 
@@ -247,10 +247,10 @@ function Pick() {
           ))}</ul>
         )}
       </Card>
-      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) navigate(`/email/${name}`); }}>
+      <Form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (ok) navigate(`/email/${name}`); }}>
         <div className="min-w-0 flex-1 basis-[220px]"><Field label="Another domain, or a subdomain"><Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="mail.example.com" autoComplete="off" spellCheck={false} /></Field></div>
         <Button type="submit" variant="secondary" icon={<Mail size={15} />} disabled={!ok}>Open</Button>
-      </form>
+      </Form>
     </div>
   );
 }

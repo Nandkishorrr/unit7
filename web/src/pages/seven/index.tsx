@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { CheckCircle2, ChevronDown, CircleSlash, Eye, Loader2, Sparkles } from 'lucide-react';
 import { api, runTool } from '../../lib/api';
 import { navigate } from '../../lib/router';
-import { act, AiButton, Badge, Button, Card, Input, PageHeader, Skeleton, StatusMark, SwitchRow, cx, promptDialog, timeAgo, toast } from '../../ui';
+import { act, AiButton, Badge, Button, Card, Input, PageHeader, Skeleton, StatusMark, SwitchRow, cx, promptDialog, timeAgo, toast, Form } from '../../ui';
 import { useTool } from '../care/data';
 import { GiveToAI } from '../checkup/GiveToAI';
 
@@ -97,10 +97,10 @@ function Settings({ s, notes, reload }: { s: Settings; notes: Status['notesFromY
         <p className="text-[14px] font-medium text-ink">Tell Seven</p>
         <p className="text-[13px] text-muted">It reads these every shift: what’s normal here, what to leave alone.</p>
         <ul className="mt-1.5 space-y-1 text-[13px] text-ink-2">{notes.map((n) => <li key={n.key} className="flex items-center gap-2"><span className="min-w-0 flex-1">{n.value}</span><button type="button" className="text-[12.5px] text-muted hover:text-ink" onClick={async () => { await act('seven.note', { remove: n.key }, { undo: false }); reload(); }}>Remove</button></li>)}</ul>
-        <form className="mt-2 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (text.trim().length < 3) return; await act('seven.note', { text }, { undo: false }); setText(''); reload(); }}>
+        <Form className="mt-2 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (text.trim().length < 3) return; await act('seven.note', { text }, { undo: false }); setText(''); reload(); }}>
           <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={400} placeholder="The preview site is a test copy. Leave it alone." className="min-w-0 flex-1" />
           <Button type="submit" size="sm" variant="secondary">Add</Button>
-        </form>
+        </Form>
       </div>
     </Card>
   );

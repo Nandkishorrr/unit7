@@ -8,7 +8,7 @@ import { ArrowUpRight, ChevronDown, Eye, EyeOff, Info, KeyRound, Link2, Loader2,
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { onLive, runTool, type ToolResult } from '../../lib/api';
 import { tidy } from '../../lib/words';
-import { Badge, Button, CopyButton, Dot, HoverCard, Input, Modal, act, confirmDialog, cx, toast, StatusMark, stepAction } from '../../ui';
+import { Badge, Button, CopyButton, Dot, HoverCard, Input, Modal, act, confirmDialog, cx, toast, StatusMark, stepAction, Form } from '../../ui';
 import { useWorld } from '../chat/cards/kit';
 
 export interface ServerApp {
@@ -122,7 +122,7 @@ function PasteKey({ serverId, a, steps, open, why, onDone, onCancel }: { serverI
     setToken(''); toast('ok', `${a.name} is connected`, 'Its key is in the vault.'); onDone();
   };
   return (
-    <form className="animate-rise mt-3 space-y-3 rounded-tile bg-raised px-4 py-3.5" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void save(); }}>
+    <Form className="animate-rise mt-3 space-y-3 rounded-tile bg-raised px-4 py-3.5" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void save(); }}>
       {why && <p className="text-[12.5px] text-ink-2">{tidy(why)}</p>}
       <ol className="list-decimal space-y-1 pl-5 text-[12.5px] text-ink-2">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
       {open && <a href={open} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[12.5px] font-medium transition hover:bg-raised">Open {a.name}<ArrowUpRight size={12} /></a>}
@@ -135,7 +135,7 @@ function PasteKey({ serverId, a, steps, open, why, onDone, onCancel }: { serverI
         <Button type="submit" size="sm" variant="primary" loading={busy} disabled={token.trim().length < 8} icon={<ShieldCheck size={13} />}>Check and keep it</Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Not now</Button>
       </div>
-    </form>
+    </Form>
   );
 }
 

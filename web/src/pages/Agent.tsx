@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, AtSign, Square } from 'lucide-react';
 import { api, onLive, useApi, useConnected, type ApiError } from '../lib/api';
 import { navigate } from '../lib/router';
-import { AiSparkle, Button, cx, toast } from '../ui';
+import { AiSparkle, Button, cx, toast, Form } from '../ui';
 import { BrainPicker, BrainStrip, BridgeChip, useBrains, type BrainStatus } from './chat/BrainPicker';
 import { AboutChip, ContextPicker } from './chat/Picker';
 import type { ContextItem, PickItem } from './chat/about';
@@ -244,7 +244,7 @@ export function Composer({ chat, items = [], starters = STARTERS, next = [] }: {
         {offer.length > 1 && <span aria-hidden className="shrink-0 pl-2 text-[11.5px] text-faint pointer-coarse:hidden">↑↓ to switch</span>}
       </div>
     )}
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }}
+    <Form onSubmit={(e) => { e.preventDefault(); return submit(); }}
       className="relative overflow-visible rounded-panel border border-line-strong bg-surface shadow-[0_18px_40px_-24px_rgb(16_16_24/0.35)] transition focus-within:border-blue/50 focus-within:ring-4 focus-within:ring-blue-soft dark:shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] md:rounded-panel">
       {yourAI && !watching && <BrainStrip brains={brains} />}
       {about.length > 0 && (
@@ -325,7 +325,7 @@ export function Composer({ chat, items = [], starters = STARTERS, next = [] }: {
           : <button disabled={(!text.trim() || chat.running) && !flying} aria-label="Send" title="Send (Enter)"
               className={cx('grid size-11 place-items-center overflow-hidden rounded-full bg-blue text-white shadow-[0_8px_20px_-8px_var(--blue)] transition hover:brightness-110 active:scale-95 disabled:bg-sunken disabled:text-faint disabled:shadow-none', flying && 'send-fly pointer-events-none')}><ArrowUp size={20} strokeWidth={2.3} /></button>}
       </div>
-    </form>
+    </Form>
     </>
   );
 }

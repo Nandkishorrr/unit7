@@ -1,5 +1,5 @@
 // Unit7's component kit. Small on purpose: every piece is used on more than one page.
-import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type AnchorHTMLAttributes, type CSSProperties } from 'react';
+import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type AnchorHTMLAttributes, type FormHTMLAttributes, type CSSProperties } from 'react';
 import { Check, Copy, Loader2, X, AlertTriangle, CircleCheck, Info, ShieldAlert, ChevronDown, ArrowUpRight, Search, Clock } from 'lucide-react';
 import { navigate, onLinkClick } from './lib/router';
 import { runTool, type ToolResult } from './lib/api';
@@ -16,25 +16,31 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 // --- buttons & inputs ---
 // primary = blue (the thing to do), dark = black (strong second), soft = light grey, secondary = white outline
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'soft' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' | 'lg'; loading?: boolean; icon?: ReactNode };
-// A click whose handler returns a promise (an async handler) keeps its button busy until that settles, so a second press
-// does nothing: no double saves, double deploys or double approvals. The ref catches a fast double-click before React redraws.
-function useBusyClick(onClick: BtnProps['onClick']) {
+// A handler that returns a promise (an async click or submit) keeps its control busy until that settles, so a second press
+// or a second Enter does nothing: no double saves, deploys or approvals. The ref catches a fast double-click before React redraws.
+function useBusy<E extends { preventDefault(): void }>(handler?: (e: E) => unknown) {
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
-  const click: BtnProps['onClick'] = onClick && ((e) => {
+  const run = handler && ((e: E) => {
     if (running.current) { e.preventDefault(); return; }
-    const r = onClick(e) as unknown;
+    const r = handler(e);
     if (r && typeof (r as PromiseLike<unknown>).then === 'function') {
       running.current = true; setBusy(true);
       const done = () => { running.current = false; setBusy(false); };
       (r as PromiseLike<unknown>).then(done, done);
     }
   });
-  return [busy, click] as const;
+  return [busy, run] as const;
 }
 
+// Every form: sent once while its submit runs; its submit buttons look busy meanwhile (form[aria-busy] in styles.css)
+export const Form = forwardRef<HTMLFormElement, FormHTMLAttributes<HTMLFormElement>>(({ onSubmit, ...rest }, ref) => {
+  const [busy, submit] = useBusy(onSubmit);
+  return <form ref={ref} aria-busy={busy || undefined} {...rest} onSubmit={submit} />;
+});
+
 export const Button = forwardRef<HTMLButtonElement, BtnProps>(({ variant = 'secondary', size = 'md', loading: shown, icon, className, children, disabled, onClick, ...rest }, ref) => {
-  const [busy, click] = useBusyClick(onClick);
+  const [busy, click] = useBusy(onClick);
   const loading = shown || busy;
   return (
   <button
@@ -700,7 +706,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search', label = '
 // turns slowly and a sparkle that twinkles, so it reads as special without shouting. strong: the filled one, for the
 // main next step. The look is .ai-btn in styles.css; it holds still under reduced motion.
 export const AiButton = forwardRef<HTMLButtonElement, Omit<BtnProps, 'variant'> & { strong?: boolean }>(({ strong, size = 'md', loading: shown, icon, className, children, disabled, onClick, ...rest }, ref) => {
-  const [busy, click] = useBusyClick(onClick);
+  const [busy, click] = useBusy(onClick);
   const loading = shown || busy;
   return (
   <button

@@ -7,7 +7,7 @@ import { Activity, ExternalLink, Eye, KeyRound, PackagePlus, SearchX, Server, Tr
 import { runTool, useApi, type ToolResult } from '../../lib/api';
 import { navigate, useQuery } from '../../lib/router';
 import { tidy } from '../../lib/words';
-import { Badge, Button, Card, ChipSelect, CopyButton, Empty, Field, HoldButton, HoverCard, Input, Modal, PageHeader, SearchInput, Select, Skeleton, Switch, cx, toast, Illustration } from '../../ui';
+import { Badge, Button, Card, ChipSelect, CopyButton, Empty, Field, HoldButton, HoverCard, Input, Modal, PageHeader, SearchInput, Select, Skeleton, Switch, cx, toast, Illustration, Form } from '../../ui';
 import { LogoTile, Menu } from '../kit';
 import { BrandLogo } from '../../brand/BrandLogo';
 import { LiveMoment, Note, RoomMeter, StepList, host, size, useSteps } from './parts';
@@ -311,12 +311,12 @@ export function Monitors({ m: first, serverId, part }: { m: Monitored; serverId?
       {!!m.stale?.length && <p className="mt-2 text-[12px] text-muted">{m.staleNote} {m.stale.map(host).join(', ')}</p>}
       {!m.synced && serverId && !asking && <Button className="mt-3" size="sm" variant="soft" icon={<Activity size={14} />} onClick={() => setAsking(true)}>Let Unit7 add them</Button>}
       {!m.synced && serverId && asking && (
-        <form className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 animate-rise" onSubmit={(e) => { e.preventDefault(); void give(); }}>
+        <Form className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 animate-rise" onSubmit={(e) => { e.preventDefault(); return give(); }}>
           <p className="w-full text-[12.5px] text-muted">Your Uptime Kuma login, once. It’s kept in your vault, and only you can see it.</p>
           <Input className="min-w-0 flex-1 basis-32" value={user} onChange={(e) => setUser(e.target.value)} placeholder="User" aria-label="Uptime Kuma user" autoComplete="off" autoFocus />
           <Input className="min-w-0 flex-1 basis-32" type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Password" aria-label="Uptime Kuma password" autoComplete="off" />
           <Button variant="dark" type="submit" loading={busy} disabled={!user.trim() || !pass}>Add my sites</Button>
-        </form>
+        </Form>
       )}
     </div>
   );

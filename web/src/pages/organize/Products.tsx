@@ -5,7 +5,7 @@ import { Briefcase, Check, Globe, Layers, Pencil, Sparkles, Unlink, X } from 'lu
 import { runTool } from '../../lib/api';
 import { navigate, useQuery } from '../../lib/router';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
-import { act, Badge, Button, confirmDialog, cx, Dot, Empty, Field, Input, Modal, PageHeader, Skeleton, Illustration } from '../../ui';
+import { act, Badge, Button, confirmDialog, cx, Dot, Empty, Field, Input, Modal, PageHeader, Skeleton, Illustration, Form } from '../../ui';
 import { HEALTH_DOT, HEALTH_WORDS, reloadClients, useClientFilter, type GroupSuggestion, type Product, type Suggested } from './data';
 import { ClientFilter, MoveToClientDialog } from './Clients';
 
@@ -194,10 +194,10 @@ export function ProductModal({ product: p, onClose, onChanged }: { product?: Pro
         {p && (
           <div className="space-y-5">
             {renaming ? (
-              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
+              <Form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); return rename(); }}>
                 <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-label="New name" />
                 <Button variant="primary" disabled={!name.trim()}>Save</Button><Button type="button" variant="ghost" onClick={() => setRenaming(false)}>Cancel</Button>
-              </form>
+              </Form>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={p.health === 'ok' ? 'ok' : p.health === 'warn' ? 'warn' : 'bad'}><Dot tone={HEALTH_DOT[p.health]} />{HEALTH_WORDS[p.health]}</Badge>

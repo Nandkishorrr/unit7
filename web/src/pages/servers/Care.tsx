@@ -5,7 +5,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Camera, DoorOpen, KeyRound, Power, Scaling, Trash2, Truck, UserPlus } from 'lucide-react';
 import { runTool } from '../../lib/api';
 import { tidy } from '../../lib/words';
-import { act, Badge, Button, Card, CardHeader, Dialog, Field, HoldButton, Input, Select, Skeleton, SwitchRow, Textarea, confirmDialog, promptDialog, timeAgo, toast } from '../../ui';
+import { act, Badge, Button, Card, CardHeader, Dialog, Field, HoldButton, Input, Select, Skeleton, SwitchRow, Textarea, confirmDialog, promptDialog, timeAgo, toast, Form } from '../../ui';
 import { useTool } from '../care/data';
 
 const failed = (r: Awaited<ReturnType<typeof runTool>>) => tidy(r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : 'That didn’t work.');
@@ -57,12 +57,12 @@ function SignIn({ serverId, name }: { serverId: string; name: string }) {
         </ul>
       )}
       <Dialog open={!!add} onClose={() => setAdd(null)} title={add === 'key' ? 'Add an SSH key' : 'Add a person to this server'}>
-        <form onSubmit={submit} className="space-y-4">
+        <Form onSubmit={submit} className="space-y-4">
           <Field label={add === 'key' ? 'User on the server' : 'Their user name'} hint={add === 'key' ? 'Leave it empty for the one Unit7 signs in as.' : 'Small letters, digits, - and _.'}><Input required={add === 'user'} pattern="[a-z_][a-z0-9_\-]{0,31}" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} /></Field>
           <Field label="Their public key" hint="The one line from a .pub file. Never the private key."><Textarea required={add === 'key'} rows={3} className="font-mono text-[12.5px]" value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} /></Field>
           {add === 'user' && <SwitchRow title="Let them do anything on this server" body="Full control (sudo). Leave it off unless they need it." checked={f.sudo} onChange={(sudo) => setF({ ...f, sudo })} />}
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setAdd(null)}>Cancel</Button><Button variant="primary">{add === 'key' ? 'Add the key' : 'Add them'}</Button></div>
-        </form>
+        </Form>
       </Dialog>
     </Card>
   );
@@ -84,11 +84,11 @@ function OpenPort({ serverId }: { serverId: string }) {
   return (
     <Card className="min-w-0 self-start p-5 md:p-6 lg:col-span-5">
       <CardHeader icon={<DoorOpen size={19} />} title="Open a port" sub="It survives a restart" />
-      <form onSubmit={submit} className="mt-4 space-y-3">
+      <Form onSubmit={submit} className="mt-4 space-y-3">
         <Field label="Port"><Input required inputMode="numeric" pattern="[0-9]{1,5}" value={port} onChange={(e) => setPort(e.target.value)} /></Field>
         <Field label="Why it needs to be open" hint="It stays on record."><Input required minLength={5} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
         <div className="flex justify-end"><Button variant="primary">Open it</Button></div>
-      </form>
+      </Form>
     </Card>
   );
 }

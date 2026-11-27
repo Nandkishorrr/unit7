@@ -6,7 +6,7 @@ import { api, runTool, useApi, type ApiError } from '../lib/api';
 import { navigate } from '../lib/router';
 import { openSignIn } from '../lib/actions';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
-import { A, act, AiButton, Badge, Button, Dialog, Field, Input, SearchInput, Skeleton, cx, timeAgo, toast, StatusMark } from '../ui';
+import { A, act, AiButton, Badge, Button, Dialog, Field, Input, SearchInput, Skeleton, cx, timeAgo, toast, StatusMark, Form } from '../ui';
 import { LogoTile, stackLogo } from './kit';
 import { askOnHome } from './Help';
 
@@ -228,7 +228,7 @@ function FromFolder({ onMade }: { onMade: (m: Made) => void }) {
   if (folder) {
     const known = folder.stack !== 'unknown';
     return (
-      <form onSubmit={create} className="space-y-5">
+      <Form onSubmit={create} className="space-y-5">
         <div className="flex items-center gap-3.5 rounded-card bg-raised p-4 animate-pop">
           <LogoTile id={known ? stackLogo({ kind: 'app', stack: folder.stack }) : undefined} size={52} className="bg-surface">{!known && <FolderOpen size={22} className="text-muted" />}</LogoTile>
           <div className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ function FromFolder({ onMade }: { onMade: (m: Made) => void }) {
         </div>
         <Field label="Project name"><Input data-first required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <div className="flex justify-end"><Button variant="primary" loading={busy}>Create project</Button></div>
-      </form>
+      </Form>
     );
   }
 
@@ -257,10 +257,10 @@ function FromFolder({ onMade }: { onMade: (m: Made) => void }) {
       )}
       {!MAC && <p className="text-[13.5px] text-muted">Type the full path of your project’s folder on this computer.</p>}
       {typing && (
-        <form onSubmit={(e) => { e.preventDefault(); if (path.trim()) void look(path.trim()); }} className="flex items-end gap-2 animate-rise">
+        <Form onSubmit={(e) => { e.preventDefault(); if (path.trim()) void look(path.trim()); }} className="flex items-end gap-2 animate-rise">
           <div className="min-w-0 flex-1"><Field label="Folder path"><Input data-first={MAC ? undefined : ''} autoFocus={MAC} value={path} onChange={(e) => setPath(e.target.value)} placeholder="~/code/my-app" className="font-mono" spellCheck={false} autoComplete="off" /></Field></div>
           <Button variant={MAC ? 'secondary' : 'primary'} loading={waiting === 'path'} disabled={!path.trim() || !!waiting}>Use this folder</Button>
-        </form>
+        </Form>
       )}
     </div>
   );
@@ -280,7 +280,7 @@ function EmptyProject({ onClose }: { onClose: () => void }) {
   const toggle = (k: string) => setF({ ...f, envs: f.envs.includes(k) ? f.envs.filter((x) => x !== k) : [...f.envs, k] });
   const ENVS: [string, string, string][] = [['production', 'Production', 'The live site'], ['staging', 'Staging', 'A copy to check things'], ['development', 'Dev', 'A place to try things']];
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <Form onSubmit={submit} className="space-y-5">
       <Field label="Name"><Input data-first required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Client portal" /></Field>
       <Field label="Code on GitHub" hint="Optional. Like acme/client-portal, or any git link."><Input value={f.repo} onChange={(e) => setF({ ...f, repo: e.target.value })} placeholder="acme/client-portal" /></Field>
       <fieldset>
@@ -299,7 +299,7 @@ function EmptyProject({ onClose }: { onClose: () => void }) {
         </div>
       </fieldset>
       <div className="flex justify-end gap-2 pt-1"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={busy} disabled={!f.envs.length}>Create project</Button></div>
-    </form>
+    </Form>
   );
 }
 

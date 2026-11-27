@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { Pause, Play, Undo2, ShieldX, Wallet, Bell, KeyRound, History, Layers, Plus, RefreshCw, X, Network } from 'lucide-react';
 import { useApi } from '../lib/api';
 import { LEVEL_NAMES, reasonWords, tidy, toolWords, whoWords, type Tone } from '../lib/words';
-import { A, act, ArrowLink, Badge, Button, Card, CardHeader, CountUp, Empty, Field, Fresh, HoldButton, IconCircle, Input, PageHeader, Select, Skeleton, SwitchRow, cx, timeAgo, Illustration } from '../ui';
+import { A, act, ArrowLink, Badge, Button, Card, CardHeader, CountUp, Empty, Field, Fresh, HoldButton, IconCircle, Input, PageHeader, Select, Skeleton, SwitchRow, cx, timeAgo, Illustration, Form } from '../ui';
 import { BrandLogo } from '../brand/BrandLogo';
 import { AlertChannels } from './Connections';
 import { LoadError, WhoMark } from './Activity';
@@ -301,11 +301,11 @@ function ManualCosts({ b, set, money }: { b: View['budget']; set: (p: Record<str
           ))}
         </ul>
       )}
-      <form className="mt-3 grid grid-cols-[1fr_7.5rem_auto] gap-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const label = String(f.get('label') ?? '').trim(), monthly = Number(f.get('monthly')); if (label && monthly >= 0) { void set({ manual: [...b.manual, { label, monthly }] }); e.currentTarget.reset(); } }}>
+      <Form className="mt-3 grid grid-cols-[1fr_7.5rem_auto] gap-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const label = String(f.get('label') ?? '').trim(), monthly = Number(f.get('monthly')); if (label && monthly >= 0) { void set({ manual: [...b.manual, { label, monthly }] }); e.currentTarget.reset(); } }}>
         <Input name="label" required aria-label="What it is" placeholder="e.g. Supabase Pro" />
         <Input name="monthly" required type="number" min={0} step="0.01" aria-label="Cost per month" placeholder="Per month" />
         <Button variant="soft" icon={<Plus size={14} />}>Add</Button>
-      </form>
+      </Form>
     </div>
   );
 }

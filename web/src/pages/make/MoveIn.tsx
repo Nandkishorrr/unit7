@@ -6,7 +6,7 @@ import { FileArchive, Truck, X } from 'lucide-react';
 import { runTool, upload, type ToolResult } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { tidy } from '../../lib/words';
-import { Button, Field, Input, Modal, cx, toast } from '../../ui';
+import { Button, Field, Input, Modal, cx, toast, Form } from '../../ui';
 import { LiveMoment, Note, StepList, host, useSteps } from './parts';
 
 const CAP = 100 * 1024 * 1024; // the most one upload takes (src/server/http.ts)
@@ -72,7 +72,7 @@ export function MoveInModal({ serverId, server, onClose }: { serverId: string; s
   return (
     <Modal open onClose={onClose} title={phase === 'done' ? 'Moved in' : `Move a WordPress site to ${server}`} size="md">
       {phase === 'ask' && (
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ready) void go(); }}>
+        <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ready) void go(); }}>
           <p className="text-[13.5px] text-ink-2">Unit7 makes a new WordPress site from your export and changes the old address to the new one. Nothing that’s already on {server} changes, and the old site isn’t touched.</p>
           <Pick label="The site’s export ZIP" hint="A ZIP of its wp-content folder, up to 100 MB. If the database is inside it, you’re done here." accept=".zip,application/zip" file={zip} wrong={zipWrong || undefined} onFile={setZip} />
           <Pick label="Its database, if it’s a separate file" hint="An .sql or .sql.gz export, up to 100 MB." accept=".sql,.gz" file={sql} wrong={sqlWrong || undefined} onFile={setSql} />
@@ -93,7 +93,7 @@ export function MoveInModal({ serverId, server, onClose }: { serverId: string; s
             {why?.approval ? <Button type="button" variant="primary" onClick={() => navigate('/approvals')}>Open Approvals</Button>
               : <Button type="submit" variant="primary" icon={<Truck size={15} />} disabled={!ready}>{why ? 'Try again' : 'Move it in'}</Button>}
           </div>
-        </form>
+        </Form>
       )}
       {phase === 'sending' && (
         <div className="space-y-2.5">

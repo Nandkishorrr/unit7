@@ -2,7 +2,7 @@
 // which are masked and go straight to the vault (the AI only ever gets where it's stored).
 import { useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock, PenLine } from 'lucide-react';
-import { Button, Input, Select, cx } from '../../../ui';
+import { Button, Input, Select, cx, Form as UiForm } from '../../../ui';
 import type { AskSpec } from '../types';
 import { AskFrame, Footer, answerWords, type KindProps } from './kit';
 
@@ -35,7 +35,7 @@ export function Form({ spec, askId, busy, error, send }: KindProps<'form'>) {
           <Button type="submit" form={formId} variant="primary" loading={busy} className="min-w-[124px]">{spec.submitLabel ?? 'Send'}</Button>
         </Footer>
       )}>
-      <form id={formId} ref={box} onSubmit={submit} noValidate className="stagger space-y-3.5">
+      <UiForm id={formId} ref={box} onSubmit={submit} noValidate className="stagger space-y-3.5">
         {spec.fields.map((f) => {
           const id = `${askId}-${f.id}`, err = tried ? problems[f.id] : undefined, v = values[f.id] ?? '';
           return (
@@ -72,7 +72,7 @@ export function Form({ spec, askId, busy, error, send }: KindProps<'form'>) {
             </div>
           );
         })}
-      </form>
+      </UiForm>
     </AskFrame>
   );
 }

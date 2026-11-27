@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowUp, Rocket, Globe, Plug, Siren, ShieldCheck, Gauge, Lock, DatabaseBackup, Undo2, Pause, Bell, Terminal, SearchX, ArrowRight } from 'lucide-react';
 import { useApi } from '../lib/api';
 import { navigate } from '../lib/router';
-import { AiButton, AiSparkle, Button, Card, CopyButton, IconCircle, PageHeader, SearchInput, Skeleton, cx } from '../ui';
+import { AiButton, AiSparkle, Button, Card, CopyButton, IconCircle, PageHeader, SearchInput, Skeleton, cx, Form } from '../ui';
 import { fillAsk, sendAsk } from './Agent';
 import type { ContextItem } from './chat/about';
 
@@ -140,7 +140,7 @@ function TalkBox() {
           <p className="flex items-center gap-2 text-[18px] font-semibold tracking-[-0.025em]"><AiSparkle size={20} />Talk to Unit7</p>
           <p className="mt-1 text-[13.5px] text-muted">Ask anything about your apps, or tell it what to do. It answers on Home.</p>
         </div>
-        <form onSubmit={send} className="flex min-w-0 flex-1 items-center gap-2 rounded-card border border-line-strong bg-surface p-2 pl-5 shadow-soft transition focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
+        <Form onSubmit={send} className="flex min-w-0 flex-1 items-center gap-2 rounded-card border border-line-strong bg-surface p-2 pl-5 shadow-soft transition focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
           <label htmlFor="help-ask" className="sr-only">Ask Unit7</label>
           <input id="help-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Why is my site slow?" autoComplete="off"
             className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint focus-visible:outline-none" />
@@ -148,7 +148,7 @@ function TalkBox() {
             className={cx('grid size-11 shrink-0 place-items-center rounded-full bg-blue text-white transition hover:brightness-110 active:scale-95', !text.trim() && 'opacity-45')}>
             <ArrowUp size={19} />
           </button>
-        </form>
+        </Form>
       </div>
     </section>
   );

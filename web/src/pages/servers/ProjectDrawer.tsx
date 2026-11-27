@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Activity, ArrowUpRight, Box, CalendarClock, Database, Eye, GitBranch, Globe, HardDrive, Layers, Plus, RefreshCw, RotateCw, Rocket, ScrollText, SquareStop, Undo2 } from 'lucide-react';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, Badge, Button, Dot, Input, Modal, cx, stepAction, timeAgo, toast } from '../../ui';
+import { A, Badge, Button, Dot, Input, Modal, cx, stepAction, timeAgo, toast, Form } from '../../ui';
 import { GivePermission, RevealRow, useReveal } from './Reveal';
 import { Terminal } from '../kit';
 import { Sure } from '../chat/cards/kit';
@@ -249,11 +249,11 @@ function Settings({ x, p, human, connected, onConnect }: { x: Xray; p: XPart; hu
       {err && <p className="mt-2 text-[12px] text-muted">{err}</p>}
       {!connected && <p className="mt-2 text-[12.5px] text-muted">Names from the server{human ? '; Show reads a value from the running app' : ''}. <button type="button" onClick={onConnect} className="font-medium text-blue-text hover:underline">Connect Coolify</button> to change them.</p>}
       {adding && (
-        <form className="mt-2 grid gap-2 rounded-tile bg-raised p-3 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <Form className="mt-2 grid gap-2 rounded-tile bg-raised p-3 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={(e) => { e.preventDefault(); return save(); }}>
           <label><span className="sr-only">Name</span><Input autoFocus required pattern="[A-Za-z_][A-Za-z0-9_.\-]*" value={adding.key} onChange={(e) => setAdding({ ...adding, key: e.target.value })} placeholder="NAME" className="h-9 font-mono text-[12.5px]" /></label>
           <label><span className="sr-only">Value</span><Input required type="password" autoComplete="off" value={adding.value} onChange={(e) => setAdding({ ...adding, value: e.target.value })} placeholder="value" className="h-9 font-mono text-[12.5px]" /></label>
           <div className="flex gap-1.5"><Button type="button" size="sm" variant="ghost" onClick={() => setAdding(null)}>Cancel</Button><Button type="submit" size="sm" variant="primary" loading={busy}>Save</Button></div>
-        </form>
+        </Form>
       )}
       {changed && (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-tile bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text">

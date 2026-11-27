@@ -3,7 +3,7 @@ import { RotateCcw, RefreshCw, Rocket, Square, Trash2, Globe, ScrollText, BarCha
 import { api, runTool, useApi, onLive } from '../lib/api';
 import { navigate } from '../lib/router';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
-import { A, act, AiButton, Badge, Button, Card, CardHeader, ChipSelect, CopyButton, Dialog, Empty, Field, IconCircle, Input, Skeleton, toast, cx, StatusMark } from '../ui';
+import { A, act, AiButton, Badge, Button, Card, CardHeader, ChipSelect, CopyButton, Dialog, Empty, Field, IconCircle, Input, Skeleton, toast, cx, StatusMark, Form } from '../ui';
 import { BarChart, DarkCard, DarkChip, dnsOf, hourBars, isDb, kindWord, LogoTile, mainDomain, Menu, reach, since, stackLogo, svcState, Terminal, urlOf, type MenuItem, ago } from './kit';
 import { AskButton } from './Help';
 import { whoWords } from '../lib/words';
@@ -402,10 +402,10 @@ function Domains({ serviceId, dns, className }: { serviceId: string; dns?: strin
         </ul>
       )}
       <Dialog open={open} onClose={() => setOpen(false)} title="Add a domain">
-        <form onSubmit={async (e) => { e.preventDefault(); const r = await act('domain.point', { hostname: host, serviceId }, { success: 'Domain added', open: { label: 'Open ↗', href: `https://${host}` } }); if (r) { toast('info', r.output.note); setOpen(false); setHost(''); void load(); } }} className="space-y-4">
+        <Form onSubmit={async (e) => { e.preventDefault(); const r = await act('domain.point', { hostname: host, serviceId }, { success: 'Domain added', open: { label: 'Open ↗', href: `https://${host}` } }); if (r) { toast('info', r.output.note); setOpen(false); setHost(''); void load(); } }} className="space-y-4">
           <Field label="Domain" hint="If your DNS is at Cloudflare or Hostinger and connected, Unit7 points it for you, then turns on HTTPS."><Input autoFocus required value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.example.com" /></Field>
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary">Add it</Button></div>
-        </form>
+        </Form>
       </Dialog>
     </Card>
   );

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, Clock, Globe, Loader2, Minus, Search, ShieldCheck, X } from 'lucide-react';
 import { api, onLive, runTool, type ToolResult } from '../../lib/api';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, Badge, Button, Field, HoldButton, Input, Modal, Skeleton, SwitchRow, Tabs, cx, toast, StatusMark } from '../../ui';
+import { A, Badge, Button, Field, HoldButton, Input, Modal, Skeleton, SwitchRow, Tabs, cx, toast, StatusMark, Form } from '../../ui';
 
 interface Idea { domain: string; available: boolean; alternative: boolean; price: { amount: number; currency: string; text: string; renews?: string } | null }
 interface Ideas { name: string; exact?: { domain: string; available: boolean }; suggestions: Idea[]; canBuy: boolean; why?: string; checkout: string }
@@ -63,11 +63,11 @@ function SearchStage({ initial, onPick, onOwn }: { initial?: { domain?: string; 
       <Tabs value={mode} onChange={setMode} tabs={[{ value: 'new', label: 'Find a new one' }, { value: 'own', label: 'Use one I have' }]} />
       {mode === 'new' ? (
         <>
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+          <Form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); return search(); }}>
             <label className="sr-only" htmlFor="domain-q">Name or domain</label>
             <Input id="domain-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Your idea, like “sunny bakery” or sunnybakery.com" className="h-12 flex-1 text-[15px]" autoFocus />
             <Button type="submit" variant="primary" size="lg" icon={<Search size={16} />} loading={state.loading} disabled={!q.trim()}>Search</Button>
-          </form>
+          </Form>
           {state.loading && <div className="grid gap-2.5 sm:grid-cols-2">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[76px] rounded-tile" />)}</div>}
           {state.error && (
             <div className="rounded-tile bg-warn/10 px-4 py-3 text-[13.5px] text-warn">
@@ -99,12 +99,12 @@ function SearchStage({ initial, onPick, onOwn }: { initial?: { domain?: string; 
           )}
         </>
       ) : (
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ownOk) onOwn(own.trim().toLowerCase()); }}>
+        <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ownOk) onOwn(own.trim().toLowerCase()); }}>
           <Field label="Your domain" hint="Bought anywhere. Unit7 points it at your app and sets up the rest.">
             <Input value={own} onChange={(e) => setOwn(e.target.value)} placeholder="example.com" className="h-12 text-[15px]" autoFocus />
           </Field>
           <div className="flex justify-end"><Button type="submit" variant="primary" disabled={!ownOk}>Next</Button></div>
-        </form>
+        </Form>
       )}
     </div>
   );

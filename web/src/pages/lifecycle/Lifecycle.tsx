@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { Archive, ArchiveRestore, Check, CircleCheck, CircleSlash, Clock, Database, Eye, Globe, Loader2, PauseCircle, PowerOff, ShieldCheck, Star, StarOff, Trash2, TriangleAlert, Users, Wallet, X } from 'lucide-react';
 import { onLive, runTool } from '../../lib/api';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
-import { act, Badge, Button, cx, HoldButton, Input, Modal, timeAgo, StatusMark } from '../../ui';
+import { act, Badge, Button, cx, HoldButton, Input, Modal, timeAgo, StatusMark, Form } from '../../ui';
 import { plainError } from '../../lib/words';
 import { Menu, type MenuItem } from '../kit';
 import { keep, useInUse } from './InUse';
@@ -289,7 +289,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
                 </div>
               </div>
             ) : (
-              <form onSubmit={(e) => e.preventDefault()} className="space-y-4 border-t border-line pt-4">
+              <Form onSubmit={(e) => e.preventDefault()} className="space-y-4 border-t border-line pt-4">
                 {archiveFirst && (
                   <div className="flex flex-wrap items-center gap-3 rounded-tile border border-blue/25 bg-blue-soft/40 p-4">
                     <Archive size={18} className="shrink-0 text-blue-text" aria-hidden />
@@ -338,7 +338,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
                   {!i.archived && !archiveFirst && <Button type="button" variant="ghost" onClick={archiveInstead}>Archive instead</Button>}
                   <HoldButton icon={state.busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} disabled={!ready} onConfirm={go}>{seq.length ? `Stop production, then delete ${i.name}` : `Delete ${i.name}`}</HoldButton>
                 </div>
-              </form>
+              </Form>
             )}
           </>
         )}

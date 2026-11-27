@@ -9,8 +9,7 @@ import { navigate, useQuery } from '../lib/router';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
 import {
   A, act, AiButton, Badge, Button, Card, CardHeader, ChipSelect, CopyButton, Dialog, Dot, Drawer, Empty, Field, Input, Mono, PageHeader,
-  Select, Skeleton, StatusMark, Tabs, Textarea, toast, cx, type MarkState, Illustration,
-} from '../ui';
+  Select, Skeleton, StatusMark, Tabs, Textarea, toast, cx, type MarkState, Illustration, Form } from '../ui';
 import { ServiceList } from './Services';
 import { NewProject } from './NewProject';
 import { AskButton, askOnHome } from './Help';
@@ -489,10 +488,10 @@ function NewEnvButton({ projectId, primary }: { projectId: string; primary?: boo
     <>
       <Button size={primary ? 'md' : 'sm'} variant={primary ? 'primary' : 'soft'} icon={<Plus size={14} />} onClick={() => setOpen(true)}>Add environment</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Add an environment">
-        <form onSubmit={async (e) => { e.preventDefault(); if (await act('environment.create', { projectId, name }, { success: `Added ${name}` })) { setOpen(false); setName(''); } }} className="space-y-4">
+        <Form onSubmit={async (e) => { e.preventDefault(); if (await act('environment.create', { projectId, name }, { success: `Added ${name}` })) { setOpen(false); setName(''); } }} className="space-y-4">
           <Field label="Name" hint="For example preview, qa or demo."><Input autoFocus required value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary">Add</Button></div>
-        </form>
+        </Form>
       </Dialog>
     </>
   );
@@ -643,12 +642,12 @@ export function EnvVars({ scope, projectId, envName }: { scope: Record<string, s
       )}
       <Dialog open={!!edit} onClose={() => setEdit(null)} title="Set a variable">
         {edit && (
-          <form onSubmit={save} className="space-y-4">
+          <Form onSubmit={save} className="space-y-4">
             <Field label="Name"><Input autoFocus required value={edit.key} onChange={(e) => setEdit({ ...edit, key: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_') })} placeholder="DATABASE_URL" className="font-mono" /></Field>
             <Field label="Value" hint="Saved encrypted. Your app gets it when it starts."><Textarea required rows={3} value={edit.value} onChange={(e) => setEdit({ ...edit, value: e.target.value })} className="font-mono" /></Field>
             <label className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={edit.secret} onChange={(e) => setEdit({ ...edit, secret: e.target.checked })} /> Keep it secret (spotted automatically for most)</label>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setEdit(null)}>Cancel</Button><Button variant="primary">Save</Button></div>
-          </form>
+          </Form>
         )}
       </Dialog>
       <ImportDialog open={importing} onClose={() => setImporting(false)} target={target} onDone={load} />
@@ -660,7 +659,7 @@ function ImportDialog({ open, onClose, target, onDone }: { open: boolean; onClos
   const [text, setText] = useState('');
   return (
     <Dialog open={open} onClose={onClose} title="Import a .env file" wide>
-      <form onSubmit={async (e) => {
+      <Form onSubmit={async (e) => {
         e.preventDefault();
         const r = await act('env.import', { ...target, dotenv: text });
         if (r) {
@@ -672,7 +671,7 @@ function ImportDialog({ open, onClose, target, onDone }: { open: boolean; onClos
         <Textarea autoFocus rows={10} value={text} onChange={(e) => setText(e.target.value)} placeholder={'DATABASE_URL=postgres://…\nSTRIPE_SECRET_KEY=sk_live_…\nPORT=3000'} className="font-mono text-[12.5px]" />
         <p className="text-[12.5px] text-muted">Values are encrypted the moment they arrive. Unit7 spots secrets and warns you if one would end up in the browser.</p>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary">Import</Button></div>
-      </form>
+      </Form>
     </Dialog>
   );
 }

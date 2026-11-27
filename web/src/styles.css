@@ -132,6 +132,9 @@
 /* base rules live in the base layer, so any utility on an element still wins */
 @layer base {
   html, body, #root { height: 100%; }
+  /* a form whose submit is running (ui.tsx Form): its submit buttons rest until it's done */
+  form[aria-busy='true'] { cursor: progress; }
+  form[aria-busy='true'] button:not([type='button']) { opacity: 0.5; pointer-events: none; }
   body {
     background: var(--bg);
     color: var(--ink);

@@ -3,7 +3,7 @@ import { startAuthentication } from '@simplewebauthn/browser';
 import { Fingerprint, Lock } from 'lucide-react';
 import { api } from '../lib/api';
 import { tidy } from '../lib/words';
-import { Button, CopyButton, Field, Input, toast } from '../ui';
+import { Button, CopyButton, Field, Input, toast, Form } from '../ui';
 import { Logo } from '../brand/Logo';
 
 // a centered card on the soft canvas, with the pastel glow from Home's ask box behind it
@@ -61,7 +61,7 @@ export function AuthScreen({ firstRun, needsCode, onDone }: { firstRun: boolean;
   if (firstRun) {
     return (
       <Frame title="Set up Unit7" subtitle="You’re the first one here, so this Unit7 is yours. Invite your team later.">
-        <form onSubmit={submit} className="space-y-4">
+        <Form onSubmit={submit} className="space-y-4">
           <Field label="Your name"><Input autoFocus required value={f.name} onChange={set('name')} autoComplete="name" /></Field>
           <Field label="Email"><Input required type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
           <Field label="Password" hint="At least 10 characters. You can add a passkey after."><Input required type="password" minLength={10} value={f.password} onChange={set('password')} autoComplete="new-password" /></Field>
@@ -69,7 +69,7 @@ export function AuthScreen({ firstRun, needsCode, onDone }: { firstRun: boolean;
           {/* a Unit7 other people can reach: the first account proves it's the person who started it */}
           {needsCode && <Field label="Setup code" hint="Unit7 printed it when it started. Look in the server’s log: docker logs, or unit7.log."><Input required value={f.setupCode} onChange={set('setupCode')} placeholder="xxxx-xxxx-xxxx" autoComplete="off" spellCheck={false} className="font-mono" /></Field>}
           <Button variant="primary" size="lg" className="w-full" loading={busy}>Create my Unit7</Button>
-        </form>
+        </Form>
       </Frame>
     );
   }
@@ -77,12 +77,12 @@ export function AuthScreen({ firstRun, needsCode, onDone }: { firstRun: boolean;
     <Frame title="Welcome back" subtitle="Sign in to your Unit7.">
       <Button variant="dark" size="lg" className="w-full" icon={<Fingerprint size={17} />} onClick={passkey}>Sign in with a passkey</Button>
       <div className="my-6 flex items-center gap-3 text-[12.5px] text-muted"><div className="h-px flex-1 bg-line-strong" />or with email<div className="h-px flex-1 bg-line-strong" /></div>
-      <form onSubmit={submit} className="space-y-4">
+      <Form onSubmit={submit} className="space-y-4">
         <Field label="Email"><Input autoFocus required type="email" value={f.email} onChange={set('email')} autoComplete="username webauthn" /></Field>
         <Field label="Password"><Input required type="password" value={f.password} onChange={set('password')} autoComplete="current-password" aria-invalid={!!err || undefined} aria-describedby={err ? 'signin-error' : undefined} /></Field>
         {err && <p id="signin-error" role="alert" className="rounded-control bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2"><span className="font-medium text-bad">Couldn’t sign you in.</span> {err}</p>}
         <Button variant="primary" size="lg" className="w-full" loading={busy}>Sign in</Button>
-      </form>
+      </Form>
       <details className="group mt-5 text-[13px] text-muted">
         <summary className="cursor-pointer list-none text-center font-medium hover:text-ink [&::-webkit-details-marker]:hidden">Forgot your password?</summary>
         <div className="mt-3 rounded-tile bg-raised p-3.5">
@@ -113,14 +113,14 @@ export function InviteScreen({ token, signedIn, onDone }: { token: string; signe
   };
   return (
     <Frame title="Join the team" subtitle={signedIn ? 'Accept this invite with the account you’re signed in with.' : 'Pick a name and a password to join.'}>
-      <form onSubmit={accept} className="space-y-4">
+      <Form onSubmit={accept} className="space-y-4">
         {!signedIn && <>
           <Field label="Your name"><Input autoFocus required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Password" hint="At least 10 characters."><Input required type="password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="new-password" /></Field>
           <p className="text-[12.5px] text-muted">Already have an account? Sign in first, then open this link again.</p>
         </>}
         <Button variant="primary" size="lg" className="w-full" loading={busy}>Join the team</Button>
-      </form>
+      </Form>
     </Frame>
   );
 }

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Fingerprint, KeyRound, Lock, RotateCw, Share2, Wrench } from 'lucide-react';
 import { onLive, runTool } from '../../lib/api';
-import { act, Badge, Button, Card, CardHeader, Field, IconCircle, Input, Modal, Select, Skeleton, SwitchRow, cx, timeAgo, StatusMark } from '../../ui';
+import { act, Badge, Button, Card, CardHeader, Field, IconCircle, Input, Modal, Select, Skeleton, SwitchRow, cx, timeAgo, StatusMark, Form } from '../../ui';
 import { tidy } from '../../lib/words';
 
 // --- the first key, from the root password ---------------------------------------------------------------------------
@@ -75,7 +75,7 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
           <div className="flex justify-end"><Button variant={done.suggest && !hardened ? 'ghost' : 'primary'} onClick={close}>Done</Button></div>
         </div>
       ) : (
-        <form className="space-y-4" onSubmit={submit} autoComplete="on">
+        <Form className="space-y-4" onSubmit={submit} autoComplete="on">
           {idErr ? <p role="alert" className="rounded-control bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2">{tidy(idErr)}</p>
             : !id ? <div aria-busy="true"><Skeleton className="h-[86px] rounded-tile" /><p className="sr-only">Reading the server’s identity…</p></div>
             : id.known === 'changed' ? (
@@ -100,7 +100,7 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
             <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
             <Button variant="primary" loading={busy} disabled={!id || id.known === 'changed' || !pw}>Add Unit7’s key</Button>
           </div>
-        </form>
+        </Form>
       )}
     </Modal>
   );
@@ -186,7 +186,7 @@ export function RebootWindowCard({ serverId, name, className }: { serverId: stri
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<RotateCw size={19} />} title="Restart window" sub="For updates that need a restart" />
       {!v ? <Skeleton className="mt-4 h-20" /> : editing ? (
-        <form onSubmit={save} className="mt-4 space-y-4">
+        <Form onSubmit={save} className="mt-4 space-y-4">
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-medium text-ink-2">Days</legend>
             <div className="flex flex-wrap gap-1.5">
@@ -203,7 +203,7 @@ export function RebootWindowCard({ serverId, name, className }: { serverId: stri
           </div>
           {v.coolify && <p className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">Coolify runs here: its apps restart too, and come back by themselves.</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button><Button variant="primary" loading={busy} disabled={!days.length || !start}>Save</Button></div>
-        </form>
+        </Form>
       ) : v.window ? (
         <div className="mt-4 space-y-3">
           <div className="rounded-tile bg-raised p-4">

@@ -6,7 +6,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CalendarClock, ChevronRight, CircleAlert, Eye, EyeOff, Info, ThumbsUp, Wand2 } from 'lucide-react';
 import { runTool } from '../../lib/api';
-import { Badge, Button, cx, Input, Modal, toast } from '../../ui';
+import { Badge, Button, cx, Input, Modal, toast, Form } from '../../ui';
 import { Menu } from '../kit';
 import { tidy } from '../../lib/words';
 
@@ -113,14 +113,14 @@ function FineDialog({ open, title, onClose, onConfirm }: { open: boolean; title:
   useEffect(() => { if (open) setWhy(''); }, [open]);
   return (
     <Modal open={open} onClose={onClose} size="sm" title="This is fine?">
-      <form onSubmit={(e) => { e.preventDefault(); onConfirm(why.trim() || undefined); }} className="space-y-4">
+      <Form onSubmit={(e) => { e.preventDefault(); onConfirm(why.trim() || undefined); }} className="space-y-4">
         <p className="text-[13.5px] text-ink-2">Unit7 stops showing <b className="font-medium text-ink">{tidy(title)}</b> and won’t alert you about it. You can bring it back any time from Hidden.</p>
         <label className="block">
           <span className="text-[13px] font-medium text-ink-2">Why is it fine? <span className="font-normal text-muted">(optional)</span></span>
           <Input className="mt-1.5" value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} placeholder="For example: it’s a test server" autoComplete="off" />
         </label>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" icon={<ThumbsUp size={15} />}>Don’t show it again</Button></div>
-      </form>
+      </Form>
     </Modal>
   );
 }

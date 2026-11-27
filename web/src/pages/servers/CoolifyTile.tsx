@@ -6,7 +6,7 @@ import { CircleAlert, ExternalLink, KeyRound, Plug, Power, RefreshCw, Search, Sh
 import { BrandLogo } from '../../brand/BrandLogo';
 import { runTool, type ToolResult } from '../../lib/api';
 import { tidy } from '../../lib/words';
-import { Button, Input, Modal, act, confirmDialog, cx, toast, StatusMark } from '../../ui';
+import { Button, Input, Modal, act, confirmDialog, cx, toast, StatusMark, Form } from '../../ui';
 import { useProgress } from '../chat/cards/kit';
 
 interface Status {
@@ -128,7 +128,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
   );
 
   if (phase === 'paste') return (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void paste(); }}>
+    <Form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void paste(); }}>
       <p className="text-[13px] text-ink-2">In Coolify, open Keys & Tokens → API Tokens, make a token for Unit7 and copy it (Coolify shows it once).</p>
       {s.dashboard && <a href={`${s.dashboard}/security/api-tokens`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3 text-[12.5px] font-medium transition hover:bg-raised">Open API tokens<ExternalLink size={12} /></a>}
       <label className="relative block"><span className="sr-only">Coolify token</span>
@@ -140,7 +140,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
         <Button type="submit" variant="primary" size="sm" loading={busy} disabled={token.trim().length < 8} icon={<Plug size={13} />}>Check and connect</Button>
         <button type="button" onClick={() => setPhase('idle')} className="text-[12.5px] font-medium text-blue-text underline-offset-2 hover:underline">Connect automatically instead</button>
       </div>
-    </form>
+    </Form>
   );
 
   if (conn) return (

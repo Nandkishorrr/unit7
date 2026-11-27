@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTool } from '../care/data';
 import { runTool } from '../../lib/api';
-import { act, Badge, Button, Card, Input, PageHeader, Skeleton, toast } from '../../ui';
+import { act, Badge, Button, Card, Input, PageHeader, Skeleton, toast, Form } from '../../ui';
 
 interface Who { servers: { server: string; keys: { key: string; fresh: boolean }[]; users: { user: string; root: boolean; fresh: boolean }[] }[]; unit7Keys: { name: string; role: string; lastUsed: string | null }[] }
 interface Brake { line: string; worst?: string; list: { provider: string; brake: string; words: string }[] }
@@ -27,7 +27,7 @@ function BreachCard() {
   const tick = async (t: Tick) => { await runTool('security.breach_tick', { id: list!.id, app: t.app, key: t.key, done: !t.done }); setList({ ...list!, items: list!.items.map((x) => (x === t ? { ...x, done: !x.done } : x)) }); };
   return (
     <Card className="p-5"><h2 className="text-[15px] font-semibold tracking-[-0.015em]">A company got hacked</h2><p className="text-[13px] text-muted">Unit7 takes a fresh copy, then lists every setting of yours from that company, most dangerous first.</p>
-      <form className="mt-3 flex flex-wrap gap-2" onSubmit={go}><Input value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="vercel, supabase, stripe…" aria-label="Which company" className="min-w-0 flex-1 basis-[180px]" /><Button type="submit" size="sm" variant="secondary" loading={busy} disabled={provider.length < 2}>Make my list</Button></form>
+      <Form className="mt-3 flex flex-wrap gap-2" onSubmit={go}><Input value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="vercel, supabase, stripe…" aria-label="Which company" className="min-w-0 flex-1 basis-[180px]" /><Button type="submit" size="sm" variant="secondary" loading={busy} disabled={provider.length < 2}>Make my list</Button></Form>
       {list && <><p className="mt-3 text-[13px] text-ink-2">{list.note}</p><ul className="mt-1 space-y-1">{list.items.map((t) => <li key={t.app + t.key}><label className="flex items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={t.done} onChange={() => tick(t)} /><span className={t.done ? 'line-through' : ''}>{t.key}</span><span className="text-muted">{t.app}</span></label></li>)}</ul></>}
     </Card>
   );

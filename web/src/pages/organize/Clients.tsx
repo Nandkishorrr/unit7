@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Briefcase, Check, ChevronDown, ExternalLink, FileSpreadsheet, Globe, ImagePlus, Link2, Pencil, Plus, Power, RefreshCw, Trash2, Users, X } from 'lucide-react';
 import { runTool, useApi } from '../../lib/api';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, act, Badge, Button, Card, confirmDialog, CopyButton, cx, Dot, Empty, Field, Illustration, Input, Modal, PageHeader, Skeleton, timeAgo } from '../../ui';
+import { A, act, Badge, Button, Card, confirmDialog, CopyButton, cx, Dot, Empty, Field, Illustration, Input, Modal, PageHeader, Skeleton, timeAgo, Form } from '../../ui';
 import { Menu, type MenuItem } from '../kit';
 import { HEALTH_DOT, HEALTH_WORDS, initials, money, reloadClients, useClientFilter, useClients, type Client, type ClientMember } from './data';
 
@@ -109,7 +109,7 @@ export function ClientForm({ open, onClose, onSaved, client }: { open: boolean; 
   };
   return (
     <Modal open={open} onClose={onClose} title={client ? `Change ${client.name}` : 'Add a client'} size="sm">
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(); }}>
+      <Form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(); }}>
         <div className="flex items-center gap-3">
           <ClientAvatar c={{ name: name || '?', color, logo }} size={52} />
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3.5 py-2 text-[12.5px] font-medium text-ink transition hover:bg-raised focus-within:ring-4 focus-within:ring-blue-soft">
@@ -133,7 +133,7 @@ export function ClientForm({ open, onClose, onSaved, client }: { open: boolean; 
         )}
         {problem && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2">{problem}</p>}
         <div className="flex justify-end gap-2 pt-1"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={busy} disabled={!name.trim()}>{client ? 'Save' : 'Add client'}</Button></div>
-      </form>
+      </Form>
     </Modal>
   );
 }
@@ -274,7 +274,7 @@ function StatusPageSection({ client }: { client: Client }) {
           </div>
         </div>
       ) : (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (valid && serverId) void run('on', { enabled: true, serverId, domain: domain.trim().toLowerCase() }, `${client.name}’s status page is on`); }}>
+        <Form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (valid && serverId) void run('on', { enabled: true, serverId, domain: domain.trim().toLowerCase() }, `${client.name}’s status page is on`); }}>
           {v.problem && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.problem}</p>}
           {servers.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -293,7 +293,7 @@ function StatusPageSection({ client }: { client: Client }) {
             <p className="text-[12px] text-muted">A long random link, rate-limited where the server allows. Refreshed every 5 minutes.</p>
             <Button variant="primary" size="sm" icon={<Power size={13} />} loading={busy === 'on'} disabled={!valid || !serverId}>Turn on</Button>
           </div>
-        </form>
+        </Form>
       )}
     </section>
   );

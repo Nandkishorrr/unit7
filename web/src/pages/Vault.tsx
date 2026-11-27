@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, RefreshCw, History, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
-import { act, Badge, Button, Dialog, Empty, Field, Input, Rows, Skeleton, Textarea, timeAgo, Illustration } from '../ui';
+import { act, Badge, Button, Dialog, Empty, Field, Input, Rows, Skeleton, Textarea, timeAgo, Illustration, Form } from '../ui';
 import { BrandLogo } from '../brand/BrandLogo';
 import { secretWords, whoWords } from '../lib/words';
 import type { Me } from '../App';
@@ -68,11 +68,11 @@ function RotateButton({ cref, onDone }: { cref: string; onDone: () => void }) {
     <>
       <Button size="sm" variant="ghost" icon={<RefreshCw size={12} />} onClick={() => setOpen(true)}>Change</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Change this secret">
-        <form onSubmit={async (e) => { e.preventDefault(); if (await act('vault.set', { ref: cref, value }, { success: 'Rotated. The old version stays restorable.' })) { setOpen(false); setValue(''); onDone(); } }} className="space-y-4">
+        <Form onSubmit={async (e) => { e.preventDefault(); if (await act('vault.set', { ref: cref, value }, { success: 'Rotated. The old version stays restorable.' })) { setOpen(false); setValue(''); onDone(); } }} className="space-y-4">
           <p className="text-[14px] font-medium" title={cref}>{secretWords(cref).text}</p>
           <Field label="New value"><Input autoFocus required type="password" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary">Save</Button></div>
-        </form>
+        </Form>
       </Dialog>
     </>
   );
@@ -82,11 +82,11 @@ function AddCredential({ open, onClose, onDone }: { open: boolean; onClose: () =
   const [f, setF] = useState({ name: '', value: '' });
   return (
     <Dialog open={open} onClose={onClose} title="Add a secret">
-      <form onSubmit={async (e) => { e.preventDefault(); if (await act('vault.set', { ref: `credential://${f.name.replace(/^credential:\/\//, '')}`, value: f.value }, { success: 'Stored' })) { setF({ name: '', value: '' }); onClose(); onDone(); } }} className="space-y-4">
+      <Form onSubmit={async (e) => { e.preventDefault(); if (await act('vault.set', { ref: `credential://${f.name.replace(/^credential:\/\//, '')}`, value: f.value }, { success: 'Stored' })) { setF({ name: '', value: '' }); onClose(); onDone(); } }} className="space-y-4">
         <Field label="Name" hint="Service, account, what it is. Lowercase, with slashes between."><Input required pattern="[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value.toLowerCase() })} className="font-mono" placeholder="stripe/client-a/secret-key" /></Field>
         <Field label="Value"><Textarea required rows={3} autoComplete="off" spellCheck={false} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} className="font-mono text-[12.5px]" /></Field>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary">Store</Button></div>
-      </form>
+      </Form>
     </Dialog>
   );
 }

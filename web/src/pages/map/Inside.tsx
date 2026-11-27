@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUpRight, ChevronRight, Eye, EyeOff, Globe, Inbox, Link2, Plus, Rocket, Sparkles } from 'lucide-react';
 import { navigate } from '../../lib/router';
-import { A, act, Badge, Button, Dot, Modal, cx } from '../../ui';
+import { A, act, Badge, Button, Dot, Modal, cx, Form } from '../../ui';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
 import { isUnused, issueKind, issueLabel, liveOf, logoOf, pointInput, pointable, targetsOf, type Asset, type Derived, type Edge, type Issue } from './data';
 import { AccountLine, AddSub, DomainFacts, IssueBadge, KIND_NAME, LogoTile, SubRow, domainActions, stopServing, useMap, type MapCtx } from './parts';
@@ -320,7 +320,7 @@ function AddDomain({ a, onDone }: { a: Asset; onDone: () => void }) {
   const ok = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(host.trim().toLowerCase());
   const [busy, setBusy] = useState(false);
   return (
-    <form className="flex flex-wrap gap-2 rounded-tile bg-raised p-3" onSubmit={async (e) => {
+    <Form className="flex flex-wrap gap-2 rounded-tile bg-raised p-3" onSubmit={async (e) => {
       e.preventDefault(); if (!ok) return;
       setBusy(true);
       const r = await act('domain.point', pointInput(host.trim().toLowerCase(), a), { success: `${host.trim()} now points at ${label(a)}` });
@@ -331,7 +331,7 @@ function AddDomain({ a, onDone }: { a: Asset; onDone: () => void }) {
         <input autoFocus value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.yourdomain.com" className="h-9 w-full rounded-full border border-line-strong bg-surface px-3.5 text-[13.5px] outline-none focus:border-blue focus:ring-4 focus:ring-blue-soft focus-visible:outline-none" /></label>
       <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancel</Button>
       <Button type="submit" size="sm" variant="primary" disabled={!ok} loading={busy}>Point it here</Button>
-    </form>
+    </Form>
   );
 }
 

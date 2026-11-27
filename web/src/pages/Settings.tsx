@@ -4,7 +4,7 @@ import { startRegistration } from '@simplewebauthn/browser';
 import { Fingerprint, KeyRound, Plus, Trash2, UserPlus, Users, User, Palette, Building2, LogOut, Lock, DatabaseBackup, FolderSync, Archive, Bell, Pause, Play, TriangleAlert, Sparkles, Terminal, Sun, Moon, Monitor, Check, Siren, Rocket, ShieldCheck, Wallet, Shield, Activity, Heart, Star, Bug } from 'lucide-react';
 import { api, useApi, runTool } from '../lib/api';
 import { navigate, useQuery } from '../lib/router';
-import { act, Badge, Button, Card, CardHeader, CopyButton, Dialog, Field, HoldButton, IconCircle, Input, Mono, PageHeader, Select, Skeleton, StatusMark, SwitchRow, Tabs, Textarea, cx, promptDialog, timeAgo, toast } from '../ui';
+import { act, Badge, Button, Card, CardHeader, CopyButton, Dialog, Field, HoldButton, IconCircle, Input, Mono, PageHeader, Select, Skeleton, StatusMark, SwitchRow, Tabs, Textarea, cx, promptDialog, timeAgo, toast, Form } from '../ui';
 import { tidy } from '../lib/words';
 import { Avatar, LINKS, SupportButton, useTheme, type Me } from '../App';
 import { BrandLogo } from '../brand/BrandLogo';
@@ -185,7 +185,7 @@ function TeamTab({ me }: { me: Me }) {
             <div className="flex justify-end"><Button variant="primary" onClick={() => setInviting(false)}>Done</Button></div>
           </div>
         ) : (
-          <form onSubmit={invite} className="space-y-4">
+          <Form onSubmit={invite} className="space-y-4">
             <Field label="Email"><Input autoFocus required type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
             <Field label="Role" hint={ROLES[f.role]?.[1]}><Select className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['developer', 'admin', 'readonly', 'auditor', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
             {!!graph.data?.servers.length && (
@@ -208,7 +208,7 @@ function TeamTab({ me }: { me: Me }) {
               </Field>
             )}
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setInviting(false)}>Cancel</Button><Button variant="primary" icon={<UserPlus size={14} />}>Make an invite link</Button></div>
-          </form>
+          </Form>
         )}
       </Dialog>
     </>
@@ -328,12 +328,12 @@ function AiAppsTab() {
             <div className="flex justify-end"><Button variant="primary" icon={<Check size={15} />} onClick={() => setCreating(false)}>I’ve saved it</Button></div>
           </div>
         ) : (
-          <form onSubmit={create} className="space-y-4">
+          <Form onSubmit={create} className="space-y-4">
             <Field label="Name" hint="So you know which app is which."><Input autoFocus required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
             <Field label="Role" hint={ROLES[f.role]?.[1]}><Select className="w-full" value={f.role} onChange={(r) => setF({ ...f, role: r })} options={['agent', 'developer', 'readonly', 'auditor', 'admin', 'owner'].map((r) => ({ value: r, label: role(r) }))} /></Field>
             <Field label="Stops working after (days)" hint="Leave empty to keep it until you turn it off."><Input type="number" min={1} value={f.expiresDays} onChange={(e) => setF({ ...f, expiresDays: e.target.value })} /></Field>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setCreating(false)}>Cancel</Button><Button variant="primary">Make the key</Button></div>
-          </form>
+          </Form>
         )}
       </Dialog>
     </>
@@ -406,7 +406,7 @@ function BackupsTab({ me }: { me: Me }) {
       {owner && (
         <Card className="p-5 md:p-6 lg:order-last lg:col-span-2">
           <CardHeader tone="grad" icon={<Archive size={20} />} title={st.bucket ? 'Change the bucket' : 'Add a bucket'} sub="A copy outside this computer too." />
-          <form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); if (await act('backup.storage_connect', f, { success: 'Bucket connected. A test copy worked.' })) { setF({ ...f, secretKey: '' }); void load(); } }}>
+          <Form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); if (await act('backup.storage_connect', f, { success: 'Bucket connected. A test copy worked.' })) { setF({ ...f, secretKey: '' }); void load(); } }}>
             <Field label="Storage" hint={STORES[kind]!.how}>
               <div><Select className="w-full" value={kind} onChange={(v) => { setKind(v); setF((x) => ({ ...x, endpoint: STORES[v]!.endpoint, region: STORES[v]!.region })); }}
                 options={[{ value: 'r2', label: 'Cloudflare R2 (no download fees)' }, { value: 'b2', label: 'Backblaze B2' }, { value: 's3', label: 'AWS S3' }, { value: 'spaces', label: 'DigitalOcean Spaces' }, { value: 'wasabi', label: 'Wasabi' }, { value: 'other', label: 'Other S3-compatible' }]} /></div>
@@ -419,7 +419,7 @@ function BackupsTab({ me }: { me: Me }) {
               <Field label="Secret key" hint="Type it here, never into a chat."><Input required type="password" value={f.secretKey} onChange={(e) => setF({ ...f, secretKey: e.target.value })} autoComplete="off" /></Field>
             </div>
             <Button variant="primary" disabled={!f.bucket || !f.accessKey || !f.secretKey}>Test and connect</Button>
-          </form>
+          </Form>
         </Card>
       )}
 

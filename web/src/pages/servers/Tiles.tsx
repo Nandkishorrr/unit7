@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, Cpu, Gauge as GaugeIcon, Globe, HardDrive, Hourglass, LayoutGrid, Lightbulb, Minus, PackagePlus, Pencil, TrendingDown, TrendingUp } from 'lucide-react';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, Button, CountUp, HoverCard, Input, Skeleton, cx, timeAgo } from '../../ui';
+import { A, Button, CountUp, HoverCard, Input, Skeleton, cx, timeAgo, Form } from '../../ui';
 import { runTool } from '../../lib/api';
 import { tidy } from '../../lib/words';
 import { SEV } from '../security/SecurityCheck';
@@ -292,7 +292,7 @@ function PriceLine({ sx, human }: { sx: ServerXray; human: boolean }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4 text-[13px]">
       {edit || p.monthly == null ? (
         human ? (
-          <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+          <Form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); return save(); }}>
             <label htmlFor="srv-price" className="font-medium text-ink">What does this server cost a month?</label>
             <span className="inline-flex items-center gap-1.5">
               <Input id="srv-price" inputMode="decimal" type="number" min={0} step="0.01" value={v} onChange={(e) => setV(e.target.value)} placeholder="12.00" className="h-8 w-24 text-[13px]" />
@@ -301,7 +301,7 @@ function PriceLine({ sx, human }: { sx: ServerXray; human: boolean }) {
               {edit && <Button type="button" size="sm" variant="ghost" onClick={() => setEdit(false)}>Cancel</Button>}
             </span>
             <span className="text-[12px] text-muted">Unit7 splits it by what each project uses.</span>
-          </form>
+          </Form>
         ) : <span className="text-muted">No price set for this server.</span>
       ) : (
         <>

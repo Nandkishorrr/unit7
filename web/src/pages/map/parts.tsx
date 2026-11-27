@@ -1,7 +1,7 @@
 // The map's shared pieces: its context, logos, chips, the little menu, and a domain's actions.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, AppWindow, ArrowRight, Boxes, CalendarClock, Database, Globe, HardDrive, Inbox, Layers, Lock, Mail, MoreHorizontal, Server, X } from 'lucide-react';
-import { act, Badge, Button, Dot, confirmDialog, cx, toast, stepAction } from '../../ui';
+import { act, Badge, Button, Dot, confirmDialog, cx, toast, stepAction, Form } from '../../ui';
 import { runTool } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { tidy } from '../../lib/words';
@@ -208,7 +208,7 @@ export function AddSub({ root, onDone }: { root: string; onDone: () => void }) {
     onDone();
   };
   return (
-    <form className="mt-2 space-y-3 rounded-tile bg-raised p-3" onSubmit={(e) => { e.preventDefault(); if (valid) void submit(); }}>
+    <Form className="mt-2 space-y-3 rounded-tile bg-raised p-3" onSubmit={(e) => { e.preventDefault(); if (valid) void submit(); }}>
       <label className="flex h-10 items-center rounded-control border border-line-strong bg-surface pl-3 text-[13.5px] focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
         <span className="sr-only">Subdomain name</span>
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="app" className="min-w-0 flex-1 bg-transparent font-medium text-ink outline-none placeholder:text-faint focus-visible:outline-none" />
@@ -232,6 +232,6 @@ export function AddSub({ root, onDone }: { root: string; onDone: () => void }) {
         <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancel</Button>
         <Button type="submit" size="sm" variant="primary" disabled={!valid} loading={busy}>Add {name.trim() ? host : 'subdomain'}</Button>
       </div>
-    </form>
+    </Form>
   );
 }

@@ -5,7 +5,7 @@ import { navigate, useQuery } from '../lib/router';
 import { openSignIn } from '../lib/actions';
 import { tidy } from '../lib/words';
 import { BrandLogo, providerName } from '../brand/BrandLogo';
-import { A, act, AiSparkle, Badge, Button, Card, CardHeader, CopyButton, Dialog, Dot, Empty, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, Textarea, toast, cx } from '../ui';
+import { A, act, AiSparkle, Badge, Button, Card, CardHeader, CopyButton, Dialog, Dot, Empty, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, Textarea, toast, cx, Form } from '../ui';
 import { DarkCard, DarkChip, LogoTile, reach, stackLogo, Terminal, ago } from './kit';
 import { FixButton, ServerSecurityCheck, useSecurity } from './security/SecurityCheck';
 import { askOnHome } from './Help';
@@ -253,7 +253,7 @@ export function ConnectServer({ open, onClose, stay, onConnected }: { open: bool
   }
   return (
     <Dialog open={open} onClose={onClose} title="Add a server you already have">
-      <form onSubmit={submit} className="space-y-4">
+      <Form onSubmit={submit} className="space-y-4">
         <Field label="Name"><Input autoFocus required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="production-1" /></Field>
         <div className="grid grid-cols-[1fr_90px] gap-3">
           <Field label="Address (IP)"><Input required value={f.host} onChange={(e) => setF({ ...f, host: e.target.value })} placeholder="203.0.113.5" /></Field>
@@ -264,7 +264,7 @@ export function ConnectServer({ open, onClose, stay, onConnected }: { open: bool
           <Textarea rows={3} value={f.privateKey} onChange={(e) => setF({ ...f, privateKey: e.target.value })} placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" className="font-mono text-[11.5px]" spellCheck={false} />
         </Field>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={busy}>Connect</Button></div>
-      </form>
+      </Form>
     </Dialog>
   );
 }

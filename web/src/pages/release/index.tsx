@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, GitCommitHorizontal, RotateCcw, ShieldCheck, ThumbsUp } from 'lucide-react';
 import { onLive, runTool } from '../../lib/api';
-import { act, Button, Card, CardHeader, ChipSelect, HoverCard, Input, StatusMark, Switch, confirmDialog, cx, type MarkState } from '../../ui';
+import { act, Button, Card, CardHeader, ChipSelect, HoverCard, Input, StatusMark, Switch, confirmDialog, cx, type MarkState, Form } from '../../ui';
 import { AskButton } from '../Help';
 import { Choices } from '../choices';
 import { deployChoices, type Choice } from '../../lib/choices';
@@ -309,11 +309,11 @@ export function HowReleases({ serviceId, worker, cfg, onChange, className }: { s
       {!worker && (
         <details className="group mt-1">
           <summary className="flex cursor-pointer list-none items-center gap-1 py-2 text-[12.5px] font-medium text-muted hover:text-ink">Advanced<ChevronDown size={13} className="transition-transform group-open:rotate-180" /></summary>
-          <form className="space-y-2 pb-1" onSubmit={(e) => { e.preventDefault(); if (text.trim() === cfg.mustContain) return; void (text.trim() ? set({ mustContain: text.trim() }, 'Saved') : off({ mustContain: '' }, 'Remove the page check?', 'The new version only has to answer, not show this text.', 'Removed')); }}>
+          <Form className="space-y-2 pb-1" onSubmit={(e) => { e.preventDefault(); if (text.trim() === cfg.mustContain) return; void (text.trim() ? set({ mustContain: text.trim() }, 'Saved') : off({ mustContain: '' }, 'Remove the page check?', 'The new version only has to answer, not show this text.', 'Removed')); }}>
             <label htmlFor={`must-${serviceId}`} className="block text-[13px] font-medium text-ink">The page must contain</label>
             <p className="text-[12px] text-muted">Visitors move only when the health page shows this text (say, a word only a working page has). Empty: any good answer will do.</p>
             <div className="flex gap-2"><Input id={`must-${serviceId}`} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="e.g. Welcome back" /><Button size="sm" variant="secondary" disabled={text.trim() === cfg.mustContain}>Save</Button></div>
-          </form>
+          </Form>
           <p className="pb-1 text-[12px] text-muted">The old version is stopped, not deleted, so going back takes seconds. Database changes that would break it are checked before they run.</p>
         </details>
       )}

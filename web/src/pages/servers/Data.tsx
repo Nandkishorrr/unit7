@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CircleArrowUp, Database, Download, Play, Upload } from 'lucide-react';
 import { BrandLogo } from '../../brand/BrandLogo';
-import { A, Button, Card, CardHeader, Empty, Field, Input, Select, Skeleton, Textarea, cx, nextAction, timeAgo, toast } from '../../ui';
+import { A, Button, Card, CardHeader, Empty, Field, Input, Select, Skeleton, Textarea, cx, nextAction, timeAgo, toast, Form } from '../../ui';
 import { onLive, upload } from '../../lib/api';
 import { navigate } from '../../lib/router';
 import { tidy } from '../../lib/words';
@@ -115,7 +115,7 @@ function QueryBox({ part, input, sql, onSql }: { part: XPart; input: Record<stri
   return (
     <Card className="min-w-0 p-5 md:p-6">
       <CardHeader icon={<Play size={19} />} title="Ask the database" sub="Read-only unless you say otherwise" />
-      <form className="mt-4 space-y-3" onSubmit={go}>
+      <Form className="mt-4 space-y-3" onSubmit={go}>
         <Textarea aria-label={`A query for ${part.name}`} value={sql} onChange={(e) => onSql(e.target.value)} rows={4} spellCheck={false} placeholder={part.engine === 'mongo' ? 'db.users.find({ plan: "pro" })' : part.engine === 'redis' ? 'GET some-key' : 'SELECT count(*) FROM users'} className="font-mono text-[12.5px]" />
         <label className="flex items-start gap-2.5 text-[13px] text-ink-2">
           <input type="checkbox" className="mt-0.5 accent-[var(--ink)]" checked={write} onChange={(e) => setWrite(e.target.checked)} />
@@ -123,7 +123,7 @@ function QueryBox({ part, input, sql, onSql }: { part: XPart; input: Record<stri
         </label>
         {write && <label className="block"><span className="mb-1.5 block text-[13px] font-medium">Type <b className="font-semibold">{part.name}</b> to run it</span><Input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} /></label>}
         <div className="flex justify-end"><Button type="submit" variant={write ? 'danger' : 'primary'} icon={<Play size={14} />} loading={busy} disabled={!sql.trim() || (write && typed.trim().toLowerCase() !== part.name.toLowerCase())}>{write ? 'Change the data' : 'Run'}</Button></div>
-      </form>
+      </Form>
       {err && <p role="alert" className="mt-3 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p>}
       {res && <Answer r={res} />}
     </Card>
@@ -183,10 +183,10 @@ function UpgradeCard({ part, serverId }: { part: XPart; serverId: string }) {
             {plan.problem && <p className="rounded-tile bg-warn/10 px-4 py-3 text-[13px] text-ink">{plan.problem}</p>}
             {plan.watch && <p className="text-[12.5px] text-muted">{plan.watch}</p>}
             <ol className="list-decimal space-y-1 pl-4 text-[12.5px] text-ink-2">{plan.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); setImage(other.trim()); }}>
+            <Form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); setImage(other.trim()); }}>
               <div className="min-w-0 flex-1"><Field label="Another version"><Input className="font-mono text-[12.5px]" value={other} placeholder={plan.to ?? 'postgres:17-alpine'} autoComplete="off" spellCheck={false} onChange={(e) => setOther(e.target.value)} /></Field></div>
               <Button type="submit" variant="secondary" disabled={!IMAGE.test(other.trim())}>Check it</Button>
-            </form>
+            </Form>
           </div>
           <div className="min-w-0 space-y-3">
             {plan.tested && (
@@ -259,13 +259,13 @@ function ImportCard({ input, table, engine, onDone }: { input: Record<string, un
   return (
     <Card className="min-w-0 p-5">
       <CardHeader icon={<Upload size={19} />} title="Load a file" sub="A SQL dump or a CSV, up to 100 MB" />
-      <form className="mt-3 space-y-3" onSubmit={go}>
+      <Form className="mt-3 space-y-3" onSubmit={go}>
         <input type="file" aria-label="The file to load" accept=".sql,.gz,.csv,.dump,.backup" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-[12.5px] text-ink-2 file:mr-3 file:h-8 file:rounded-full file:border-0 file:bg-raised file:px-3.5 file:text-[12.5px] file:font-medium file:text-ink" />
         {csv && <Field label="Into which table"><Input value={target} onChange={(e) => setName(e.target.value)} autoComplete="off" /></Field>}
         <Field label="Where to"><Select value={into} onChange={setInto} options={[{ value: 'copy', label: 'A side copy (safest)' }, { value: 'live', label: 'The live database' }]} /></Field>
         <p className="text-[12px] text-muted">{into === 'copy' ? 'The live one doesn’t change.' : 'A backup comes first, and it waits for your OK on Approvals.'}</p>
         <Button type="submit" variant="secondary" size="sm" icon={<Upload size={13} />} loading={busy} disabled={!file || (csv && !target)}>Load it</Button>
-      </form>
+      </Form>
     </Card>
   );
 }

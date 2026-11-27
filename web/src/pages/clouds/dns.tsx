@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, ShieldCheck, Trash2, TriangleAlert, X } from 'lucide-react';
 import { runTool } from '../../lib/api';
 import { tidy } from '../../lib/words';
-import { HoldButton, Input, Modal, cx, toast } from '../../ui';
+import { HoldButton, Input, Modal, cx, toast, Form } from '../../ui';
 
 export interface DnsRecordRef { name: string; type: string; value?: string; domain?: string; zone?: string; accountId?: string }
 interface Preview { name: string; zone: string; at: string; type: string; willDelete: string[]; stays: string[]; answersNow: string[]; stops: string[]; email: boolean; takeoverCleared: boolean; confirm: string; nothing: boolean }
@@ -60,7 +60,7 @@ export function RemoveRecordDialog({ record, open, onClose, onRemoved }: { recor
             {p.takeoverCleared && <p className="flex items-start gap-2 rounded-tile bg-ok/10 px-4 py-3 text-[13px] text-ink"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-ok" aria-hidden />It points at an app that’s gone. Removing it means nobody can take this name over.</p>}
             {p.stays.length > 0 && <p className="text-[12.5px] text-muted">Stays: <span className="font-mono text-[12px]">{p.stays.join(', ')}</span></p>}
             {!p.nothing && (
-              <form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
+              <Form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
                 {mx && (
                   <label className="flex cursor-pointer items-start gap-2.5 text-[13px]">
                     <input type="checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} className="mt-0.5 size-4 accent-[var(--bad-solid)]" />
@@ -74,7 +74,7 @@ export function RemoveRecordDialog({ record, open, onClose, onRemoved }: { recor
                 {state.error && <p role="alert" className="flex gap-2 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{tidy(state.error)}</p>}
                 <div className="flex justify-end"><HoldButton icon={state.busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} disabled={!ready} onConfirm={go}>Remove the record</HoldButton></div>
                 <p className="text-[12px] text-faint">Undo in Activity puts it back exactly.</p>
-              </form>
+              </Form>
             )}
           </>
         )}

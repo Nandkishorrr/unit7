@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Satellite } from 'lucide-react';
 import { useTool } from '../care/data';
-import { act, Badge, Button, Card, Input, PageHeader, Skeleton, SwitchRow, timeAgo } from '../../ui';
+import { act, Badge, Button, Card, Input, PageHeader, Skeleton, SwitchRow, timeAgo, Form } from '../../ui';
 
 interface Status { watched: number; gaps: { from: string; to: string }[]; stayAwake: boolean; mac: boolean; heartbeat: boolean; phone: boolean; servers: { id: string; name: string; outpost: boolean; lastReading?: string }[] }
 const stamp = (at: string) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -36,10 +36,10 @@ export function AlwaysOnPage() {
             <div className="py-3.5">
               <p className="text-[14px] font-medium text-ink">Outside heartbeat {d.heartbeat && <Badge tone="ok">On</Badge>}</p>
               <p className="text-[13px] text-muted">Only something outside can report a dead server. Paste a check address from a service like healthchecks.io, and it tells you if both this computer and the server go quiet.</p>
-              <form className="mt-2 flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); await act('always.heartbeat', { url }, { success: url ? 'Heartbeat set' : 'Heartbeat removed', undo: false }); setUrl(''); reload(); }}>
+              <Form className="mt-2 flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); await act('always.heartbeat', { url }, { success: url ? 'Heartbeat set' : 'Heartbeat removed', undo: false }); setUrl(''); reload(); }}>
                 <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hc-ping.com/…" className="min-w-0 flex-1 basis-[240px]" aria-label="Heartbeat address" />
                 <Button type="submit" size="sm" variant="secondary">{url || !d.heartbeat ? 'Save' : 'Remove'}</Button>
-              </form>
+              </Form>
             </div>
           </Card>
         </>

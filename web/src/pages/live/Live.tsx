@@ -9,7 +9,7 @@ import { navigate, useQuery } from '../../lib/router';
 import { parseDotenv } from '../../lib/dotenv';
 import { isPublicKey, nextStep } from '../../lib/nextstep';
 import { BrandLogo, providerName } from '../../brand/BrandLogo';
-import { A, Badge, Button, Card, CopyButton, ErrorLine, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, confirmDialog, cx } from '../../ui';
+import { A, Badge, Button, Card, CopyButton, ErrorLine, Field, Input, PageHeader, Skeleton, StatusMark, Tabs, confirmDialog, cx, Form } from '../../ui';
 import { AskButton } from '../Help';
 import { LogoTile, stackLogo } from '../kit';
 import { FromGithub } from '../NewProject';
@@ -448,7 +448,7 @@ function Launch({ s, place }: { s: State; place: Place }) {
   ];
   return (
     <Step n={3} title="Go live">
-      <form onSubmit={(e) => void submit(e)} className="space-y-4">
+      <Form onSubmit={(e) => void submit(e)} className="space-y-4">
         <dl className="grid gap-x-4 gap-y-1.5 text-[13.5px] sm:grid-cols-[96px_1fr]">
           {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="mb-1 min-w-0 text-ink [overflow-wrap:anywhere] sm:mb-0">{v}</dd></div>)}
         </dl>
@@ -456,7 +456,7 @@ function Launch({ s, place }: { s: State; place: Place }) {
           <p className="min-w-0 flex-1 basis-[220px] text-[12.5px] text-muted">Prices are from each host’s own page in November 2026. Its bill is what counts.</p>
           <Button size="lg" variant="primary" icon={<Rocket size={16} />} disabled={!nameOk || !domainOk} className="max-sm:w-full">{paid ? 'Go live and pay' : 'Go'}</Button>
         </div>
-      </form>
+      </Form>
     </Step>
   );
 }
@@ -499,7 +499,7 @@ function Settings({ s, keys, title, note, saveLabel, onSave }: { s: State; keys:
   const set = (k: string, v: string) => patch({ env: { ...s.env, [k]: v } });
   const any = keys.some((k) => s.env[k]?.trim());
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (any) onSave(); }} className="space-y-3">
+    <Form onSubmit={(e) => { e.preventDefault(); if (any) onSave(); }} className="space-y-3">
       <div>
         <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">{title}</h3>
         <p className="mt-0.5 text-[13px] text-muted">{note}</p>
@@ -512,7 +512,7 @@ function Settings({ s, keys, title, note, saveLabel, onSave }: { s: State; keys:
         ))}
       </div>
       <Button variant="secondary" disabled={!any} icon={<RefreshCw size={14} />}>{saveLabel}</Button>
-    </form>
+    </Form>
   );
 }
 
