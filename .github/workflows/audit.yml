@@ -1,0 +1,16 @@
+# Known holes in the packages Unit7 ships with. Its own workflow, so a new advisory shows up red here without blocking a release of code that didn't change.
+name: audit
+on:
+  push: { branches: [main], paths: [package.json, package-lock.json, .github/workflows/audit.yml] }
+  schedule: [{ cron: '17 5 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version-file: .nvmrc }
+      - run: npm audit --omit=dev --audit-level=moderate
