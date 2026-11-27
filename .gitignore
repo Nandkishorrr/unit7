@@ -7,4 +7,8 @@ dist/
 *.db-*
 .unit7/
 .forge/
-docs/
+docs/*
+!docs/PRODUCT_TRANSFORMATION_PLAN.md
+!docs/SECURITY_AUDIT.md
+!docs/DESIGN_SYSTEM.md
+!docs/AI_ASSISTANT.md

@@ -170,7 +170,7 @@ node bin/unit7.mjs connect        # pick: claude, cursor, antigravity, windsurf,
   </tr>
 </table>
 
-<p align="center"><sub>Screenshots use a demo workspace: every name, domain and IP is made up.</sub></p>
+<p align="center"><sub>Screenshots use a demo workspace: every name, domain and IP is made up. They were taken before the November 2026 redesign, so the navigation in them is the earlier top bar: every page now lives in one sidebar.</sub></p>
 
 ## 🤖 Seven: the agent that works by itself
 
@@ -373,7 +373,10 @@ To keep it awake all the time, run it on a separate box from what it manages. Se
 
 ```bash
 docker compose up -d
+docker compose logs unit7 | grep "Setup code"   # type this code when you create the first account
 ```
+
+A Unit7 that others can reach asks for that code once, so it can't go to whoever finds the address first.
 
 > [!NOTE]
 > The image is published with the first tagged release, which hasn't happened yet. Until then, use the steps in [Quick start](#-quick-start) on that box.
@@ -399,6 +402,13 @@ can only read and anything risky still needs your approval.
   network. By default it answers only to `localhost`, `127.0.0.1`, `[::1]` and `UNIT7_URL`'s host.
 - `UNIT7_BLOCK_PRIVATE_HOSTS=1` — on a shared/multi-tenant Unit7, refuse connections to private
   network addresses.
+- `UNIT7_SETUP_CODE` — the code the first account must type on a Unit7 other people can reach (one that
+  listens beyond this computer, or has `UNIT7_URL` set). Leave it unset and Unit7 makes one and prints it
+  when it starts. On your own computer there is no code.
+- `UNIT7_TRUST_PROXY=1` — behind a proxy you run, read each visitor's address from the entry that proxy
+  adds to `X-Forwarded-For`, so sign-in limits count per visitor.
+- `UNIT7_OPEN_SIGNUP=1` — let anyone create an account and their own organization. Off by default: people
+  join by invite, and only the person who set Unit7 up can add an organization.
 
 ## 🔐 Security model
 
@@ -409,7 +419,7 @@ take the address). What it defends against:
   browser write must come from Unit7's own page, and a session is the cookie *plus* a value only
   Unit7's page holds (localhost cookies are shared with every port).
 - **AI agents and scripts with a token.** Tokens never approve, never see revealed values and never
-  run people-only actions. In production, running new code, commands or servers with an app's
+  run people-only actions. Whatever speaks MCP is an AI to the gate, whatever role its key was given. In production, running new code, commands or servers with an app's
   secrets, destructive queries, DNS moves and access grants need a person's approval. Apps can't be
   wired to Unit7's own keys, and an AI can only wire in accounts its environment uses. The CLI's own
   key acts as an agent, because any program on the computer can read it.
@@ -431,6 +441,9 @@ npm run typecheck
 
 Unit7 is early. Expect rough edges, and please [open an issue](https://github.com/Nandkishorrr/unit7/issues/new) when you hit one.
 Found a security problem? See [SECURITY.md](SECURITY.md) — please don't open a public issue for it.
+The November 2026 audit, with what it fixed and what it did not cover, is in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
+How the web app is built is in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), the assistant in
+[docs/AI_ASSISTANT.md](docs/AI_ASSISTANT.md), and what's planned in [docs/PRODUCT_TRANSFORMATION_PLAN.md](docs/PRODUCT_TRANSFORMATION_PLAN.md).
 
 A connected AI can see fewer tools: `unit7 connect claude --profile read` (or `deploy`, `ops`), or `--findings-only` for what's wrong in production and nothing else.
 

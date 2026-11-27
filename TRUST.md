@@ -21,10 +21,16 @@ Nothing is sent to us. There's no Unit7 cloud, no telemetry and no account. It's
 - A leaked Unit7 key doing damage. Keys can be scoped to read-only, or to findings only.
 - A bad delete. An AI's delete goes to a person at any autonomy, then waits 48 hours, even after a yes. A person can cancel it. What comes back from a trash or an undo copy doesn't wait.
 
+**Who can do what on the computer Unit7 runs on**
+- Picking a folder on that computer, using its GitHub or cloud CLI sign-ins, its Claude sign-in, its Terminal or its AI apps' settings is for the person who set Unit7 up, sitting at that computer. Not for someone else with an admin role, and not through a proxy or tunnel.
+- Only that person can add an organization, unless you turn on open sign-up.
+- A Unit7 that others can reach asks for a setup code before its first account is made.
+
 **What it doesn't protect against**
 - Someone with your server's root password, or your Mac unlocked. They don't need Unit7.
 - An AI with its own SSH key or cloud token. It never comes through the gate. See [ACCIDENTS.md](ACCIDENTS.md).
 - Unit7 itself being compromised. It runs with root on your servers. Read the code, and pin a version.
+- What nobody has reviewed yet. The November 2026 audit covered the web layer, the gate and the AI layer, and only part of how commands run on servers. See [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
 - Hours when it's asleep. On a laptop, without an Outpost, nobody is watching.
 
 **Access is broad on purpose, for now.** Unit7 connects as root or with passwordless sudo, because it runs many small scripts. A real allow-list needs each script hashed and checked on the server, and that isn't built. See [LIMITS.md](LIMITS.md).

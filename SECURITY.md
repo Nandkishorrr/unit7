@@ -10,6 +10,10 @@ Please **don't open a public issue**. Report it privately through GitHub:
 Include what you found, how to reproduce it, and what an attacker could do with it. You'll get a reply within a few
 days, and a fix and credit (if you want it) once it's resolved.
 
+## What's been audited
+
+[docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) lists the November 2026 findings, what was fixed, what's open, and what wasn't covered.
+
 ## Scope
 
 The threat model is in the README under "Security model". In short: Unit7 defends against websites in your
