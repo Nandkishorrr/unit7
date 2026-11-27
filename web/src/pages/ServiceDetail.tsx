@@ -28,7 +28,7 @@ export function ServiceDetail({ projectId, id }: { projectId: string; id: string
   const [removing, setRemoving] = useState(false);
   const [offline, setOffline] = useState(false);
   useEffect(() => { if (data && !data.error && location.hash === '#logs') requestAnimationFrame(() => document.getElementById('logs')?.scrollIntoView({ behavior: 'smooth' })); }, [!!data]);
-  if (!data) return <div className="space-y-4"><Skeleton className="h-[260px] rounded-[24px]" /><div className="grid grid-cols-1 gap-4 lg:grid-cols-12"><Skeleton className="h-[320px] rounded-[24px] lg:col-span-5" /><Skeleton className="h-[320px] rounded-[24px] lg:col-span-7" /></div></div>;
+  if (!data) return <div className="space-y-4"><Skeleton className="h-[260px] rounded-card" /><div className="grid grid-cols-1 gap-4 lg:grid-cols-12"><Skeleton className="h-[320px] rounded-card lg:col-span-5" /><Skeleton className="h-[320px] rounded-card lg:col-span-7" /></div></div>;
   if (data.error) return <Empty title="App not found" body={data.error} action={<A href={`/projects/${projectId}`} className="font-medium text-blue-text hover:underline">Back to the project</A>} />;
 
   const db = isDb(data.kind);
@@ -106,7 +106,7 @@ function Hero({ data, project, env, server, offline, onRemove, onChange }: { dat
           <Menu label={`More for ${data.name}`} items={menu} />
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-[23px] border-t border-line bg-line lg:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-card border-t border-line bg-line lg:grid-cols-3">
         <div className="bg-surface px-5 py-5 md:px-7">
           <dt className="text-[12.5px] text-muted">Status</dt>
           <dd className={cx('mt-1 flex items-center gap-3 text-[34px] font-semibold leading-none tracking-[-0.045em] lg:text-[40px]', big)}>
@@ -155,7 +155,7 @@ function Deployments({ data, onLog, className }: { data: any; onLog: (d: { id: s
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<History size={19} />} title="Deployments" sub={lastDeploysLine(data.release?.proof) ?? (deps.length ? `The last ${deps.length}` : 'None yet')} />
       {data.safety && <ReleaseChecks serviceId={data.id} safety={data.safety} className="mt-4" />}
-      {!deps.length ? <p className="mt-5 rounded-[16px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Nothing deployed yet. Press Deploy and it shows up here.</p> : (
+      {!deps.length ? <p className="mt-5 rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Nothing deployed yet. Press Deploy and it shows up here.</p> : (
         <ol className="relative mt-5 space-y-1 before:absolute before:bottom-5 before:left-[23px] before:top-5 before:w-px before:bg-line-strong">
           {deps.map((d) => {
             const current = d.id === data.current?.id;
@@ -164,7 +164,7 @@ function Deployments({ data, onLog, className }: { data: any; onLog: (d: { id: s
             const proof = d.downtime_seconds != null ? { measured: true, downtimeSeconds: d.downtime_seconds, failed: d.failed_requests, requests: d.proof_requests ?? undefined } : d.proof_measured === 0 ? { measured: false, why: d.proof_why ?? undefined } : null;
             return (
               <li key={d.id} className="relative">
-              <div className={cx('relative flex items-start gap-3 rounded-[18px] p-2.5 transition-colors', current ? 'bg-blue-soft' : 'hover:bg-raised')}>
+              <div className={cx('relative flex items-start gap-3 rounded-tile p-2.5 transition-colors', current ? 'bg-blue-soft' : 'hover:bg-raised')}>
                 <span className={cx('relative z-10 grid size-7 shrink-0 place-items-center rounded-full ring-4', current ? 'bg-blue text-white ring-[color-mix(in_srgb,var(--blue)_10%,var(--surface))]' : failed ? 'bg-bad-solid text-white ring-surface' : working ? 'bg-lime text-lime-ink ring-surface' : 'bg-raised text-muted ring-surface')}>
                   {current ? <Check size={14} strokeWidth={3} /> : failed ? <AlertTriangle size={13} /> : working ? <Loader2 size={13} className="animate-spin" /> : <CircleDot size={13} />}
                 </span>
@@ -191,7 +191,7 @@ function Deployments({ data, onLog, className }: { data: any; onLog: (d: { id: s
                     className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-surface hover:text-ink"><ScrollText size={15} /></button>
                 </div>
               </div>
-              {open === d.id && <div className="animate-rise relative z-10 mb-1 ml-[46px] mr-1 mt-1 rounded-[16px] border border-line bg-surface p-3"><ReleaseTimeline deploymentId={d.id} /></div>}
+              {open === d.id && <div className="animate-rise relative z-10 mb-1 ml-[46px] mr-1 mt-1 rounded-tile border border-line bg-surface p-3"><ReleaseTimeline deploymentId={d.id} /></div>}
               </li>
             );
           })}
@@ -252,7 +252,7 @@ function Errors({ serviceId, name }: { serviceId: string; name: string }) {
                 <Button size="sm" variant="soft" onClick={async () => { if (await act('errors.resolve', { groupId: g.id }, { success: 'Marked fixed' })) void load(); }}>Mark fixed</Button>
               </div>
             </div>
-            {open === g.id && <pre className="mt-3 max-h-72 overflow-auto rounded-[16px] bg-[#111115] p-4 font-mono text-[11.5px] leading-relaxed text-white/80">{g.sample}</pre>}
+            {open === g.id && <pre className="mt-3 max-h-72 overflow-auto rounded-tile bg-[#111115] p-4 font-mono text-[11.5px] leading-relaxed text-white/80">{g.sample}</pre>}
           </li>
         ))}
       </ul>
@@ -327,11 +327,11 @@ function Settings({ data, db, server, onChange, className }: { data: any; db: bo
   return (
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<Settings2 size={19} />} title="Settings" />
-      <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-[18px] bg-raised p-4 text-[13.5px] sm:grid-cols-2">
+      <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-tile bg-raised p-4 text-[13.5px] sm:grid-cols-2">
         {rows.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[12px] text-muted">{k}</dt><dd className="truncate font-medium">{v}</dd></div>)}
       </dl>
       {/* the files it keeps between deploys, in volumes Unit7 backs up (src/deploy/volumes.ts) */}
-      {data.savedFiles?.words && <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-raised px-4 py-2.5 text-[12.5px] text-muted"><HardDrive size={15} className="mt-px shrink-0 text-ink" aria-hidden="true" /><span className="min-w-0 break-words">{data.savedFiles.words}</span></p>}
+      {data.savedFiles?.words && <p className="mt-3 flex items-start gap-2 rounded-control bg-raised px-4 py-2.5 text-[12.5px] text-muted"><HardDrive size={15} className="mt-px shrink-0 text-ink" aria-hidden="true" /><span className="min-w-0 break-words">{data.savedFiles.words}</span></p>}
       <div className="mt-2 divide-y divide-line">
         {src?.type === 'git' && <>
           <Switch label="Deploy every new commit" hint={`Unit7 checks ${src.branch ?? 'the main branch'} every minute.`} on={data.autoDeploy} onChange={(v) => set('service.settings', { autoDeploy: v }, v ? 'Push to deploy is on' : 'Push to deploy is off')} />
@@ -381,11 +381,11 @@ function Domains({ serviceId, dns, className }: { serviceId: string; dns?: strin
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<Globe size={19} />} title="Domains" sub="Where people find it" actions={<Button size="sm" variant="primary" icon={<Globe size={13} />} onClick={() => setOpen(true)}>Add</Button>} />
       {!domains ? <Skeleton className="mt-4 h-24" /> : !domains.length ? (
-        <p className="mt-4 rounded-[16px] bg-raised px-4 py-5 text-[13px] text-muted">No custom domain yet. Add one and Unit7 sets up DNS and HTTPS.</p>
+        <p className="mt-4 rounded-tile bg-raised px-4 py-5 text-[13px] text-muted">No custom domain yet. Add one and Unit7 sets up DNS and HTTPS.</p>
       ) : (
         <ul className="mt-4 space-y-1">
           {domains.map((d) => (
-            <li key={d.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] px-2 py-2 hover:bg-raised">
+            <li key={d.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control px-2 py-2 hover:bg-raised">
               <LogoTile id={d.auto ? 'unit7' : dns} size={32}>{!d.auto && !dns && <Globe size={15} className="text-muted" />}</LogoTile>
               <div className="min-w-[150px] flex-1">
                 <a href={urlOf(d)} target="_blank" rel="noopener" className="block truncate text-[13.5px] font-medium hover:underline">{d.hostname}</a>
@@ -422,12 +422,12 @@ function Backups({ data, onChange, className }: { data: any; onChange: () => voi
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<DatabaseBackup size={19} />} title="Backups" sub="Copied off the server, checked weekly"
         actions={<Button size="sm" variant="soft" loading={busy === 'verify'} disabled={!rows?.length} onClick={() => doing('verify', async () => { const r = await act('backup.verify', { serviceId: data.id, offsite: !!rows?.[0]?.offsite && !String(rows[0].offsite).startsWith('failed') }); if (r) toast(r.output.ok ? 'ok' : 'bad', r.output.ok ? 'The backup restores' : 'The backup does NOT restore', r.output.note); })}>Test the latest</Button>} />
-      {!rows ? <Skeleton className="mt-4 h-24" /> : !rows.length ? <p className="mt-4 rounded-[16px] bg-raised px-4 py-6 text-center text-[13px] text-muted">No backups yet. Unit7 also takes one before anything that could lose data.</p> : (
+      {!rows ? <Skeleton className="mt-4 h-24" /> : !rows.length ? <p className="mt-4 rounded-tile bg-raised px-4 py-6 text-center text-[13px] text-muted">No backups yet. Unit7 also takes one before anything that could lose data.</p> : (
         <ul className="mt-4 space-y-1">
           {rows.map((b) => {
             const off = String(b.offsite ?? '');
             return (
-              <li key={b.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] px-2 py-2.5 text-[13px] hover:bg-raised">
+              <li key={b.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control px-2 py-2.5 text-[13px] hover:bg-raised">
                 <IconCircle size={30} tone={b.status === 'done' ? 'ok' : b.status === 'failed' ? 'bad' : 'soft'}>{b.status === 'done' ? <Check size={14} strokeWidth={3} /> : b.status === 'failed' ? <AlertTriangle size={13} /> : <Clock size={13} />}</IconCircle>
                 <span className="font-medium">{ago(b.created_at)}</span>
                 <span className="text-muted">{b.reason}</span>

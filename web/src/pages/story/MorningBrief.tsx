@@ -33,7 +33,7 @@ function Row({ l, i }: { l: BriefLine; i: number }) {
       {need && <ArrowUpRight size={14} aria-hidden className="mt-0.5 shrink-0 text-blue-text" />}
     </>
   );
-  const cls = 'flex items-start gap-2.5 rounded-[14px] p-1.5 animate-rise';
+  const cls = 'flex items-start gap-2.5 rounded-control p-1.5 animate-rise';
   return need
     ? <li style={{ animationDelay: `${i * 70}ms` }} className="contents"><A href={l.href!} className={cx(cls, 'bg-blue-soft hover:bg-blue-soft/70 transition-colors')} style={{ animationDelay: `${i * 70}ms` }}>{body}</A></li>
     : <li className={cls} style={{ animationDelay: `${i * 70}ms` }}>{body}</li>;
@@ -45,7 +45,7 @@ export function MorningBrief({ brief: given, className, hideApprovals }: { brief
   const b = useBrief(given);
   if (b === null || (b && (!b.on || b.empty) && !given)) return null;
   return (
-    <section aria-label="Morning brief" className={cx('relative overflow-hidden rounded-[24px] border border-line bg-surface p-4 shadow-soft', className)}>
+    <section aria-label="Morning brief" className={cx('relative overflow-hidden rounded-card border border-line bg-surface p-4 shadow-soft', className)}>
       <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 size-36 rounded-full bg-[#ffd27a]/30 blur-2xl dark:bg-[#ffd27a]/10" />
       <div className="relative flex items-center gap-2.5">
         <IconCircle size={34} tone="lime"><Sunrise size={16} /></IconCircle>

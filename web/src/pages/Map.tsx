@@ -194,7 +194,7 @@ export function MapPage({ me }: { me: Me }) {
           outside.length ? <Empty art={<Illustration name="map" size={120} />} title="Nothing synced yet" body="Sync reads every account you’ve connected and draws what’s connected to what." action={<Button variant="primary" onClick={() => void sync()}>Sync now</Button>} />
             : <FirstRun onSync={() => void sync()} />
         ) : (
-          <div className={cx('relative min-h-0 flex-1 rounded-[28px] border border-line bg-surface shadow-soft', view === 'map' ? 'overflow-hidden' : 'flex flex-col overflow-hidden')}>
+          <div className={cx('relative min-h-0 flex-1 rounded-panel border border-line bg-surface shadow-soft', view === 'map' ? 'overflow-hidden' : 'flex flex-col overflow-hidden')}>
             <Toolbar v={v} floating={view === 'map'} accounts={view !== 'overview'} search={search} setSearch={setSearch} onPick={pick} attention={attention} needs={needs} provider={provider} archived={archived} withArchived={withArchived} hidden={m!.hidden ?? 0} withHidden={withHidden}
               acct={acc && !routeAcct ? `${providerName(acc.provider)}${acc.name.includes(' · ') ? ` · ${acc.name.slice(acc.name.indexOf(' · ') + 3)}` : ''}` : undefined} />
             {view === 'map' ? <Canvas ref={canvas} show={show} intro={intro.current} key={`${attention}|${provider}|${acctId}|${withArchived}|${withHidden}|${clients.picked}`} />
@@ -232,7 +232,7 @@ function Toolbar({ v, floating, accounts = true, search, setSearch, onPick, atte
         {([['all', 'All'], ['attention', 'Needs attention']] as const).map(([k, t]) => (
           <button key={k} type="button" role="radio" aria-checked={filter === k} onClick={() => setParams({ show: k === 'all' ? null : k, p: null, acct: null })}
             className={cx('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition', filter === k && !provider && !acct ? 'bg-ink text-bg' : 'text-ink-2 hover:text-ink')}>
-            {k === 'attention' && needs > 0 && <span className={cx('size-1.5 rounded-full', filter === k ? 'bg-[#fbbf24]' : 'bg-[#f59e0b]')} />}{t}{k === 'attention' && needs > 0 && <span className="tabular opacity-70">{needs}</span>}
+            {k === 'attention' && needs > 0 && <span className={cx('size-1.5 rounded-full', filter === k ? 'bg-[#fbbf24]' : 'bg-warn-solid')} />}{t}{k === 'attention' && needs > 0 && <span className="tabular opacity-70">{needs}</span>}
           </button>
         ))}
       </div>
@@ -317,11 +317,11 @@ function SearchBox({ v, value, onChange, onPick, jump }: { v: Derived; value: st
           : <kbd className="hidden rounded-md border border-line px-1.5 text-[11px] text-faint sm:block">/</kbd>}
       </label>
       {open && hits.length > 0 && (
-        <ul id="map-hits" role="listbox" className="animate-pop absolute left-0 top-full z-30 mt-1.5 w-full min-w-[280px] rounded-[18px] border border-line bg-surface p-1.5 shadow-float">
+        <ul id="map-hits" role="listbox" className="animate-pop absolute left-0 top-full z-30 mt-1.5 w-full min-w-[280px] rounded-tile border border-line bg-surface p-1.5 shadow-float">
           {hits.map((a, i) => (
             <li key={a.id} role="option" aria-selected={i === at}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(a)} onMouseEnter={() => setAt(i)}
-                className={cx('flex h-10 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] transition', i === at ? 'bg-raised' : '')}>
+                className={cx('flex h-10 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-[13px] transition', i === at ? 'bg-raised' : '')}>
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-raised"><BrandLogo id={a.kind === 'domain' ? a.dns ?? 'domain' : logoOf(a)} size={13} /></span>
                 <span className="min-w-0 flex-1 truncate font-medium">{a.name}</span>
                 <span className="shrink-0 text-[11.5px] text-muted">{a.kind === 'database' ? 'Database' : a.kind === 'domain' ? 'Domain' : a.kind === 'server' ? 'Server' : 'App'}</span>
@@ -337,10 +337,10 @@ function SearchBox({ v, value, onChange, onPick, jump }: { v: Derived; value: st
 // --- first run and loading -------------------------------------------------------------------------
 function FirstRun({ onSync }: { onSync: () => void }) {
   return (
-    <section className="illo-host relative overflow-hidden rounded-[32px] border border-line bg-surface px-6 py-12 text-center shadow-soft md:py-16 animate-rise">
+    <section className="illo-host relative overflow-hidden rounded-panel border border-line bg-surface px-6 py-12 text-center shadow-soft md:py-16 animate-rise">
       <Illustration name="map" size={120} className="mx-auto mb-6" />
       <div className="mx-auto flex max-w-[420px] flex-wrap justify-center gap-3">
-        {POPULAR.map((p, i) => <span key={p} className="grid size-14 place-items-center rounded-[18px] bg-raised shadow-soft animate-rise" style={{ animationDelay: `${i * 45}ms` }}><BrandLogo id={p} size={26} /></span>)}
+        {POPULAR.map((p, i) => <span key={p} className="grid size-14 place-items-center rounded-tile bg-raised shadow-soft animate-rise" style={{ animationDelay: `${i * 45}ms` }}><BrandLogo id={p} size={26} /></span>)}
       </div>
       <h2 className="mx-auto mt-8 max-w-lg text-[24px] font-semibold tracking-[-0.03em]">See everything you run, in one place</h2>
       <p className="mx-auto mt-2 max-w-md text-[14.5px] text-muted">Connect Vercel, Hostinger, Cloudflare or any account you use. Unit7 finds every domain, app and database, and shows what points where.</p>
@@ -356,7 +356,7 @@ function MapSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading the map" className="flex min-h-0 flex-1 flex-col gap-3 pt-1 lg:pt-2">
       <MapHeader />
-      <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-[28px] border border-line bg-surface p-6">
+      <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-panel border border-line bg-surface p-6">
         <div className="flex gap-2"><Skeleton className="h-10 w-[280px] rounded-full" /><Skeleton className="h-10 w-[200px] rounded-full" /></div>
         <div className="mt-16 grid grid-cols-3 gap-24 px-8">{[0, 1, 2].map((c) => <div key={c} className="space-y-3">{Array.from({ length: 5 - c }, (_, i) => <Skeleton key={i} className="h-10 rounded-full" />)}</div>)}</div>
       </div>

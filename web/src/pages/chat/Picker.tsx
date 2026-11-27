@@ -38,7 +38,7 @@ const group = 'text-[11.5px] font-medium text-faint [&_[cmdk-group-heading]]:px-
 // an item's value starts with its id (cmdk needs each one unique: two apps can share a name); the search only sees the rest
 const SEP = '\u0001';
 const match = (value: string, search: string, keywords?: string[]) => defaultFilter(value.slice(value.indexOf(SEP) + 1), search, keywords);
-const row = 'flex h-10 cursor-pointer items-center gap-2.5 rounded-[12px] px-2.5 text-[13.5px] text-ink-2 data-[selected=true]:bg-raised data-[selected=true]:text-ink';
+const row = 'flex h-10 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-[13.5px] text-ink-2 data-[selected=true]:bg-raised data-[selected=true]:text-ink';
 
 // Above the ask box; the search sits at its bottom, right over where you were typing. Enter adds (or removes what's
 // already picked), Esc or a click elsewhere closes it.
@@ -53,7 +53,7 @@ export function ContextPicker({ items, picked, onPick, onClose }: { items: PickI
   }, []);
   const on = new Set(picked.map((p) => p.id));
   return (
-    <div ref={ref} className="animate-pop absolute inset-x-0 bottom-full z-30 mb-2 origin-bottom-left overflow-hidden rounded-[22px] border border-line bg-surface shadow-float sm:right-auto sm:w-[440px]">
+    <div ref={ref} className="animate-pop absolute inset-x-0 bottom-full z-30 mb-2 origin-bottom-left overflow-hidden rounded-card border border-line bg-surface shadow-float sm:right-auto sm:w-[440px]">
       <Command label="Pick what this chat is about" loop filter={match}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close.current('esc'); } }}>
         <p className="border-b border-line px-3.5 py-2.5 text-[12px] leading-snug text-muted">Pick what this chat is about. Unit7 looks only at what you pick.</p>

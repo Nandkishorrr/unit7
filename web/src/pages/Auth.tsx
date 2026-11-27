@@ -14,7 +14,7 @@ function Frame({ title, subtitle, children }: { title: string; subtitle: string;
         style={{ background: 'radial-gradient(38% 45% at 12% 8%, rgb(31 91 255 / 0.16), transparent 70%), radial-gradient(34% 42% at 92% 6%, rgb(255 160 200 / 0.22), transparent 70%), radial-gradient(40% 48% at 88% 96%, rgb(198 244 50 / 0.26), transparent 70%), radial-gradient(30% 40% at 6% 92%, rgb(160 140 255 / 0.16), transparent 70%)' }} />
       <div className="relative w-full max-w-[420px] animate-rise">
         <div className="mb-7 flex justify-center"><Logo size={34} /></div>
-        <div className="rounded-[32px] border border-line bg-surface/90 p-6 shadow-float backdrop-blur-xl sm:p-9">
+        <div className="rounded-panel border border-line bg-surface/90 p-6 shadow-float backdrop-blur-xl sm:p-9">
           <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.04em]">{title}</h1>
           <p className="mt-1.5 text-[14.5px] text-muted">{subtitle}</p>
           <div className="mt-7">{children}</div>
@@ -25,10 +25,10 @@ function Frame({ title, subtitle, children }: { title: string; subtitle: string;
   );
 }
 
-export function AuthScreen({ firstRun, onDone }: { firstRun: boolean; onDone: () => void }) {
+export function AuthScreen({ firstRun, needsCode, onDone }: { firstRun: boolean; needsCode?: boolean; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null); // said next to the form too, with what to do about it
-  const [f, setF] = useState({ name: '', email: '', password: '', orgName: '' });
+  const [f, setF] = useState({ name: '', email: '', password: '', orgName: '', setupCode: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e: FormEvent) => {
@@ -66,6 +66,8 @@ export function AuthScreen({ firstRun, onDone }: { firstRun: boolean; onDone: ()
           <Field label="Email"><Input required type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
           <Field label="Password" hint="At least 10 characters. You can add a passkey after."><Input required type="password" minLength={10} value={f.password} onChange={set('password')} autoComplete="new-password" /></Field>
           <Field label="Organization" hint="Your company, agency or just your name."><Input value={f.orgName} onChange={set('orgName')} placeholder="Acme" /></Field>
+          {/* a Unit7 other people can reach: the first account proves it's the person who started it */}
+          {needsCode && <Field label="Setup code" hint="Unit7 printed it when it started. Look in the server’s log: docker logs, or unit7.log."><Input required value={f.setupCode} onChange={set('setupCode')} placeholder="xxxx-xxxx-xxxx" autoComplete="off" spellCheck={false} className="font-mono" /></Field>}
           <Button variant="primary" size="lg" className="w-full" loading={busy}>Create my Unit7</Button>
         </form>
       </Frame>
@@ -78,12 +80,12 @@ export function AuthScreen({ firstRun, onDone }: { firstRun: boolean; onDone: ()
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email"><Input autoFocus required type="email" value={f.email} onChange={set('email')} autoComplete="username webauthn" /></Field>
         <Field label="Password"><Input required type="password" value={f.password} onChange={set('password')} autoComplete="current-password" aria-invalid={!!err || undefined} aria-describedby={err ? 'signin-error' : undefined} /></Field>
-        {err && <p id="signin-error" role="alert" className="rounded-[14px] bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2"><span className="font-medium text-bad">Couldn’t sign you in.</span> {err}</p>}
+        {err && <p id="signin-error" role="alert" className="rounded-control bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2"><span className="font-medium text-bad">Couldn’t sign you in.</span> {err}</p>}
         <Button variant="primary" size="lg" className="w-full" loading={busy}>Sign in</Button>
       </form>
       <details className="group mt-5 text-[13px] text-muted">
         <summary className="cursor-pointer list-none text-center font-medium hover:text-ink [&::-webkit-details-marker]:hidden">Forgot your password?</summary>
-        <div className="mt-3 rounded-[16px] bg-raised p-3.5">
+        <div className="mt-3 rounded-tile bg-raised p-3.5">
           <p>On the computer where Unit7 runs, open Terminal and type:</p>
           <p className="mt-2 flex items-center gap-1 rounded-full bg-surface py-0.5 pl-3 pr-0.5"><code className="flex-1 font-mono text-[12.5px] text-ink">unit7 password</code><CopyButton text="unit7 password" /></p>
           <p className="mt-2">Pick a new one there, then sign in here.</p>

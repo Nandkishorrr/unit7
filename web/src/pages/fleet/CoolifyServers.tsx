@@ -26,7 +26,7 @@ export function CoolifyServers({ serverId, uuid, human, className }: { serverId:
   const [to, setTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (error) return null; // an older Coolify, or a token that can't read it: nothing to show
-  if (!data) return <Skeleton className={cx('h-[72px] rounded-[18px]', className)} />;
+  if (!data) return <Skeleton className={cx('h-[72px] rounded-tile', className)} />;
   const many = data.servers.length > 1;
   const pick = to ?? data.candidates[0]?.uuid ?? null;
   const add = async () => { if (!pick) return; setBusy(true); await act('coolify.add_server', { serverId, uuid, to: pick }, { success: `${data.app.name} runs on one more server (through Coolify)` }); setBusy(false); void reload(); };
@@ -37,7 +37,7 @@ export function CoolifyServers({ serverId, uuid, human, className }: { serverId:
       {many && <ReleaseTimeline lanes={lanes} />}
       {many && <p className="text-[12px] text-muted">{data.traffic}</p>}
       {data.refusal ? (
-        <p className="rounded-[16px] bg-raised px-3.5 py-2.5 text-[12.5px] text-ink-2"><span className="font-medium text-ink">Can’t run on more servers yet:</span> {data.refusal.reason}{data.refusal.fix && <> {data.refusal.fix}</>}</p>
+        <p className="rounded-tile bg-raised px-3.5 py-2.5 text-[12.5px] text-ink-2"><span className="font-medium text-ink">Can’t run on more servers yet:</span> {data.refusal.reason}{data.refusal.fix && <> {data.refusal.fix}</>}</p>
       ) : human && data.candidates.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <Select value={pick ?? ''} onChange={setTo} options={data.candidates.map((c) => ({ value: c.uuid, label: c.name }))} className="min-w-[160px]" />

@@ -47,17 +47,17 @@ export function RemoveRecordDialog({ record, open, onClose, onRemoved }: { recor
     <Modal open={open} onClose={onClose} title={`Remove the ${record.type.toUpperCase()} record for ${p?.name ?? record.name}?`} size="md">
       <div className="space-y-4">
         {!p && !err && <div className="space-y-3" aria-busy="true" aria-label="Asking what it affects"><span className="skeleton block h-6 w-1/2" /><span className="skeleton block h-24" /></div>}
-        {err && <p role="alert" className="rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{tidy(err)}</p>}
+        {err && <p role="alert" className="rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{tidy(err)}</p>}
         {p && (
           <>
             <p className="text-[13px] text-muted">At {p.at}{p.answersNow.length ? <> · answering now: <span className="font-mono text-[12px] text-ink-2">{p.answersNow.slice(0, 3).join(', ')}</span></> : ' · nothing answers for it right now'}</p>
-            {p.nothing ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">There’s no such record there anymore.</p> : (
+            {p.nothing ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">There’s no such record there anymore.</p> : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <Col title="Will stop working" tone="bad" icon={<TriangleAlert size={14} />} items={p.stops} empty="Nothing Unit7 knows of uses it." />
                 <Col title="Will be removed" tone="bad" icon={<Trash2 size={14} />} items={p.willDelete} mono />
               </div>
             )}
-            {p.takeoverCleared && <p className="flex items-start gap-2 rounded-[16px] bg-ok/10 px-4 py-3 text-[13px] text-ink"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-ok" aria-hidden />It points at an app that’s gone. Removing it means nobody can take this name over.</p>}
+            {p.takeoverCleared && <p className="flex items-start gap-2 rounded-tile bg-ok/10 px-4 py-3 text-[13px] text-ink"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-ok" aria-hidden />It points at an app that’s gone. Removing it means nobody can take this name over.</p>}
             {p.stays.length > 0 && <p className="text-[12.5px] text-muted">Stays: <span className="font-mono text-[12px]">{p.stays.join(', ')}</span></p>}
             {!p.nothing && (
               <form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
@@ -71,7 +71,7 @@ export function RemoveRecordDialog({ record, open, onClose, onRemoved }: { recor
                   <span className="mb-1.5 block text-[13px] font-medium">Type <span className="font-semibold">{p.confirm}</span> to confirm</span>
                   <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={p.confirm} autoComplete="off" spellCheck={false} />
                 </label>
-                {state.error && <p role="alert" className="flex gap-2 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{tidy(state.error)}</p>}
+                {state.error && <p role="alert" className="flex gap-2 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{tidy(state.error)}</p>}
                 <div className="flex justify-end"><HoldButton icon={state.busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} disabled={!ready} onConfirm={go}>Remove the record</HoldButton></div>
                 <p className="text-[12px] text-faint">Undo in Activity puts it back exactly.</p>
               </form>
@@ -85,7 +85,7 @@ export function RemoveRecordDialog({ record, open, onClose, onRemoved }: { recor
 
 function Col({ title, icon, tone, items, empty, mono }: { title: string; icon: React.ReactNode; tone: 'bad' | 'ok'; items: string[]; empty?: string; mono?: boolean }) {
   return (
-    <div className="rounded-[16px] border border-line p-3">
+    <div className="rounded-tile border border-line p-3">
       <p className={cx('flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.05em]', tone === 'bad' ? 'text-bad' : 'text-ok')}>{icon}{title}</p>
       {items.length ? <ul className="mt-1.5 space-y-1">{items.map((x) => <li key={x} className={cx('text-[13px] text-ink-2', mono && 'break-all font-mono text-[12px]')}>{x}</li>)}</ul>
         : <p className="mt-1.5 text-[13px] text-muted">{empty}</p>}

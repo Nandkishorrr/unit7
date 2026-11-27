@@ -125,8 +125,8 @@ export function AutopilotPage({ me }: { me: Me }) {
 function AutopilotSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading Autopilot">
-      <div className="grid gap-4 lg:grid-cols-12"><Skeleton className="h-[240px] rounded-[24px] lg:col-span-8" /><Skeleton className="h-[240px] rounded-[24px] lg:col-span-4" /></div>
-      <Skeleton className="h-[260px] rounded-[24px]" />
+      <div className="grid gap-4 lg:grid-cols-12"><Skeleton className="h-[240px] rounded-card lg:col-span-8" /><Skeleton className="h-[240px] rounded-card lg:col-span-4" /></div>
+      <Skeleton className="h-[260px] rounded-card" />
     </div>
   );
 }
@@ -136,11 +136,11 @@ function KillSwitch({ paused, pausedAt, human, reload }: { paused: boolean; paus
   const [busy, setBusy] = useState(false);
   const set = async (p: boolean) => { setBusy(true); if (await act('autopilot.set', { paused: p }, { success: p ? 'Paused. Nothing changes without you.' : 'Autopilot is back on' })) reload(); setBusy(false); };
   return (
-    <section aria-label="Pause everything" className={cx('relative flex min-w-0 flex-col overflow-hidden rounded-[24px] p-6 shadow-soft md:p-8 lg:col-span-8',
+    <section aria-label="Pause everything" className={cx('relative flex min-w-0 flex-col overflow-hidden rounded-card p-6 shadow-soft md:p-8 lg:col-span-8',
       paused ? 'bg-[#fff4e0] text-[#3d2600] ring-1 ring-[#f5c56b]/60 dark:bg-[#2a1d06] dark:text-[#ffe2ad]' : 'bg-[#111115] text-white ring-1 ring-white/5')}>
       {!paused && <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-[320px] rounded-full opacity-60" style={{ background: 'radial-gradient(closest-side, rgb(47 102 255 / 0.45), transparent)' }} />}
       <div className="relative flex items-center gap-3">
-        <span className={cx('flex h-8 items-center gap-2 rounded-full px-3 text-[12.5px] font-medium', paused ? 'bg-[#f59e0b] text-[#1f1300]' : 'bg-white/10 text-white')}>
+        <span className={cx('flex h-8 items-center gap-2 rounded-full px-3 text-[12.5px] font-medium', paused ? 'bg-warn-solid text-warn-ink' : 'bg-white/10 text-white')}>
           <span className={cx('size-2 rounded-full', paused ? 'bg-[#1f1300]' : 'bg-lime animate-working')} />{paused ? 'Paused' : 'On'}
         </span>
         {paused && pausedAt && <span className="text-[13px] opacity-80">since {timeAgo(pausedAt)}</span>}
@@ -194,7 +194,7 @@ function EnvLevel({ e, admin, reload }: { e: Env; admin: boolean; reload: () => 
   const cap = e.earn_cap ?? (live ? 3 : 4);
   const rec = recommendedLevel(e.kind);
   return (
-    <div className="flex min-w-0 flex-col rounded-[20px] bg-raised/70 p-4">
+    <div className="flex min-w-0 flex-col rounded-card bg-raised/70 p-4">
       <p className="flex items-center gap-2 text-[14.5px] font-medium">{e.name}{live && <Badge tone="ember">Live</Badge>}</p>
       <LevelPicker className="mt-3" value={level} onChange={pick} rec={rec} disabled={!admin} label={`How much Unit7 does alone in ${e.project} ${e.name}`} />
       <p className="mt-3 flex flex-wrap items-center gap-2 text-[14px] font-semibold tracking-[-0.01em]">{LEVELS[level]!.name}{level === rec && <Badge tone="lime">Recommended</Badge>}</p>
@@ -249,10 +249,10 @@ function BudgetCard({ b, admin, reload }: { b: View['budget']; admin: boolean; r
           {b.monthly ? <p className={cx(pct >= 100 ? 'text-bad' : pct >= 80 ? 'text-warn' : '')}>{pct}% of your {money(b.monthly)} budget</p> : <p>No monthly budget yet</p>}
         </div>
       </div>
-      {b.monthly ? <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-sunken"><div className={cx('h-full rounded-full transition-[width] duration-700', pct >= 100 ? 'bg-bad-solid' : pct >= 80 ? 'bg-[#f59e0b]' : 'bg-blue')} style={{ width: `${Math.min(100, pct)}%` }} /></div> : null}
+      {b.monthly ? <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-sunken"><div className={cx('h-full rounded-full transition-[width] duration-700', pct >= 100 ? 'bg-bad-solid' : pct >= 80 ? 'bg-warn-solid' : 'bg-blue')} style={{ width: `${Math.min(100, pct)}%` }} /></div> : null}
 
       {b.costs.length > 0 && (
-        <ul className="mt-5 divide-y divide-line rounded-[18px] border border-line px-3">
+        <ul className="mt-5 divide-y divide-line rounded-tile border border-line px-3">
           {b.costs.map((c, n) => (
             <li key={n} className="flex items-center gap-3 py-2.5 text-[13px]">
               <BrandLogo id={c.provider} size={18} />
@@ -318,7 +318,7 @@ function UndoFeed({ actions, title, human, reload }: { actions: View['actions'];
   return (
     <Card className="min-w-0 p-5 md:p-6 lg:col-span-12">
       <CardHeader icon={<History size={20} />} title="What Unit7 did on its own" sub="Anything it can take back has an Undo." />
-      {!actions.length ? <p className="mt-5 rounded-[18px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Nothing yet. What Warden or your AI changes on its own shows up here.</p> : (
+      {!actions.length ? <p className="mt-5 rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Nothing yet. What Warden or your AI changes on its own shows up here.</p> : (
         <ul className="mt-4 divide-y divide-line">
           {list.map((a) => {
             const [tone, word] = RESULT[a.result] ?? ['neutral', a.result];

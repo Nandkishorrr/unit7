@@ -92,7 +92,7 @@ function SaveAction({ s, reload }: { s: Saving; reload: () => void }) {
 }
 function SaveCard({ s, r, reload }: { s: Saving; r: Radar; reload: () => void }) {
   return (
-    <li className="relative flex min-w-0 flex-col gap-2 rounded-[20px] bg-raised/70 p-4 has-[[aria-expanded=true]]:z-30">
+    <li className="relative flex min-w-0 flex-col gap-2 rounded-card bg-raised/70 p-4 has-[[aria-expanded=true]]:z-30">
       <div className="flex items-start gap-2.5">
         <span aria-hidden className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface text-ink-2">{ICON[s.kind]}</span>
         <p className="min-w-0 flex-1 text-[13.5px] font-medium text-ink">{s.title}</p>
@@ -108,7 +108,7 @@ export function CostRadar({ compact, className }: { compact?: boolean; className
   const { data: r, error, reload } = useTool<Radar>('cost.radar', {});
   const [checking, setChecking] = useState(false);
   if (error && !r) return <Card className={cx('p-5', className)}><p className="text-[13px] text-bad">{tidy(error)}</p></Card>;
-  if (!r) return <Skeleton className={cx(compact ? 'h-[220px]' : 'h-[420px]', 'rounded-[24px]', className)} />;
+  if (!r) return <Skeleton className={cx(compact ? 'h-[220px]' : 'h-[420px]', 'rounded-card', className)} />;
   const check = async () => { setChecking(true); await reload({ refresh: true }); setChecking(false); };
   const pct = r.budget ? Math.round((r.total / r.budget) * 100) : 0;
   const head = (
@@ -138,7 +138,7 @@ export function CostRadar({ compact, className }: { compact?: boolean; className
         {budget}
         <div className="mt-4"><SplitBar r={r} limit={3} /></div>
         {r.savings.length > 0 && (
-          <button type="button" onClick={() => navigate('/costs')} className="mt-4 flex w-full items-center gap-2.5 rounded-[18px] bg-lime-soft px-3.5 py-2.5 text-left text-[13px] text-ink transition hover:brightness-95">
+          <button type="button" onClick={() => navigate('/costs')} className="mt-4 flex w-full items-center gap-2.5 rounded-tile bg-lime-soft px-3.5 py-2.5 text-left text-[13px] text-ink transition hover:brightness-95">
             <PiggyBank size={16} aria-hidden className="shrink-0" />
             <span className="min-w-0 flex-1">{r.save ? <>Save about <b className="tabular">{money(r.save, r.currency)}</b> a month</> : `${r.savings.length} idea${r.savings.length > 1 ? 's' : ''} to spend less`}</span>
             <ArrowRight size={14} aria-hidden />
@@ -183,7 +183,7 @@ export function CostRadar({ compact, className }: { compact?: boolean; className
           <span className="text-[12.5px] text-muted">Each from what Unit7 measured. You decide; nothing is bought, resized or deleted by itself.</span>
         </div>
         {r.savings.length ? <ul className="stagger mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{r.savings.map((s) => <SaveCard key={s.id} s={s} r={r} reload={() => void reload()} />)}</ul>
-          : <p className="mt-3 rounded-[18px] bg-ok/[0.07] px-4 py-3 text-[13px] text-ink">Nothing to trim right now: no idle projects, oversized servers or leftovers.</p>}
+          : <p className="mt-3 rounded-tile bg-ok/[0.07] px-4 py-3 text-[13px] text-ink">Nothing to trim right now: no idle projects, oversized servers or leftovers.</p>}
         {r.notes.length > 0 && <ul className="mt-4 space-y-1 text-[12px] text-muted">{r.notes.map((n) => <li key={n}>{tidy(n)}</li>)}</ul>}
       </Card>
     </div>

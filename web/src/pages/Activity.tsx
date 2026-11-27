@@ -259,7 +259,7 @@ function EventRow({ e, said, kind, where, place, href, times, latest, changeId, 
   return (
     <li className="py-0.5">
       <button type="button" aria-expanded={open} onClick={onToggle}
-        className={cx('flex w-full items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-left transition-colors hover:bg-raised/70 md:px-3.5', open && 'bg-raised/70')}>
+        className={cx('flex w-full items-center gap-3.5 rounded-tile px-3 py-2.5 text-left transition-colors hover:bg-raised/70 md:px-3.5', open && 'bg-raised/70')}>
         <span className={cx('grid size-10 shrink-0 place-items-center rounded-full', brand ? 'bg-raised' : TONE_CIRCLE[said.tone])}>
           {brand ? <BrandLogo id={brand} size={19} /> : <Icon size={17} />}
         </span>
@@ -272,7 +272,7 @@ function EventRow({ e, said, kind, where, place, href, times, latest, changeId, 
       </button>
       {step && (undo || (fresh && latest)) && !open && <div className="flex flex-wrap gap-1.5 pb-2 pl-[66px] pr-3 md:pl-[68px]">{step}</div>}
       {open && (
-        <div className="animate-rise mx-2 mb-2 mt-1 grid gap-4 rounded-[18px] border border-line bg-surface p-4 text-[13px] md:grid-cols-[220px_1fr] md:mx-3.5">
+        <div className="animate-rise mx-2 mb-2 mt-1 grid gap-4 rounded-tile border border-line bg-surface p-4 text-[13px] md:grid-cols-[220px_1fr] md:mx-3.5">
           <dl className="space-y-2.5">
             <Fact k="When">{new Date(e.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</Fact>
             <Fact k="Kind">{KIND_WORD[kind]}</Fact>
@@ -284,7 +284,7 @@ function EventRow({ e, said, kind, where, place, href, times, latest, changeId, 
             {/* a deploy opens into its release: the steps, the proof, the watch */}
             {e.type.startsWith('deployment.') && typeof e.data?.deploymentId === 'string' && <ReleaseTimeline deploymentId={e.data.deploymentId} compact className="mb-3" />}
             <p className="mb-1.5 text-[12px] text-muted">Exactly what was recorded</p>
-            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-raised p-3 font-mono text-[12px] leading-relaxed text-ink-2">{raw(e.message)}</pre>
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-raised p-3 font-mono text-[12px] leading-relaxed text-ink-2">{raw(e.message)}</pre>
           </div>
         </div>
       )}
@@ -362,7 +362,7 @@ function Record() {
                 return (
                   <li key={a.id} className="py-0.5">
                     <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.id)}
-                      className={cx('flex w-full items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-left transition-colors hover:bg-raised/70', isOpen && 'bg-raised/70')}>
+                      className={cx('flex w-full items-center gap-3.5 rounded-tile px-3 py-2.5 text-left transition-colors hover:bg-raised/70', isOpen && 'bg-raised/70')}>
                       <WhoMark who={who} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] text-ink"><span className="font-medium">{who}</span> <span className="text-ink-2">· {title(a.tool)}</span></span>
@@ -372,7 +372,7 @@ function Record() {
                       <ChevronDown size={16} aria-hidden className={cx('hidden shrink-0 text-muted transition-transform duration-300 sm:block', isOpen && 'rotate-180')} />
                     </button>
                     {isOpen && (
-                      <div className="animate-rise mx-2 mb-2 mt-1 grid gap-4 rounded-[18px] border border-line bg-surface p-4 text-[13px] md:mx-3.5 md:grid-cols-[220px_1fr]">
+                      <div className="animate-rise mx-2 mb-2 mt-1 grid gap-4 rounded-tile border border-line bg-surface p-4 text-[13px] md:mx-3.5 md:grid-cols-[220px_1fr]">
                         <dl className="space-y-2.5">
                           <Fact k="When">{new Date(a.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</Fact>
                           {a.reason && <Fact k="Why">{tidy(a.reason)}</Fact>}
@@ -381,7 +381,7 @@ function Record() {
                         </dl>
                         <div className="min-w-0">
                           <p className="mb-1.5 text-[12px] text-muted">Exactly what was recorded</p>
-                          <pre className="max-h-56 overflow-auto rounded-[14px] bg-raised p-3 font-mono text-[11.5px] leading-relaxed text-ink-2">{raw(JSON.stringify({ input: parse(a.input), output: parse(a.output) }, null, 2))}</pre>
+                          <pre className="max-h-56 overflow-auto rounded-control bg-raised p-3 font-mono text-[11.5px] leading-relaxed text-ink-2">{raw(JSON.stringify({ input: parse(a.input), output: parse(a.output) }, null, 2))}</pre>
                         </div>
                       </div>
                     )}

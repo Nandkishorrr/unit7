@@ -122,10 +122,10 @@ function NoValue({ k, r }: { k: string; r: ReturnType<typeof useReveal> }) {
   const [pasting, setPasting] = useState(false);
   const pasted = r.info && !r.info.automatic;
   return (
-    <div role="group" aria-label={`Ways to see ${k}`} className="animate-rise mb-2 mt-1 space-y-2.5 rounded-[16px] bg-raised p-3">
+    <div role="group" aria-label={`Ways to see ${k}`} className="animate-rise mb-2 mt-1 space-y-2.5 rounded-tile bg-raised p-3">
       <p className="text-[12.5px] text-ink-2">Coolify didn’t send this value: Unit7’s key there can only see setting names. Two ways to see it:</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="flex flex-col gap-2 rounded-[14px] bg-surface p-3 ring-1 ring-line">
+        <div className="flex flex-col gap-2 rounded-control bg-surface p-3 ring-1 ring-line">
           <p className="flex items-center gap-2 text-[13px] font-semibold"><KeyRound size={14} className="shrink-0 text-blue-text" />Allow Unit7 to see setting values</p>
           {pasted ? (
             <p className="text-[12px] text-muted">Unit7 uses a token you pasted, so you change it in Coolify: Keys &amp; Tokens → API Tokens, make a token with “read” and “read:sensitive” (or “root”), then paste it here. Coolify 4.4 and newer need this for logs too.</p>
@@ -139,14 +139,14 @@ function NoValue({ k, r }: { k: string; r: ReturnType<typeof useReveal> }) {
             </> : <Button size="sm" variant="primary" loading={r.busy === `allow:${k}`} disabled={!r.info} onClick={() => void r.allow(k)}>Allow</Button>}
           </div>
         </div>
-        <div className="flex flex-col gap-2 rounded-[14px] bg-surface p-3 ring-1 ring-line">
+        <div className="flex flex-col gap-2 rounded-control bg-surface p-3 ring-1 ring-line">
           <p className="flex items-center gap-2 text-[13px] font-semibold"><Server size={14} className="shrink-0 text-blue-text" />Read it from the server instead</p>
           <p className="text-[12px] text-muted">Unit7 reads only this one setting from the running app, over its server connection. Nothing else is read, and it’s noted in Activity.</p>
           <div className="mt-auto"><Button size="sm" variant="secondary" loading={r.busy === k} onClick={() => void r.fromServer(k)}>Read from the server</Button></div>
         </div>
       </div>
       {pasting && r.info && (
-        <div className="rounded-[14px] bg-surface p-3 ring-1 ring-line">
+        <div className="rounded-control bg-surface p-3 ring-1 ring-line">
           <ConnectFlow serverId={r.target.serverId} serverName={r.target.serverName ?? 'this server'} human paste onConnected={() => { setPasting(false); void r.reveal(k); }} />
         </div>
       )}

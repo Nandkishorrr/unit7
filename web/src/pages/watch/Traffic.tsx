@@ -14,7 +14,7 @@ const times = (now: number, usual?: number) => (usual && usual > 0 && now >= 2 *
 function Stat({ label, value, usual, bad }: { label: string; value: number; usual?: number; bad?: boolean }) {
   const t = times(value, usual);
   return (
-    <div className="min-w-0 rounded-[16px] bg-raised/70 px-3 py-2.5">
+    <div className="min-w-0 rounded-tile bg-raised/70 px-3 py-2.5">
       <p className="truncate text-[11.5px] text-muted">{label}</p>
       <p className="text-[19px] font-semibold tracking-[-0.02em] text-ink">{count(value)}</p>
       <p className={cx('truncate text-[11.5px]', t && bad ? 'font-medium text-bad' : 'text-muted')}>{t ?? (usual !== undefined ? `usually ${count(usual)}` : ' ')}</p>

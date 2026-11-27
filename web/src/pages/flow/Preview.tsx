@@ -25,7 +25,7 @@ function App() {
   return (
     <div className="mx-auto max-w-[760px] space-y-3 p-8">
       <p className="text-[13px] text-muted">{chat.title}</p>
-      <div className="rounded-[18px] bg-surface p-4 text-[14px] shadow-soft">{(chat.messages.findLast((m) => m.role === 'assistant')?.content as { text?: string })?.text}</div>
+      <div className="rounded-tile bg-surface p-4 text-[14px] shadow-soft">{(chat.messages.findLast((m) => m.role === 'assistant')?.content as { text?: string })?.text}</div>
       <SaveAsRoutine conversationId={chat.id} messages={chat.messages} />
       <Toaster />
     </div>

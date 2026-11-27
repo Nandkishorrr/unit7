@@ -130,7 +130,7 @@ export function SevenPage() {
             </section>
           )}
           {!s.mind && (
-            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-raised px-4 py-3 text-[13.5px] text-ink-2">
+            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-raised px-4 py-3 text-[13.5px] text-ink-2">
               <Sparkles size={16} aria-hidden className="shrink-0 text-blue" />
               <span className="min-w-0 flex-1 basis-[260px]">I’m working from fixed rules. They check, protect and ask, but don’t read your logs or code. An API key or a local model lets me do that on my own. Look now can use your Claude.</span>
               <Button size="sm" variant="secondary" onClick={() => navigate('/connections')}>Connect a model</Button>
@@ -176,7 +176,7 @@ export function SevenLine() {
   const { data: s } = useTool<Status>('seven.status', {});
   if (!s?.on || (!s.line && !s.asks.length)) return null;
   return (
-    <button type="button" onClick={() => navigate('/seven')} className="flex w-full items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 text-left shadow-soft transition hover:border-line-strong">
+    <button type="button" onClick={() => navigate('/seven')} className="flex w-full items-center gap-3 rounded-tile border border-line bg-surface px-4 py-3 text-left shadow-soft transition hover:border-line-strong">
       <StatusMark state={s.asks.length ? 'warn' : MARK[(s.level ?? 'calm') as keyof typeof MARK] ?? 'ok'} size={18} />
       <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2"><b className="font-medium text-ink">Seven:</b> {s.asks.length ? s.asks[0]!.question : s.line}</span>
       {s.lastAt && <span className="shrink-0 text-[12px] text-muted">{timeAgo(s.lastAt)}</span>}

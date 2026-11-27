@@ -41,7 +41,7 @@ function Steps({ at, done, failed }: { at: number; done?: boolean; failed?: bool
       {STEPS.map(({ icon: Icon, label }, i) => {
         const state = done || i < at ? 'done' : i === at ? (failed ? 'failed' : 'now') : i === at + 1 && at === 1 ? 'now' : 'later';
         return (
-          <li key={label} className="animate-rise flex items-center gap-3 rounded-[14px] px-2 py-1.5" style={{ animationDelay: `${i * 60}ms` }}>
+          <li key={label} className="animate-rise flex items-center gap-3 rounded-control px-2 py-1.5" style={{ animationDelay: `${i * 60}ms` }}>
             {state === 'done' ? <StatusMark state="ok" size={32} solid label="Done" className="shrink-0" /> : (
               <span className={cx('grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300',
                 state === 'failed' ? 'bg-bad-solid text-white' : state === 'now' ? 'bg-blue text-white' : 'bg-raised text-faint')}>
@@ -92,7 +92,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
   };
 
   if (err) return <p role="alert" className="text-[13px] text-bad">{err}</p>;
-  if (!s) return <div className="space-y-2" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="skeleton block h-9 rounded-[12px]" />)}</div>;
+  if (!s) return <div className="space-y-2" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="skeleton block h-9 rounded-control" />)}</div>;
   const conn = s.connected?.status === 'verified' ? s.connected : null;
 
   if (phase === 'running' || phase === 'failed') return (
@@ -101,7 +101,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
       {phase === 'running' && <p aria-live="polite" className="min-h-[18px] text-[12.5px] text-muted">{lines.at(-1) ?? 'Talking to the server…'}</p>}
       {phase === 'failed' && (
         <div className="space-y-3">
-          <p role="alert" className="rounded-[14px] bg-bad/10 px-3.5 py-2.5 text-[13px] text-ink">{problem}</p>
+          <p role="alert" className="rounded-control bg-bad/10 px-3.5 py-2.5 text-[13px] text-ink">{problem}</p>
           {out?.apiChange && <ApiChange text={out.apiChange} changeId={out.changeId} />}
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" size="sm" icon={<RefreshCw size={13} />} onClick={() => void connect()}>Try again</Button>
@@ -149,7 +149,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
       <Can can={conn.can} />
       {/* without read:sensitive, setting values stay hidden (logs come over the server connection then): one click for Unit7's own key */}
       {human && !conn.abilities.includes('read:sensitive') && !conn.abilities.includes('root') && (
-        <div className="space-y-2 rounded-[14px] bg-raised px-3.5 py-3">
+        <div className="space-y-2 rounded-control bg-raised px-3.5 py-3">
           <p className="text-[12.5px] text-ink-2">{conn.automatic
             ? 'Unit7 can’t see setting values. Allowing it makes a new key that can, and deletes the old one. Values are only ever shown to people.'
             : 'This pasted token can’t read setting values. In Coolify, make a token with “read” and “read:sensitive” (or “root”) and paste it, or let Unit7 make its own key.'}</p>
@@ -201,7 +201,7 @@ function ApiChange({ text, changeId }: { text: string; changeId?: string }) {
   const [gone, setGone] = useState(false);
   if (gone) return <p className="text-[12.5px] text-muted">Coolify’s API settings are back as they were.</p>;
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] bg-raised px-3.5 py-2.5 text-[12.5px] text-ink-2">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-control bg-raised px-3.5 py-2.5 text-[12.5px] text-ink-2">
       <span className="min-w-0 flex-1 basis-[220px]">{text.replace(/ Undo puts it back.*$/, '')}</span>
       {changeId && <Button size="sm" variant="ghost" loading={busy} icon={<Undo2 size={13} />} onClick={async () => { setBusy(true); if (await act('change.undo', { changeId }, { success: 'Coolify’s API settings are back as they were', undo: false })) setGone(true); setBusy(false); }}>Undo</Button>}
     </p>

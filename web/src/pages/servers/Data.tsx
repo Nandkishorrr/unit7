@@ -71,11 +71,11 @@ function Picked({ part, serverId }: { part: XPart; serverId: string }) {
       <Card className="min-w-0 p-5 md:p-6 lg:col-span-5">
         <CardHeader icon={<Database size={19} />} title="Tables" sub={t?.note ?? (t ? `${t.tables.length} here. Row counts are estimates.` : 'What’s inside')} />
         {(t?.databases.length ?? 0) > 1 && <div className="mt-3"><Field label="Database"><Select value={db || t?.database || t?.databases[0] || ''} onChange={setDb} options={t!.databases.map((d) => ({ value: d, label: d }))} /></Field></div>}
-        {err ? <p role="alert" className="mt-4 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p> : !t ? <Skeleton className="mt-4 h-40 rounded-[18px]" /> : !t.tables.length ? <p className="mt-4 text-[13px] text-muted">No tables yet.</p> : (
+        {err ? <p role="alert" className="mt-4 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p> : !t ? <Skeleton className="mt-4 h-40 rounded-tile" /> : !t.tables.length ? <p className="mt-4 text-[13px] text-muted">No tables yet.</p> : (
           <ul className="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto">
             {t.tables.map((x) => (
               <li key={`${x.schema}.${x.name}`}>
-                <button type="button" aria-pressed={picked === x} onClick={() => open(x)} className={cx('flex w-full min-w-0 items-center gap-3 rounded-[12px] px-2 py-2 text-left text-[13px] transition hover:bg-raised focus-visible:ring-2 focus-visible:ring-blue', picked === x && 'bg-raised')}>
+                <button type="button" aria-pressed={picked === x} onClick={() => open(x)} className={cx('flex w-full min-w-0 items-center gap-3 rounded-control px-2 py-2 text-left text-[13px] transition hover:bg-raised focus-visible:ring-2 focus-visible:ring-blue', picked === x && 'bg-raised')}>
                   <span className="min-w-0 flex-1 truncate font-medium">{tableOf(x)}</span>
                   <span className="tabular shrink-0 text-[12px] text-muted">{x.rows.toLocaleString()} rows{x.bytes ? ` · ${size(x.bytes)}` : ''}</span>
                 </button>
@@ -124,7 +124,7 @@ function QueryBox({ part, input, sql, onSql }: { part: XPart; input: Record<stri
         {write && <label className="block"><span className="mb-1.5 block text-[13px] font-medium">Type <b className="font-semibold">{part.name}</b> to run it</span><Input value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} /></label>}
         <div className="flex justify-end"><Button type="submit" variant={write ? 'danger' : 'primary'} icon={<Play size={14} />} loading={busy} disabled={!sql.trim() || (write && typed.trim().toLowerCase() !== part.name.toLowerCase())}>{write ? 'Change the data' : 'Run'}</Button></div>
       </form>
-      {err && <p role="alert" className="mt-3 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p>}
+      {err && <p role="alert" className="mt-3 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p>}
       {res && <Answer r={res} />}
     </Card>
   );
@@ -171,7 +171,7 @@ function UpgradeCard({ part, serverId }: { part: XPart; serverId: string }) {
   return (
     <Card className="min-w-0 p-5 md:p-6">
       <CardHeader icon={<CircleArrowUp size={19} />} title="Move to a new version" sub={plan ? `Postgres ${plan.major} now. Nothing changes until you say so.` : 'A newer major version, tested first'} />
-      {why ? <p className="mt-3 text-[13px] text-ink-2">{why}</p> : !plan || !offer ? <Skeleton className="mt-4 h-24 rounded-[18px]" /> : (
+      {why ? <p className="mt-3 text-[13px] text-ink-2">{why}</p> : !plan || !offer ? <Skeleton className="mt-4 h-24 rounded-tile" /> : (
         <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="min-w-0 space-y-3">
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]">
@@ -180,7 +180,7 @@ function UpgradeCard({ part, serverId }: { part: XPart; serverId: string }) {
               <dt className="text-muted">Size</dt><dd>{size(plan.size)}</dd>
               {plan.extensions.length > 0 && <><dt className="text-muted">Extensions</dt><dd className="break-words">{plan.extensions.join(', ')}</dd></>}
             </dl>
-            {plan.problem && <p className="rounded-[16px] bg-warn/10 px-4 py-3 text-[13px] text-ink">{plan.problem}</p>}
+            {plan.problem && <p className="rounded-tile bg-warn/10 px-4 py-3 text-[13px] text-ink">{plan.problem}</p>}
             {plan.watch && <p className="text-[12.5px] text-muted">{plan.watch}</p>}
             <ol className="list-decimal space-y-1 pl-4 text-[12.5px] text-ink-2">{plan.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); setImage(other.trim()); }}>
@@ -190,17 +190,17 @@ function UpgradeCard({ part, serverId }: { part: XPart; serverId: string }) {
           </div>
           <div className="min-w-0 space-y-3">
             {plan.tested && (
-              <div className="rounded-[16px] bg-ok/8 px-4 py-3 text-[13px]">
+              <div className="rounded-tile bg-ok/8 px-4 py-3 text-[13px]">
                 <p className="font-medium text-ink">The test passed, {timeAgo(plan.tested.at)}</p>
                 <p className="mt-0.5 break-words text-ink-2">{plan.tested.found} Try your app against it for as long as you like. The live one wasn’t touched.</p>
               </div>
             )}
-            {plan.switchNote && <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">{plan.switchNote}</p>}
-            {err && <p role="alert" className="break-words rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p>}
+            {plan.switchNote && <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{plan.switchNote}</p>}
+            {err && <p role="alert" className="break-words rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink">{err}</p>}
             {offer.test && <Button variant={plan.tested ? 'secondary' : 'primary'} icon={<Play size={14} />} loading={busy === 'test'} disabled={!!busy} onClick={test}>{plan.tested ? 'Test it again' : 'Test on the new version'}</Button>}
             {busy === 'test' && <p role="status" className="text-[12.5px] text-muted">{line || 'Starting…'} This takes a while on a big database, and the live one keeps running. Keep this tab open until it’s done.</p>}
             {offer.move && (
-              <div className="space-y-3 rounded-[18px] border border-line-strong p-4">
+              <div className="space-y-3 rounded-tile border border-line-strong p-4">
                 <p className="break-all text-[13.5px] font-medium">Switch to {plan.tested!.image}</p>
                 <ul className="list-disc space-y-1 pl-4 text-[12.5px] text-ink-2">
                   <li>Apps can’t reach {part.name} during the switch. It holds {size(plan.size)}, so pick a quiet moment.</li>
@@ -222,7 +222,7 @@ function Answer({ r }: { r: Result }) {
   if (!r.columns.length) return <p className="mt-3 text-[13px] text-muted">No rows.</p>;
   return (
     <div className="mt-3">
-      <div className="max-h-[420px] overflow-auto rounded-[16px] border border-line">
+      <div className="max-h-[420px] overflow-auto rounded-tile border border-line">
         <table className="w-full min-w-max border-collapse text-left text-[12.5px]">
           <thead className="sticky top-0 bg-raised"><tr>{r.columns.map((c, i) => <th key={i} scope="col" className="px-3 py-2 font-medium text-ink-2">{c}</th>)}</tr></thead>
           <tbody>{r.rows.map((row, i) => <tr key={i} className="border-t border-line">{row.map((c, k) => <td key={k} className="max-w-[320px] truncate px-3 py-1.5 font-mono text-[12px]" title={c}>{c}</td>)}</tr>)}</tbody>

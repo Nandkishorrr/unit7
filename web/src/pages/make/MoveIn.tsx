@@ -22,7 +22,7 @@ function Pick({ label, hint, accept, file, wrong, onFile }: { label: string; hin
   return (
     <div className="space-y-1.5">
       <p className="text-[13px] font-medium text-ink-2">{label}</p>
-      <div className={cx('flex min-w-0 items-center gap-2.5 rounded-[14px] border border-dashed px-3 py-2.5', wrong ? 'border-bad/50' : 'border-line-strong')}>
+      <div className={cx('flex min-w-0 items-center gap-2.5 rounded-control border border-dashed px-3 py-2.5', wrong ? 'border-bad/50' : 'border-line-strong')}>
         <FileArchive size={17} aria-hidden className="shrink-0 text-muted" />
         <span className={cx('min-w-0 flex-1 truncate text-[13.5px]', file ? 'text-ink' : 'text-muted')}>{file ? `${file.name} · ${megabytes(file.size)}` : 'Nothing picked yet'}</span>
         {file && <button type="button" aria-label={`Take ${file.name} out`} onClick={() => onFile(undefined)} className="grid size-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-ink"><X size={14} /></button>}

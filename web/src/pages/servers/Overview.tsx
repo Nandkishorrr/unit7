@@ -90,8 +90,8 @@ export type ServerPage = ReturnType<typeof useServerPage>;
 // --- the stale line: calm, one line, with a way to look again ---
 export function StaleLine({ since, why, onRetry, busy }: { since: string; why: string; onRetry: () => void; busy: boolean }) {
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-[18px] bg-raised px-4 py-2.5">
-      <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#f59e0b]" />
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-2.5">
+      <span aria-hidden className="size-2 shrink-0 rounded-full bg-warn-solid" />
       <p className="min-w-[200px] flex-1 text-[13px] text-ink-2" title={tidy(why)}>Showing what Unit7 saw {hoursAgo(since)}. The server didn’t answer since.</p>
       <Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} loading={busy} onClick={onRetry}>Try again</Button>
     </div>
@@ -119,7 +119,7 @@ export function Overview({ sx, page, w, serverName, doctor, problem, onTab, onIt
   if (!x) return (
     <div className="space-y-4" aria-busy="true" aria-label="Looking inside the server">
       <p className="flex items-center gap-2 px-1 text-[13px] text-muted"><span className="size-2 animate-working rounded-full bg-blue" />Looking inside {serverName}: one quick read-only trip…</p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[220px] rounded-[24px]" />)}</div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[220px] rounded-card" />)}</div>
     </div>
   );
   return (
@@ -138,7 +138,7 @@ export function Overview({ sx, page, w, serverName, doctor, problem, onTab, onIt
 
 // --- lists: domains, databases, jobs (the Apps tab switches to them) ---
 function List({ empty, children }: { empty: ReactNode; children: ReactNode[] }) {
-  return children.length ? <ul className="divide-y divide-line overflow-hidden rounded-[24px] border border-line bg-surface shadow-soft">{children}</ul> : <>{empty}</>;
+  return children.length ? <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface shadow-soft">{children}</ul> : <>{empty}</>;
 }
 const projectName = (sx: ServerXray, p: XPart) => sx.x?.projects.find((q) => q.id === p.project)?.name;
 function ProjectChip({ sx, page, p }: { sx: ServerXray; page: ServerPage; p: XPart }) {
@@ -182,7 +182,7 @@ export function DatabasesTab({ sx, page, serverName }: { sx: ServerXray; page: S
         const t = healthTone(d.health);
         return (
           <li key={d.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-            <span className="grid size-10 place-items-center rounded-[14px] bg-raised"><BrandLogo id={partLogo(d)} size={20} /></span>
+            <span className="grid size-10 place-items-center rounded-control bg-raised"><BrandLogo id={partLogo(d)} size={20} /></span>
             <div className="min-w-[180px] flex-1">
               <p className="flex items-center gap-2 text-[14px] font-medium"><Dot tone={t === 'idle' ? 'idle' : t} />{d.name}</p>
               <p className="text-[12px] text-muted">{[partWhat(d), d.internals?.length ? `${d.internals.length} containers, shown as one` : '', sizes[d.id] ? size(sizes[d.id]) : '', t !== 'ok' ? healthWords(d.health) : ''].filter(Boolean).join(' · ')}</p>
@@ -205,7 +205,7 @@ export function JobsTab({ sx, page, serverName }: { sx: ServerXray; page: Server
     <List empty={<Empty art={<Illustration name="routines" size={96} />} title="No scheduled jobs" body="Jobs that run on a timer (cron) show here in plain words, like “every day at 03:00”." action={<AiButton size="md" prompt={`Schedule a job on ${serverName}`}>Schedule a job</AiButton>} />}>
       {jobs.map((j) => (
         <li key={j.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-          <span className="grid size-10 place-items-center rounded-[14px] bg-raised"><CalendarClock size={17} className="text-muted" /></span>
+          <span className="grid size-10 place-items-center rounded-control bg-raised"><CalendarClock size={17} className="text-muted" /></span>
           <div className="min-w-[200px] flex-1">
             <p className="text-[14px] font-medium">{j.when ? j.when.charAt(0).toUpperCase() + j.when.slice(1) : j.schedule}</p>
             <code className="block truncate font-mono text-[12px] text-ink-2" title={j.command}>{j.command}</code>
@@ -237,7 +237,7 @@ function RestoreModal({ serverId, b, onClose, onDone }: { serverId: string; b: P
     else toast('bad', 'Couldn’t bring it back', tidy(r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : ''), { action: stepAction(r, { input: { serverId }, retry: go }) });
   };
   const opt = (v: 'copy' | 'live', title: string, body: string, off?: string) => (
-    <label className={cx('flex cursor-pointer items-start gap-3 rounded-[16px] border p-3.5 transition', into === v ? 'border-ink bg-raised/50' : 'border-line hover:bg-raised/40', off && 'cursor-not-allowed opacity-55')}>
+    <label className={cx('flex cursor-pointer items-start gap-3 rounded-tile border p-3.5 transition', into === v ? 'border-ink bg-raised/50' : 'border-line hover:bg-raised/40', off && 'cursor-not-allowed opacity-55')}>
       <input type="radio" name="restore-into" className="mt-1 accent-[var(--ink)]" checked={into === v} disabled={!!off} onChange={() => setInto(v)} />
       <span className="min-w-0"><span className="block text-[13.5px] font-medium text-ink">{title}</span><span className="mt-0.5 block text-[12.5px] text-muted">{off ?? body}</span></span>
     </label>
@@ -253,7 +253,7 @@ function RestoreModal({ serverId, b, onClose, onDone }: { serverId: string; b: P
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'copy') void go(); }}>
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-medium">Which backup</legend>
-            <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[13.5px]">
+            <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]">
               {b.backups.map((x) => <option key={x.id} value={x.id}>{timeAgo(x.at)} · {new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{x.size ? ` · ${size(x.size)}` : ''}</option>)}
             </select>
           </fieldset>
@@ -265,7 +265,7 @@ function RestoreModal({ serverId, b, onClose, onDone }: { serverId: string; b: P
           {into === 'live' && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium">Type <b className="font-semibold">{b.name}</b> to restore over it</span>
-              <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[13.5px]" />
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]" />
             </label>
           )}
           <div className="flex justify-end gap-2 border-t border-line pt-4">
@@ -313,7 +313,7 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
   };
   const when = (at: string) => new Date(at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const opt = (v: 'folder' | 'live', title: string, body: string) => (
-    <label className={cx('flex cursor-pointer items-start gap-3 rounded-[16px] border p-3.5 transition', into === v ? 'border-ink bg-raised/50' : 'border-line hover:bg-raised/40')}>
+    <label className={cx('flex cursor-pointer items-start gap-3 rounded-tile border p-3.5 transition', into === v ? 'border-ink bg-raised/50' : 'border-line hover:bg-raised/40')}>
       <input type="radio" name="restore-files-into" className="mt-1 accent-[var(--ink)]" checked={into === v} onChange={() => setInto(v)} />
       <span className="min-w-0"><span className="block text-[13.5px] font-medium text-ink">{title}</span><span className="mt-0.5 block text-[12.5px] text-muted">{body}</span></span>
     </label>
@@ -329,7 +329,7 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (into === 'folder') void go(); }}>
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-medium">Which copy</legend>
-            <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[13.5px]">
+            <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]">
               {b.files?.map((x) => <option key={x.id} value={x.id}>{timeAgo(x.at)} · {when(x.at)}{x.size ? ` · ${size(x.size)}` : ''}</option>)}
             </select>
           </fieldset>
@@ -338,8 +338,8 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
             {opt('folder', 'Into a new folder (safest)', 'They unpack next to the backups, for you to look through. Nothing that runs is touched.')}
             {opt('live', 'Over the live files', 'The uploaded files that are live now get replaced by this copy.')}
           </fieldset>
-          {into === 'live' && (why ? <p role="alert" className="rounded-[14px] bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink">{why}</p> : !plan ? <Skeleton className="h-24 rounded-[16px]" /> : (
-            <div className="space-y-2.5 rounded-[16px] border border-bad/25 bg-bad/[0.04] px-3.5 py-3 text-[13px] text-ink-2">
+          {into === 'live' && (why ? <p role="alert" className="rounded-control bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink">{why}</p> : !plan ? <Skeleton className="h-24 rounded-tile" /> : (
+            <div className="space-y-2.5 rounded-tile border border-bad/25 bg-bad/[0.04] px-3.5 py-3 text-[13px] text-ink-2">
               <p className="font-medium text-ink">This replaces what’s there now with the copy from {when(plan.copyFrom)}:</p>
               <ul className="space-y-0.5">{plan.replaces.map((r) => <li key={r.name} className="flex min-w-0 items-baseline gap-1.5"><span className="shrink-0 text-muted">{r.kind === 'volume' ? 'Volume' : 'Folder'}</span><code className="min-w-0 break-all font-mono text-[12px] text-ink">{r.name}</code></li>)}</ul>
               <p>Anything added or changed since then stops being live. Unit7 copies the files as they are first, and what was there moves aside, so Undo in Activity swaps it back.</p>
@@ -350,7 +350,7 @@ function RestoreFilesModal({ serverId, b, onClose }: { serverId: string; b: Part
           {into === 'live' && plan && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium">Type <b className="font-semibold">{b.name}</b> to replace them</span>
-              <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[13.5px]" />
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[13.5px]" />
             </label>
           )}
           <div className="flex justify-end gap-2 border-t border-line pt-4">
@@ -401,8 +401,8 @@ export function BackupsTab({ serverId, serverName, sx }: { serverId: string; ser
       )}
       <RestoreModal serverId={serverId} b={restore} onClose={() => setRestore(null)} onDone={loadParts} />
       <RestoreFilesModal serverId={serverId} b={files} onClose={() => setFiles(null)} />
-      {!rows ? <Skeleton className="h-28 rounded-[24px]" /> : (
-        <List empty={parts?.length ? null : <p className="rounded-[20px] bg-raised px-4 py-4 text-[13px] text-muted">No backups of this server’s databases yet. Unit7 backs up the databases it runs, keeps a copy off the server and checks it can be restored.</p>}>
+      {!rows ? <Skeleton className="h-28 rounded-card" /> : (
+        <List empty={parts?.length ? null : <p className="rounded-card bg-raised px-4 py-4 text-[13px] text-muted">No backups of this server’s databases yet. Unit7 backs up the databases it runs, keeps a copy off the server and checks it can be restored.</p>}>
           {(all ? mine.slice(0, 30) : latest).map((b) => (
             <li key={b.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
               {b.status === 'done' || b.status === 'ok' ? <StatusMark state="ok" size={36} label="Backed up" /> : <span className="grid size-9 place-items-center rounded-full bg-raised text-muted"><DatabaseBackup size={15} /></span>}
@@ -417,7 +417,7 @@ export function BackupsTab({ serverId, serverName, sx }: { serverId: string; ser
       )}
       {mine.length > latest.length && !all && <button type="button" onClick={() => setAll(true)} className="inline-flex h-8 items-center rounded-full px-2.5 text-[12.5px] font-medium text-blue-text hover:bg-blue-soft">Show all {Math.min(30, mine.length)}</button>}
       {foreign.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
           <p className="min-w-[220px] flex-1 text-[13px] text-ink-2">{foreign.length} database{foreign.length === 1 ? '' : 's'} here {foreign.length === 1 ? 'is' : 'are'} run by {[...new Set(foreign.map((p) => OWNER_NAME[p.owner] ?? p.owner))].join(' and ')}, so Unit7 doesn’t back {foreign.length === 1 ? 'it' : 'them'} up yet.</p>
           <AiButton prompt={`Set up daily backups for the databases on ${serverName} that Unit7 doesn't back up yet`}>Back them up too</AiButton>
         </div>

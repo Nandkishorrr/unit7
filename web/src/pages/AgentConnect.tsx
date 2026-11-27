@@ -38,7 +38,7 @@ export function AgentConnect({ compact }: { compact?: boolean }) {
     return (
       <div className="space-y-2 text-[13px] text-muted">
         <p>{res.data.hint}</p>
-        <div className="flex items-center gap-2 rounded-[14px] bg-raised px-3 py-2"><Terminal size={13} /><Mono className="flex-1 text-ink">unit7 connect</Mono><CopyButton text="unit7 connect" /></div>
+        <div className="flex items-center gap-2 rounded-control bg-raised px-3 py-2"><Terminal size={13} /><Mono className="flex-1 text-ink">unit7 connect</Mono><CopyButton text="unit7 connect" /></div>
       </div>
     );
   }
@@ -48,7 +48,7 @@ export function AgentConnect({ compact }: { compact?: boolean }) {
   return (
     <div className={cx('grid gap-2', !compact && 'sm:grid-cols-2 xl:grid-cols-3')}>
       {installed.map((a) => (
-        <div key={a.id} className={cx('flex items-center gap-3 rounded-[18px] border px-3 py-2.5 transition', a.connected ? 'border-ok/30 bg-ok/5' : 'border-line bg-surface')}>
+        <div key={a.id} className={cx('flex items-center gap-3 rounded-tile border px-3 py-2.5 transition', a.connected ? 'border-ok/30 bg-ok/5' : 'border-line bg-surface')}>
           <AgentLogo id={a.id} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-medium">{a.name}</p>
@@ -65,5 +65,5 @@ export function AgentConnect({ compact }: { compact?: boolean }) {
 
 // each agent's own logo, on a soft tile
 function AgentLogo({ id }: { id: string }) {
-  return <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-raised"><BrandLogo id={id} size={20} /></span>;
+  return <span className="grid size-10 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={id} size={20} /></span>;
 }

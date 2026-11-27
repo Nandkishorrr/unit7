@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(({ variant = 'seco
   </button>
 ));
 
-const field = 'w-full rounded-[14px] border border-line-strong bg-surface text-[14px] text-ink placeholder:text-faint outline-none transition focus:border-blue focus:ring-4 focus:ring-blue-soft focus-visible:outline-none';
+const field = 'w-full rounded-control border border-line-strong bg-surface text-[14px] text-ink placeholder:text-faint outline-none transition focus:border-blue focus:ring-4 focus:ring-blue-soft focus-visible:outline-none';
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...rest }, ref) => (
   <input ref={ref} className={cx('h-10 px-3.5', field, className)} {...rest} />
 ));
@@ -47,10 +47,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
   <textarea ref={ref} className={cx('px-3.5 py-2.5', field, className)} {...rest} />
 ));
 
-export function Select({ value, onChange, options, className }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string }) {
+export function Select({ value, onChange, options, className, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className?: string; label?: string }) {
   return (
     <span className={cx('relative inline-flex', className)}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={cx('h-10 appearance-none pl-3.5 pr-9', field)}>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cx('h-10 appearance-none pl-3.5 pr-9', field)}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       <ChevronDown size={15} aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -87,12 +87,12 @@ export function A({ href, children, onClick, ...rest }: AnchorHTMLAttributes<HTM
 
 // --- surfaces ---
 export function Card({ className, children, lift }: { className?: string; children: ReactNode; lift?: boolean }) {
-  return <div className={cx('rounded-[24px] border border-line bg-surface shadow-soft', lift && 'lift', className)}>{children}</div>;
+  return <div className={cx('rounded-card border border-line bg-surface shadow-soft', lift && 'lift', className)}>{children}</div>;
 }
 
 const CIRCLE = {
   neutral: 'bg-raised text-ink', blue: 'bg-blue text-white', soft: 'bg-blue-soft text-blue-text', lime: 'bg-lime text-lime-ink',
-  ok: 'bg-ok-solid text-white', bad: 'bg-bad-solid text-white', warn: 'bg-[#f59e0b] text-[#1f1300]', dark: 'bg-ink text-bg', glass: 'bg-white/10 text-white',
+  ok: 'bg-ok-solid text-white', bad: 'bg-bad-solid text-white', warn: 'bg-warn-solid text-warn-ink', dark: 'bg-ink text-bg', glass: 'bg-white/10 text-white',
   grad: 'icon-grad', // a soft blue → violet → lime gradient (the look is .icon-grad in styles.css)
 } as const;
 export function IconCircle({ tone = 'neutral', size = 44, children, className }: { tone?: keyof typeof CIRCLE; size?: number; children: ReactNode; className?: string }) {
@@ -154,7 +154,7 @@ export function Section({ title, actions, children, className }: { title: ReactN
   );
 }
 
-const DOT = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', info: 'bg-blue', idle: 'bg-faint/60', work: 'bg-blue' } as const;
+const DOT = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', info: 'bg-blue', idle: 'bg-faint/60', work: 'bg-blue' } as const;
 export function Dot({ tone = 'idle', working }: { tone?: keyof typeof DOT; working?: boolean }) {
   return <span className={cx('inline-block size-2 shrink-0 rounded-full', DOT[tone], working && 'animate-working')} />;
 }
@@ -163,7 +163,7 @@ const BADGE = {
   neutral: 'bg-raised text-ink-2', ember: 'bg-blue-soft text-blue-text', info: 'bg-blue-soft text-blue-text', lime: 'bg-lime text-lime-ink', dark: 'bg-ink text-bg',
   ok: 'bg-ok/12 text-ok', warn: 'bg-warn/12 text-warn', bad: 'bg-bad/10 text-bad',
 } as const;
-const SOLID: Partial<Record<keyof typeof BADGE, string>> = { ok: 'bg-ok-solid text-white', bad: 'bg-bad-solid text-white', warn: 'bg-[#f59e0b] text-[#1f1300]', ember: 'bg-blue text-white', info: 'bg-blue text-white', neutral: 'bg-ink text-bg' };
+const SOLID: Partial<Record<keyof typeof BADGE, string>> = { ok: 'bg-ok-solid text-white', bad: 'bg-bad-solid text-white', warn: 'bg-warn-solid text-warn-ink', ember: 'bg-blue text-white', info: 'bg-blue text-white', neutral: 'bg-ink text-bg' };
 export function Badge({ tone = 'neutral', solid, children, className }: { tone?: keyof typeof BADGE; solid?: boolean; children: ReactNode; className?: string }) {
   return <span className={cx('inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium', (solid && SOLID[tone]) || BADGE[tone], className)}>{children}</span>;
 }
@@ -174,7 +174,7 @@ export const Kbd = ({ children }: { children: ReactNode }) => (
 
 export function Empty({ icon, art, title, body, action }: { icon?: ReactNode; art?: ReactNode; title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="illo-host flex flex-col items-center justify-center rounded-[24px] border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center animate-rise">
+    <div className="illo-host flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center animate-rise">
       {art ? <div className="mb-4">{art}</div> : icon && <IconCircle size={52} className="mb-4 text-muted">{icon}</IconCircle>}
       <p className="text-[15px] font-medium text-ink">{title}</p>
       {body && <p className="mt-1 max-w-md text-[13.5px] text-muted">{body}</p>}
@@ -186,7 +186,7 @@ export function Empty({ icon, art, title, body, action }: { icon?: ReactNode; ar
 export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cx('skeleton', className)} />;
 
 export function Rows({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-line overflow-hidden rounded-[24px] border border-line bg-surface shadow-soft">{children}</div>;
+  return <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface shadow-soft">{children}</div>;
 }
 
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
@@ -200,7 +200,8 @@ export function CopyButton({ text, className }: { text: string; className?: stri
       type="button"
       aria-label={done ? 'Copied' : 'Copy'}
       className={cx('inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-raised hover:text-ink', className)}
-      onClick={() => { void navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200); }}
+      // "Copied" only once the browser has really taken it (it can refuse: no permission, an insecure page)
+      onClick={() => { void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1200); }, () => toast('bad', 'Couldn’t copy that', 'Your browser didn’t allow it. Select the text and copy it by hand.')); }}
     >
       {done ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
     </button>
@@ -233,7 +234,16 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
   const many = tabs.length >= 5; // on a phone five or more don't fit in a row: they sit three across instead of scrolling sideways
   return (
     <div className={cx('max-w-full', many ? 'max-sm:w-full sm:overflow-x-auto' : 'overflow-x-auto')}>
-      <div ref={ref} role="tablist" className={cx('relative inline-flex gap-0.5 rounded-full border border-line bg-surface p-1 shadow-soft', many && 'max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:rounded-[22px]')}>
+      <div ref={ref} role="tablist" onKeyDown={(e) => {
+        // the keys a tab row is expected to answer: arrows move (and choose), Home and End jump to the ends
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? -Infinity : e.key === 'End' ? Infinity : 0;
+        if (!step) return;
+        e.preventDefault();
+        const at = tabs.findIndex((t) => t.value === value);
+        const next = tabs[step === -Infinity ? 0 : step === Infinity ? tabs.length - 1 : (at + step + tabs.length) % tabs.length]!;
+        onChange(next.value);
+        requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-pill="${CSS.escape(next.value)}"]`)?.focus());
+      }} className={cx('relative inline-flex gap-0.5 rounded-full border border-line bg-surface p-1 shadow-soft', many && 'max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:rounded-card')}>
         <span aria-hidden className={cx(PILL, many && 'max-sm:hidden')} style={pill} />
         {tabs.map((t) => (
           <button
@@ -241,6 +251,7 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
             data-pill={t.value}
             role="tab"
             aria-selected={value === t.value}
+            tabIndex={value === t.value ? 0 : -1}
             onClick={() => onChange(t.value)}
             className={cx('relative z-10 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300', many && 'max-sm:h-auto max-sm:min-h-9 max-sm:justify-center max-sm:whitespace-normal max-sm:px-2 max-sm:py-1.5 max-sm:text-center max-sm:text-[13px] max-sm:leading-tight',
               value === t.value ? cx('text-bg', many && 'max-sm:bg-ink') : 'text-muted hover:text-ink')}
@@ -275,17 +286,21 @@ const CloseX = ({ onClose }: { onClose: () => void }) => (
 
 export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
   const ref = useModal(open);
+  const titleId = useId();
+  const pressed = useRef(false); // the press began on the backdrop (selecting text and letting go outside doesn't close it)
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onClose={(e) => { if (e.target === ref.current) onClose(); }}
-      onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className={cx('m-auto w-[calc(100%-2rem)] rounded-[28px] border border-line bg-surface p-0 text-ink shadow-float', wide ? 'max-w-2xl' : 'max-w-md')}
+      onPointerDown={(e) => { pressed.current = e.target === ref.current; }}
+      onClick={(e) => { if (pressed.current && e.target === ref.current) onClose(); pressed.current = false; }}
+      className={cx('m-auto w-[calc(100%-2rem)] rounded-panel border border-line bg-surface p-0 text-ink shadow-float', wide ? 'max-w-2xl' : 'max-w-md')}
     >
       {open && (
         <div className="p-6 sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-4">
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
+            <h2 id={titleId} className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
             <CloseX onClose={onClose} />
           </div>
           {children}
@@ -344,7 +359,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
       onClose={(e) => { if (open && e.target === ref.current) onClose(); }} // the browser closed it on its own
       onPointerDown={(e) => { pressed.current = e.target === ref.current; }}
       onClick={(e) => { if (pressed.current && e.target === ref.current) onClose(); pressed.current = false; }}
-      className={cx('modal m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] overflow-hidden rounded-[28px] border border-line bg-surface p-0 text-ink shadow-float',
+      className={cx('modal m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] overflow-hidden rounded-panel border border-line bg-surface p-0 text-ink shadow-float',
         'max-sm:mx-0 max-sm:mb-0 max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none', MODAL_W[size], closing && 'closing')}
     >
       {shown && (
@@ -410,7 +425,7 @@ export function HoverCard({ content, children, delay = 250, className, as = 'spa
     onFocus: (e: React.FocusEvent) => { if ((e.target as Element).matches?.(':focus-visible')) set(true); },
     onBlur: (e: React.FocusEvent) => { const n = e.relatedTarget as Node | null; if (!n || (!card.current?.contains(n) && !wrap.current?.contains(n))) set(false); },
   }, children, host && content ? createPortal(
-    <div ref={card} popover="manual" className={cx('hovercard fixed inset-auto m-0 w-max max-w-[min(320px,calc(100vw-16px))] overflow-visible rounded-[18px] border border-line bg-surface p-3.5 text-left text-[13px] text-ink shadow-float', className)}>
+    <div ref={card} popover="manual" className={cx('hovercard fixed inset-auto m-0 w-max max-w-[min(320px,calc(100vw-16px))] overflow-visible rounded-tile border border-line bg-surface p-3.5 text-left text-[13px] text-ink shadow-float', className)}>
       {content}
     </div>, host) : null);
 }
@@ -439,7 +454,7 @@ export function CountUp({ value, format = (n) => String(Math.round(n)), duration
 export function Meter({ value, segments = 14, label }: { value: number; segments?: number; label: string }) {
   const v = Math.max(0, Math.min(100, value));
   const on = Math.round((v / 100) * segments);
-  const color = v >= 90 ? 'bg-bad-solid' : v >= 70 ? 'bg-[#f59e0b]' : 'bg-blue';
+  const color = v >= 90 ? 'bg-bad-solid' : v >= 70 ? 'bg-warn-solid' : 'bg-blue';
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} className="flex h-2 gap-[3px]">
       {Array.from({ length: segments }, (_, i) => (
@@ -533,7 +548,7 @@ function ToastCard({ t, icon }: { t: Toast; icon: ReactNode }) {
   }, [held, t.id]);
   const hold = { onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false), onFocus: () => setHeld(true), onBlur: () => setHeld(false) };
   return (
-    <div {...hold} className="animate-pop pointer-events-auto relative flex w-full gap-3 overflow-hidden rounded-[20px] bg-[#111115] px-4 py-3.5 text-white shadow-float ring-1 ring-white/10">
+    <div {...hold} role={t.tone === 'bad' ? 'alert' : 'status'} className="animate-pop pointer-events-auto relative flex w-full gap-3 overflow-hidden rounded-card bg-[#111115] px-4 py-3.5 text-white shadow-float ring-1 ring-white/10">
       <div className="mt-0.5">{icon}</div>
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-medium">{t.title}</p>
@@ -706,6 +721,10 @@ export function HoldButton({ onConfirm, children, icon, size = 'md', ms = 800, d
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hintId = useId();
   const still = reducedMotion();
+  // A screen reader or a switch presses a button by sending a click, with no pointer and no key held: there is nothing
+  // to hold. Those get the two-click way ("Click again to confirm"), like reduced motion. used: a pointer or a key
+  // started this press, so the click that follows it is the tail of a hold, not an activation.
+  const used = useRef(false);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { if (!say || holding) return; const t = setTimeout(() => setSay(null), 2500); return () => clearTimeout(t); }, [say, holding]);
   const off = disabled || loading;
@@ -718,10 +737,14 @@ export function HoldButton({ onConfirm, children, icon, size = 'md', ms = 800, d
   const isKey = (k: string) => k === ' ' || k === 'Enter';
   return (
     <button type="button" disabled={off} aria-describedby={hintId}
-      onPointerDown={(e) => { if (e.button === 0) start(); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
-      onKeyDown={(e) => { if (!still && isKey(e.key)) { e.preventDefault(); if (!e.repeat) start(); } }}
+      onPointerDown={(e) => { if (e.button === 0) { used.current = true; start(); } }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onKeyDown={(e) => { if (!still && isKey(e.key)) { e.preventDefault(); used.current = true; if (!e.repeat) start(); } }}
       onKeyUp={(e) => { if (!still && isKey(e.key)) stop(); }}
-      onClick={() => { if (!still || off) return; if (say) { setSay(null); void onConfirm(); } else setSay('Click again to confirm'); }}
+      onClick={(e) => {
+        const held = used.current; used.current = false;
+        if (off || (!still && (held || e.detail !== 0))) return; // a hold's own click; holding is how this one works
+        if (say === 'Click again to confirm') { setSay(null); void onConfirm(); } else setSay('Click again to confirm');
+      }}
       onContextMenu={(e) => e.preventDefault()}
       className={cx('relative isolate inline-flex select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full font-medium [-webkit-touch-callout:none] disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
         size === 'sm' ? 'h-8 px-3.5 text-[12.5px]' : size === 'lg' ? 'h-12 px-6 text-[14.5px]' : 'h-10 px-4.5 text-[13.5px]',
@@ -730,7 +753,7 @@ export function HoldButton({ onConfirm, children, icon, size = 'md', ms = 800, d
         style={{ transform: `scaleX(${holding ? 1 : 0})`, transition: `transform ${holding ? ms : 220}ms ${holding ? 'linear' : 'ease-out'}` }} />
       {loading ? <Loader2 size={15} className="animate-spin" /> : icon}
       <span aria-live="polite">{say ?? (typeof children === 'string' && !still ? `Hold to ${children.charAt(0).toLowerCase()}${children.slice(1)}` : children)}</span>
-      <span id={hintId} className="sr-only">{still ? 'Click twice to confirm.' : 'Press and hold for a moment to confirm.'}</span>
+      <span id={hintId} className="sr-only">{still ? 'Click twice to confirm.' : 'Press and hold for a moment to confirm. With a screen reader or a switch, activate it twice.'}</span>
     </button>
   );
 }
@@ -787,15 +810,15 @@ export function Prompts() {
       {a?.kind === 'prompt' && (
         <form onSubmit={(e) => { e.preventDefault(); finish(true); }} className="space-y-4">
           <Field label={a.o.label} hint={a.o.hint}><Input value={v} onChange={(e) => setV(e.target.value)} placeholder={a.o.placeholder} autoComplete="off" /></Field>
-          {warn && <p role="status" className="flex items-start gap-2 rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />{warn}</p>}
+          {warn && <p role="status" className="flex items-start gap-2 rounded-control bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />{warn}</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => finish(false)}>Cancel</Button><Button variant="primary" disabled={!v.trim()}>{a.o.confirm ?? 'Save'}</Button></div>
         </form>
       )}
       {a?.kind === 'confirm' && (
         <div className="space-y-4">
           {a.o.body && <p className="text-[14px] text-ink-2">{a.o.body}</p>}
-          {!!a.o.items?.length && <ul className="space-y-1.5">{a.o.items.map((x) => <li key={x} className="rounded-[14px] bg-raised px-3.5 py-2 font-mono text-[12.5px] text-ink">{x}</li>)}</ul>}
-          {a.o.warning && <p role="alert" className="flex items-start gap-2 rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />{a.o.warning}</p>}
+          {!!a.o.items?.length && <ul className="space-y-1.5">{a.o.items.map((x) => <li key={x} className="rounded-control bg-raised px-3.5 py-2 font-mono text-[12.5px] text-ink">{x}</li>)}</ul>}
+          {a.o.warning && <p role="alert" className="flex items-start gap-2 rounded-control bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" />{a.o.warning}</p>}
           <div className="flex flex-wrap justify-end gap-2"><Button variant="ghost" onClick={() => finish(false)}>{a.o.cancel ?? 'Cancel'}</Button><Button variant={a.o.danger ? 'danger' : 'primary'} onClick={() => finish(true)}>{a.o.confirm}</Button></div>
         </div>
       )}
@@ -874,7 +897,7 @@ function DetailsHost() {
   return (
     <Modal open={!!d} onClose={close} title={shown?.title ?? 'Details'} size="lg">
       <p className="mb-3 text-[13px] text-muted">The full message, as Unit7 got it. Secrets are taken out.</p>
-      <pre tabIndex={0} aria-label="Full message" className="max-h-[min(55dvh,480px)] overflow-auto whitespace-pre-wrap break-words rounded-[16px] bg-[#0d0f14] p-4 font-mono text-[12px] leading-relaxed text-[#d7dbe4] ring-1 ring-white/10 focus-visible:outline-lime">{shown?.text}</pre>
+      <pre tabIndex={0} aria-label="Full message" className="max-h-[min(55dvh,480px)] overflow-auto whitespace-pre-wrap break-words rounded-tile bg-[#0d0f14] p-4 font-mono text-[12px] leading-relaxed text-[#d7dbe4] ring-1 ring-white/10 focus-visible:outline-lime">{shown?.text}</pre>
       <div className="mt-4 flex justify-end gap-2">
         <CopyText text={shown?.text ?? ''} />
         <Button variant="dark" onClick={close}>Close</Button>

@@ -56,7 +56,7 @@ function CoolifyDomain({ serverId, onClose }: { serverId: string; onClose: () =>
   return (
     <Modal open={open} onClose={close} size="lg" title={<span className="flex items-center gap-2"><BrandLogo id="coolify" size={18} />{title}</span>}>
       {!d && !err && <div className="space-y-3" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-28" /></div>}
-      {err && !d && <p className="rounded-[16px] bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{err}</p>}
+      {err && !d && <p className="rounded-tile bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{err}</p>}
       {d && !d.coolify && <p className="text-[13.5px] text-muted">Unit7 doesn’t see Coolify on this server.</p>}
       {d?.coolify && stage.at === 'pick' && <PickStage d={d} onGo={(domain, ports) => setStage({ at: 'run', domain, ports })} onAnyway={() => setStage({ at: 'anyway' })} />}
       {d?.coolify && stage.at === 'run' && <RunStage d={d} domain={stage.domain} ports={stage.ports} onBack={() => setStage({ at: 'pick' })} onDone={() => { void reload(); close(); }} />}
@@ -69,7 +69,7 @@ function CoolifyDomain({ serverId, onClose }: { serverId: string; onClose: () =>
 function Now({ d }: { d: Dash }) {
   const good = d.https && d.answers;
   return (
-    <div className={cx('flex items-start gap-3 rounded-[18px] px-4 py-3.5', good ? 'bg-ok/[0.07]' : 'bg-warn/10')}>
+    <div className={cx('flex items-start gap-3 rounded-tile px-4 py-3.5', good ? 'bg-ok/[0.07]' : 'bg-warn/10')}>
       <StatusMark state={good ? 'ok' : 'warn'} size={30} solid={!!good} label={good ? 'Fine' : 'Needs a look'} className="shrink-0" />
       <div className="min-w-0 text-[13.5px]">
         <p className="font-medium text-ink">{good ? <>Coolify opens at <span className="break-all">{d.url}</span></> : d.https ? <>Coolify’s address <span className="break-all">{d.url}</span> doesn’t answer over HTTPS yet</> : <>Coolify opens only at <span className="break-all font-mono text-[12.5px]">{d.url}</span></>}</p>
@@ -112,7 +112,7 @@ function PickStage({ d, onGo, onAnyway }: { d: Dash; onGo: (domain: string | und
           body={<>Coolify’s live updates and terminal go through the new address once it works, so these can close too. <a href={d.docs} target="_blank" rel="noopener" className="font-medium text-blue-text hover:underline">Coolify’s firewall docs</a></>} />
       )}
       <ol className="space-y-1.5" aria-label="What Unit7 does">
-        {plan.map((p, i) => <li key={p} className="flex items-center gap-3 rounded-[14px] bg-raised/50 px-3 py-2 text-[13px] text-ink-2 animate-rise" style={{ animationDelay: `${i * 50}ms` }}><StepMark state="todo" n={i + 1} />{p}</li>)}
+        {plan.map((p, i) => <li key={p} className="flex items-center gap-3 rounded-control bg-raised/50 px-3 py-2 text-[13px] text-ink-2 animate-rise" style={{ animationDelay: `${i * 50}ms` }}><StepMark state="todo" n={i + 1} />{p}</li>)}
       </ol>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!ready ? <button type="button" onClick={onAnyway} className="text-[12.5px] font-medium text-muted underline-offset-2 hover:text-ink hover:underline">Close it without a domain</button> : <span />}
@@ -160,7 +160,7 @@ function RunStage({ d, domain, ports, onBack, onDone }: { d: Dash; domain?: stri
       )}
       <ol className="space-y-1.5" aria-label="Steps">
         {steps.map((s, i) => (
-          <li key={s.key} className={cx('flex items-start gap-3 rounded-[16px] px-3.5 py-2.5 transition-colors', s.state === 'running' ? 'bg-blue-soft/60' : s.state === 'failed' ? 'bg-bad/8' : 'bg-raised/50')}>
+          <li key={s.key} className={cx('flex items-start gap-3 rounded-tile px-3.5 py-2.5 transition-colors', s.state === 'running' ? 'bg-blue-soft/60' : s.state === 'failed' ? 'bg-bad/8' : 'bg-raised/50')}>
             <StepMark state={s.state} n={i + 1} />
             <div className="min-w-0 flex-1">
               <p className={cx('text-[13.5px] font-medium leading-snug', (s.state === 'todo' || s.state === 'skipped') && 'text-muted')}>{s.label}</p>
@@ -193,7 +193,7 @@ function AnywayStage({ d, onBack, onDone }: { d: Dash; onBack: () => void; onDon
   };
   if (out) return (
     <div className="space-y-4 animate-rise">
-      <div className="flex items-start gap-3 rounded-[18px] bg-ok/[0.07] px-4 py-3.5"><StatusMark state="ok" size={30} solid label="Closed" className="shrink-0" /><p className="text-[13.5px] text-ink">{tidy(out.said ?? `Port ${d.apiPort} is closed to the internet.`)}</p></div>
+      <div className="flex items-start gap-3 rounded-tile bg-ok/[0.07] px-4 py-3.5"><StatusMark state="ok" size={30} solid label="Closed" className="shrink-0" /><p className="text-[13.5px] text-ink">{tidy(out.said ?? `Port ${d.apiPort} is closed to the internet.`)}</p></div>
       <Tunnel d={d} />
       <div className="flex justify-end"><Button variant="secondary" onClick={onDone}>Done</Button></div>
     </div>
@@ -201,12 +201,12 @@ function AnywayStage({ d, onBack, onDone }: { d: Dash; onBack: () => void; onDon
   return (
     <div className="space-y-5">
       <button type="button" onClick={onBack} className="-mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink"><ArrowLeft size={14} />Give it a domain instead</button>
-      <div className="flex items-start gap-3 rounded-[18px] bg-bad/10 px-4 py-3.5 text-[13.5px]">
+      <div className="flex items-start gap-3 rounded-tile bg-bad/10 px-4 py-3.5 text-[13.5px]">
         <TriangleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-bad" />
         <p className="text-ink"><span className="font-medium">You won’t be able to open Coolify at {d.url}; you’d need an SSH tunnel.</span> Your apps and sites keep running, and Unit7 still reaches Coolify from inside the server.</p>
       </div>
       <Tunnel d={d} />
-      {error && <p role="alert" className="rounded-[16px] bg-bad/10 px-4 py-3 text-[13px] text-bad">{error}</p>}
+      {error && <p role="alert" className="rounded-tile bg-bad/10 px-4 py-3 text-[13px] text-bad">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onBack}>Not now</Button>
         <HoldButton onConfirm={go} loading={busy}>{`Close ${d.apiPort} anyway`}</HoldButton>
@@ -218,7 +218,7 @@ function Tunnel({ d }: { d: Dash }) {
   return (
     <div>
       <p className="text-[12.5px] font-medium text-ink-2">To open Coolify then, run this on your computer:</p>
-      <div className="mt-1.5 flex items-center gap-2 rounded-[14px] bg-ink px-3.5 py-2.5 text-bg">
+      <div className="mt-1.5 flex items-center gap-2 rounded-control bg-ink px-3.5 py-2.5 text-bg">
         <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px]">{d.tunnel}</code>
         <CopyButton text={d.tunnel} className="shrink-0 text-bg/80 hover:text-bg" />
       </div>
@@ -261,7 +261,7 @@ export function ClosedPorts({ serverId, className }: { serverId: string; classNa
   };
   if (!list?.length) return null;
   return (
-    <section aria-label="Ports Unit7 closed" className={cx('rounded-[18px] bg-raised p-4', className)}>
+    <section aria-label="Ports Unit7 closed" className={cx('rounded-tile bg-raised p-4', className)}>
       <p className="flex items-center gap-2 text-[13.5px] font-medium"><ShieldCheck size={15} className="text-ok" />Ports Unit7 closed</p>
       <ul className="mt-2 divide-y divide-line">
         {list.map((c) => {

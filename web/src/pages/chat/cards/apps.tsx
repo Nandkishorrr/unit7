@@ -69,7 +69,7 @@ function AppRow({ it }: { it: AppItem }) {
   const back = useRollback(s?.id);
   const deployable = !!s && !isDb(s.kind);
   return (
-    <li className="rounded-[18px] border border-line bg-surface px-3 py-2.5 transition hover:border-line-strong">
+    <li className="rounded-tile border border-line bg-surface px-3 py-2.5 transition hover:border-line-strong">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @md:flex-nowrap">
         <LogoTile id={it.logo} size={36} />
         <div className="min-w-0 flex-1">
@@ -100,7 +100,7 @@ function AppRow({ it }: { it: AppItem }) {
 }
 
 export function AppList({ items }: { items: AppItem[] }) {
-  if (!items.length) return <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No apps yet. Ask Unit7 to deploy one and it shows up here.</p>;
+  if (!items.length) return <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No apps yet. Ask Unit7 to deploy one and it shows up here.</p>;
   return <Fold items={items} className="space-y-2">{(it) => <AppRow key={it.key} it={it} />}</Fold>;
 }
 
@@ -126,7 +126,7 @@ export function DeployView({ serviceId, state, output, error, lines, code }: { s
   const back = useRollback(serviceId);
   const prev = output?.undo?.input?.deploymentId ?? output?.previousDeploymentId;
   return (
-    <div className="rounded-[18px] bg-raised/70 p-3 @md:p-3.5">
+    <div className="rounded-tile bg-raised/70 p-3 @md:p-3.5">
       {/* the release timeline (Build → … → Done) when the deploy recorded it; the steps read from its log otherwise */}
       <ReleaseTimeline serviceId={serviceId} deploymentId={output?.deploymentId} running={state === 'running'} compact
         fallback={steps.length > 0 && <ol className="grid gap-1.5 @lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] @lg:gap-2">
@@ -191,7 +191,7 @@ export function RollbackCard({ input, output }: { input: any; output: any }) {
   return (
     <Frame icon={<RotateCcw size={16} />} tone="warn" title={`${s?.name ?? 'The app'} is back on v${output.number}`} sub={s && `${s.project} · ${s.env}`} href={s?.href} hrefLabel="Open the app"
       right={<Pill tone="ok" glow>Live</Pill>}>
-      {output.warning && <p className="mb-3 flex gap-2 rounded-[14px] bg-warn/10 px-3 py-2 text-[12.5px] text-warn"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{output.warning}</p>}
+      {output.warning && <p className="mb-3 flex gap-2 rounded-control bg-warn/10 px-3 py-2 text-[12.5px] text-warn"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{output.warning}</p>}
       <div className="flex flex-wrap gap-2">
         {it?.url && <Button size="sm" variant="primary" icon={<ArrowUpRight size={13} />} onClick={() => window.open(it.url!, '_blank', 'noopener')}>Open {host(it.url)}</Button>}
         {s && <Button size="sm" variant="ghost" icon={<ScrollText size={13} />} onClick={() => navigate(`${s.href}#logs`)}>Logs</Button>}
@@ -292,13 +292,13 @@ export function ProjectsCard({ projects }: { projects?: any[] }) {
   const list: any[] = [...(w.graph?.projects ?? []), ...(w.graph?.foundProjects ?? [])].filter((p: any) => !projects || projects.some((x) => x.id === p.id));
   return (
     <Frame icon={<Box size={16} />} title="Your projects" count={w.graph ? list.length : undefined} href="/projects" hrefLabel="Open projects">
-      {!w.graph ? <Skeleton className="h-24" /> : !list.length ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No projects yet.</p> : (
+      {!w.graph ? <Skeleton className="h-24" /> : !list.length ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No projects yet.</p> : (
         <Fold items={list} className="space-y-2">
           {(p) => {
             if (p.serverId) return (
-              <li key={p.id} className="rounded-[18px] border border-line px-3 py-2.5 transition hover:border-line-strong">
+              <li key={p.id} className="rounded-tile border border-line px-3 py-2.5 transition hover:border-line-strong">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised text-[14px] font-semibold text-ink-2">{p.name.charAt(0).toUpperCase()}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised text-[14px] font-semibold text-ink-2">{p.name.charAt(0).toUpperCase()}</span>
                   <div className="min-w-0 flex-1">
                     <button type="button" onClick={() => navigate(`/projects/${p.id}`)} className="block max-w-full truncate text-left text-[14px] font-semibold hover:underline decoration-line-strong underline-offset-4">{p.name}</button>
                     <p className="truncate text-[12px] text-muted">Found on {p.server}{p.domains?.[0] ? ` · ${p.domains[0]}` : ''}</p>
@@ -309,9 +309,9 @@ export function ProjectsCard({ projects }: { projects?: any[] }) {
             );
             const apps = w.svcs.filter((s) => s.projectId === p.id);
             return (
-              <li key={p.id} className="rounded-[18px] border border-line px-3 py-2.5 transition hover:border-line-strong">
+              <li key={p.id} className="rounded-tile border border-line px-3 py-2.5 transition hover:border-line-strong">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-lime text-[14px] font-semibold text-lime-ink">{p.name.charAt(0).toUpperCase()}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-control bg-lime text-[14px] font-semibold text-lime-ink">{p.name.charAt(0).toUpperCase()}</span>
                   <div className="min-w-0 flex-1">
                     <button type="button" onClick={() => navigate(`/projects/${p.id}`)} className="truncate text-left text-[14px] font-semibold hover:underline decoration-line-strong underline-offset-4">{p.name}</button>
                     <p className="truncate text-[12px] text-muted">{(p.environments ?? []).map((e: any) => e.name).join(' · ') || 'No environments yet'}</p>

@@ -1,6 +1,6 @@
 // What the care pieces read: one read tool, refetched (at most every few seconds) when Unit7 records something new.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { onLive, runTool, type LiveEvent } from '../../lib/api';
+import { reportLoad, onLive, runTool, type LiveEvent } from '../../lib/api';
 
 export type Fix = { tool: string; input: Record<string, unknown>; label: string } | { href: string; label: string } | { ask: string; label: string };
 export interface Check { key: string; label: string; ok: boolean; detail: string; fix?: Fix }
@@ -24,17 +24,21 @@ export function useTool<T>(name: string, input: Record<string, unknown> | null) 
   const key = input ? JSON.stringify(input) : null;
   const ref = useRef(key);
   ref.current = key;
+  // a load that fails with nothing to show is said above the page, with Try again (lib/api.ts reportLoad)
+  const mark = useRef({}).current, has = useRef(false);
   const load = useCallback(async (extra: Record<string, unknown> = {}) => {
     const k = ref.current;
     if (k === null) return;
+    const failed = (message: string) => { if (!has.current) reportLoad(mark, { message, retry: () => load() }); setState((s) => ({ ...s, error: message })); };
     try {
       const r = await runTool(name, { ...JSON.parse(k), ...extra });
       if (ref.current !== k) return;
-      if (r.status === 'ok') setState({ data: r.output as T });
-      else setState((s) => ({ ...s, error: r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : 'Waiting for approval' }));
-    } catch (e) { if (ref.current === k) setState((s) => ({ ...s, error: (e as Error).message })); }
+      if (r.status === 'ok') { has.current = true; reportLoad(mark); setState({ data: r.output as T }); }
+      else failed(r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : 'Waiting for approval');
+    } catch (e) { if (ref.current === k) failed((e as Error).message); }
   }, [name]);
-  useEffect(() => { setState({}); void load(); }, [key, load]);
+  useEffect(() => { has.current = false; reportLoad(mark); setState({}); void load(); }, [key, load]);
+  useEffect(() => () => reportLoad(mark), []);
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
     const off = onLive((e) => { if (matters(e)) { clearTimeout(t); t = setTimeout(() => void load(), 2500); } });

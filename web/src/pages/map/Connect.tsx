@@ -71,7 +71,7 @@ function outcomeOf(r: Awaited<ReturnType<typeof runTool>>): Outcome {
 const OUT_ICON = { ok: <Check size={14} />, wait: <Clock size={14} />, bad: <X size={14} />, you: <ArrowRight size={14} /> };
 function Said({ o }: { o: Outcome }) {
   return (
-    <p role="status" className={cx('flex items-start gap-2 rounded-[14px] px-3 py-2 text-[12.5px]', o.tone === 'ok' ? 'bg-ok/10 text-ok' : o.tone === 'bad' ? 'bg-bad/10 text-bad' : o.tone === 'wait' ? 'bg-warn/10 text-warn' : 'bg-blue-soft text-blue-text')}>
+    <p role="status" className={cx('flex items-start gap-2 rounded-control px-3 py-2 text-[12.5px]', o.tone === 'ok' ? 'bg-ok/10 text-ok' : o.tone === 'bad' ? 'bg-bad/10 text-bad' : o.tone === 'wait' ? 'bg-warn/10 text-warn' : 'bg-blue-soft text-blue-text')}>
       <span className="mt-0.5 shrink-0">{OUT_ICON[o.tone]}</span><span className="min-w-0 break-words">{o.text}{o.tone === 'wait' && <> · <A href="/approvals" className="font-medium underline underline-offset-2">Open it</A></>}</span>
     </p>
   );
@@ -82,7 +82,7 @@ function Risk({ d }: { d: Asset }) {
   const why = abandoned(v, d);
   if (!why) return null;
   return (
-    <p className="flex gap-2.5 rounded-[16px] bg-bad/8 px-3.5 py-3 text-[13px] text-ink-2">
+    <p className="flex gap-2.5 rounded-tile bg-bad/8 px-3.5 py-3 text-[13px] text-ink-2">
       <AlertTriangle size={16} className="mt-0.5 shrink-0 text-bad" />
       {why === 'takeover' ? <span><b className="font-semibold text-bad">Anyone could take this one over.</b> Its record points at something that no longer exists. Connecting it to your app, or removing it, closes that hole.</span>
         : <span>Nothing answers at this name right now. If you don’t use it, removing it keeps things tidy.</span>}
@@ -98,7 +98,7 @@ function AppPick({ apps, value, onChange, guess }: { apps: Asset[]; value: strin
     <div role="radiogroup" aria-label="Point it at" className="-mx-1 max-h-[300px] space-y-1 overflow-y-auto px-1 py-0.5">
       {list.map((a) => (
         <button key={a.id} type="button" role="radio" aria-checked={value === a.id} onClick={() => onChange(a.id)}
-          className={cx('flex h-12 w-full items-center gap-3 rounded-[16px] border px-3 text-left transition', value === a.id ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong hover:bg-raised')}>
+          className={cx('flex h-12 w-full items-center gap-3 rounded-tile border px-3 text-left transition', value === a.id ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong hover:bg-raised')}>
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised"><BrandLogo id={logoOf(a)} size={16} /></span>
           <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium">{label(a)}</span>{a.url && <span className="block truncate text-[12px] text-muted">{a.url.replace(/^https?:\/\//, '')}</span>}</span>
           {a.id === guess && <Badge tone="info"><Sparkles size={11} />Best fit</Badge>}
@@ -110,7 +110,7 @@ function AppPick({ apps, value, onChange, guess }: { apps: Asset[]; value: strin
 }
 
 function Line({ from, to }: { from: ReactNode; to: ReactNode }) {
-  return <div className="flex min-w-0 items-center gap-2.5 rounded-[18px] bg-raised px-3.5 py-3 text-[13.5px] font-medium">{from}<ArrowRight size={15} className="shrink-0 text-faint" />{to}</div>;
+  return <div className="flex min-w-0 items-center gap-2.5 rounded-tile bg-raised px-3.5 py-3 text-[13.5px] font-medium">{from}<ArrowRight size={15} className="shrink-0 text-faint" />{to}</div>;
 }
 
 function ConnectOne({ req, onClose, onRemove }: { req: ConnectReq; onClose: () => void; onRemove: () => void }) {
@@ -202,7 +202,7 @@ function ConnectAll({ req, onClose, onRemove }: { req: ConnectReq; onClose: () =
   return (
     <div className="space-y-4">
       <p className="text-[13.5px] text-muted">Each one gets a best guess from its name. Change any of them, or leave one for later.</p>
-      <ul className="divide-y divide-line rounded-[20px] border border-line">
+      <ul className="divide-y divide-line rounded-card border border-line">
         {req.subs.map((d) => {
           const risk = abandoned(v, d);
           const to = plan[d.id] ?? LEAVE;
@@ -231,7 +231,7 @@ function ConnectAll({ req, onClose, onRemove }: { req: ConnectReq; onClose: () =
         })}
       </ul>
       {byHand.length > 0 && (
-        <div className="space-y-2 rounded-[18px] bg-raised px-4 py-3">
+        <div className="space-y-2 rounded-tile bg-raised px-4 py-3">
           <p className="text-[13px] text-ink-2">{plural(byHand.length, 'record')} to delete where the DNS lives. Each shows what changes first.</p>
           <ul className="flex flex-wrap gap-2">
             {byHand.map((h) => { const d = req.subs.find((x) => x.name === h)!; return <li key={h}><Button size="sm" variant="secondary" className="text-bad" icon={<Trash2 size={14} />} onClick={() => onRemove(d)}>Remove {short(d, req.root)}…</Button></li>; })}

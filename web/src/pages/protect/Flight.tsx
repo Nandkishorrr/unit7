@@ -8,7 +8,7 @@ import { Button, Badge, Card, PageHeader, Skeleton, act, confirmDialog, timeAgo 
 function Commands({ id }: { id: string }) {
   const [list, setList] = useState<string[]>();
   if (!list) return <button type="button" className="text-[12px] font-medium text-blue-text hover:underline" onClick={async () => { const r = await runTool('audit.commands', { auditId: id }); setList(r.status === 'ok' ? (r.output as { commands: string[] }).commands : []); }}>Exact commands</button>;
-  return <pre className="mt-1 w-full max-h-48 overflow-auto whitespace-pre-wrap rounded-[10px] bg-sunken px-2.5 py-2 text-[11.5px] text-ink-2">{list.length ? list.join('\n\n') : 'Nothing ran on a server.'}</pre>;
+  return <pre className="mt-1 w-full max-h-48 overflow-auto whitespace-pre-wrap rounded-control bg-sunken px-2.5 py-2 text-[11.5px] text-ink-2">{list.length ? list.join('\n\n') : 'Nothing ran on a server.'}</pre>;
 }
 
 interface Flight { agent: string; from: string; to: string; actions: { id: string; at: string; tool: string; result: string; reason: string | null }[]; undoable: { id: string; summary: string }[] }

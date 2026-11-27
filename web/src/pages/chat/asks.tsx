@@ -65,7 +65,7 @@ function Summary({ ask, answer, words }: { ask: Ask; answer: AskAnswer; words: s
   const logo = 'choice' in answer ? ask.spec.kind === 'choose' && ask.spec.options?.find((o) => o.id === answer.choice[0])?.logo || first?.dns || (first?.provider !== 'unit7' ? first?.provider : undefined) : undefined;
   return (
     <div role="status" title={`${ask.spec.title} ${words}`}
-      className="animate-pop inline-flex max-w-full items-center gap-2.5 rounded-[20px] border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-soft">
+      className="animate-pop inline-flex max-w-full items-center gap-2.5 rounded-card border border-line bg-surface py-1.5 pl-1.5 pr-4 shadow-soft">
       <span className={cx('grid size-7 shrink-0 place-items-center rounded-full', no ? 'bg-raised text-muted' : 'bg-lime text-lime-ink')}>
         {no ? <CircleSlash size={14} /> : <Check size={14} strokeWidth={3} />}
       </span>
@@ -77,7 +77,7 @@ function Summary({ ask, answer, words }: { ask: Ask; answer: AskAnswer; words: s
 
 function Closed({ icon, text, title }: { icon: React.ReactNode; text: string; title: string }) {
   return (
-    <div role="status" className="animate-pop inline-flex max-w-full items-center gap-2.5 rounded-[20px] border border-dashed border-line-strong py-1.5 pl-1.5 pr-4 text-[13px] text-muted">
+    <div role="status" className="animate-pop inline-flex max-w-full items-center gap-2.5 rounded-card border border-dashed border-line-strong py-1.5 pl-1.5 pr-4 text-[13px] text-muted">
       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-raised">{icon}</span>
       <span className="line-clamp-2 min-w-0 leading-snug">{text} · <span className="text-ink-2">{title}</span></span>
     </div>

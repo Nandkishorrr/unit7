@@ -38,7 +38,7 @@ export function WatchTab({ canChange }: { canChange: boolean }) {
           <div role="radiogroup" aria-label="How often" className="mt-2 grid grid-cols-2 gap-2">
             {([30, 60] as const).map((m) => (
               <button key={m} type="button" role="radio" aria-checked={s.every === m} disabled={!canChange} onClick={() => save({ every: m })}
-                className={cx('h-11 rounded-[16px] border text-[13.5px] font-medium transition disabled:opacity-60', s.every === m ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface text-ink-2 hover:bg-raised')}>
+                className={cx('h-11 rounded-tile border text-[13.5px] font-medium transition disabled:opacity-60', s.every === m ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface text-ink-2 hover:bg-raised')}>
                 {m === 30 ? '30 minutes' : '1 hour'}
               </button>
             ))}
@@ -70,7 +70,7 @@ export function WatchTab({ canChange }: { canChange: boolean }) {
           ))}
         </div>
         <p className="mt-2 text-[12.5px] text-muted">{TZ ? `Your time (${TZ.replace(/_/g, ' ')}).` : 'In UTC.'}</p>
-        <div className="mt-5 rounded-[18px] bg-raised px-4 py-3.5">
+        <div className="mt-5 rounded-tile bg-raised px-4 py-3.5">
           <p className="flex items-center gap-2 text-[13.5px] font-medium text-ink">{s.channels.length ? <Bell size={15} /> : <BellOff size={15} />}{s.channels.length ? `Alerts go to ${s.channels.map((c) => (c === 'ntfy' ? 'your phone' : 'a team channel')).join(' and ')}` : 'No alert channel yet'}</p>
           <p className="mt-0.5 text-[12.5px] text-muted">{s.channels.length ? 'Same channels as every other alert.' : 'Without one, the watch still shows everything in Activity.'}</p>
           <Button className="mt-3" size="sm" variant="soft" onClick={() => navigate('/connections#alerts')}>{s.channels.length ? 'Alert channels' : 'Set up alerts'}</Button>

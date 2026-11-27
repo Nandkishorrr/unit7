@@ -115,7 +115,7 @@ export function Servers() {
       <PageHeader title="Servers" subtitle="The computers your apps run on. Unit7 sets each one up with Docker, automatic HTTPS, a firewall and security updates."
         actions={<><ClientFilter />{(all.length > 0 || hostinger) && <Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen(true)}>Add a server</Button>}</>} />
       {!graph.data || !conns.data ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy="true" aria-label="Loading servers"><Skeleton className="h-[330px] rounded-[24px]" /><Skeleton className="h-[330px] rounded-[24px]" /></div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy="true" aria-label="Loading servers"><Skeleton className="h-[330px] rounded-card" /><Skeleton className="h-[330px] rounded-card" /></div>
       ) : all.length === 0 ? (
         <AddServerWelcome hostinger={hostinger} onAdd={() => setOpen(true)} />
       ) : (
@@ -138,12 +138,12 @@ function ServerCard({ s, apps, found }: { s: any; apps: any[]; found?: number })
   const down = notAnswering.has(s.id) || s.reach?.ok === false;
   const checked = s.reach?.lastGood ?? f.checkedAt ?? s.last_seen_at;
   return (
-    <article className="lift relative flex min-w-0 flex-col rounded-[24px] border border-line bg-surface p-5 shadow-soft md:p-6">
+    <article className="lift relative flex min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6">
       <div className="flex items-start gap-3.5">
-        <span aria-hidden className="icon-grad grid size-[52px] shrink-0 place-items-center rounded-[17px]">{prov ? <BrandLogo id={prov} size={27} /> : <Server size={22} className="text-muted" />}</span>
+        <span aria-hidden className="icon-grad grid size-[52px] shrink-0 place-items-center rounded-tile">{prov ? <BrandLogo id={prov} size={27} /> : <Server size={22} className="text-muted" />}</span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-[19px] font-semibold tracking-[-0.025em]">
-            <A href={`/servers/${s.id}`} className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{s.name}</A>
+            <A href={`/servers/${s.id}`} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{s.name}</A>
           </h2>
           <p className="relative z-10 flex items-center gap-0.5 font-mono text-[12.5px] text-muted">{s.host}<CopyButton text={s.host} /></p>
         </div>
@@ -153,7 +153,7 @@ function ServerCard({ s, apps, found }: { s: any; apps: any[]; found?: number })
         {f.os && <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-raised pl-1.5 pr-3"><span className="grid size-5 place-items-center rounded-full bg-surface"><BrandLogo id={f.os_id ?? 'linux'} size={13} /></span>{osName(f.os)}</span>}
         {prov && <span className="inline-flex h-8 items-center rounded-full bg-raised px-3">{providerName(prov)} VPS</span>}
       </div>
-      <div className="mt-4 rounded-[20px] bg-raised/60 px-2 py-2.5">
+      <div className="mt-4 rounded-card bg-raised/60 px-2 py-2.5">
         <ServerRings serverId={s.id} px={60} sizes className="justify-around" cpu={u.cpu} mem={u.mem} disk={u.disk} cpus={f.cpus} live={false}
           memTotal={f.mem_total} memUsed={f.mem_total && f.mem_available != null ? f.mem_total - f.mem_available : undefined} diskTotal={f.disk_total} diskUsed={f.disk_used} />
       </div>
@@ -191,13 +191,13 @@ function HostingerVps({ servers, onUsed }: { servers: any[]; onUsed: () => void 
       <CardHeader icon={<BrandLogo id="hostinger" size={20} />} title="Your Hostinger servers" sub="One click from ready" />
       <BuyServerDialog open={buying} onClose={() => setBuying(false)} />
       {err ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[16px] bg-raised px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-3">
           <p className="min-w-[200px] flex-1 text-[13px] text-ink-2" title={err}>Couldn’t load them from Hostinger right now. If it keeps happening, sign in to Hostinger again.</p>
           <Button size="sm" variant="ghost" onClick={() => openSignIn('hostinger', 'Hostinger')}>Sign in again</Button>
           <Button size="sm" variant="soft" icon={<RefreshCw size={13} />} onClick={load}>Try again</Button>
         </div>
       ) : !vps ? <Skeleton className="mt-4 h-16" /> : vps.length === 0 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[16px] bg-raised px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-3">
           <p className="flex-1 text-[13px] text-muted">No VPS in this Hostinger account yet. Buy one here and Unit7 sets it up.</p>
           <Button size="sm" variant="primary" onClick={() => setBuying(true)}>Buy a server</Button>
         </div>
@@ -244,8 +244,8 @@ export function ConnectServer({ open, onClose, stay, onConnected }: { open: bool
       <Dialog open={open} onClose={onClose} title="Add this key to your server" wide>
         <div className="space-y-4">
           <p className="text-[13px] text-muted">Unit7 made a login key. Add it to your server, then Unit7 can connect. Most VPS providers let you paste it when you create the server, or run this on the box:</p>
-          <div className="relative"><pre className="overflow-auto rounded-[16px] bg-[#111115] p-4 pr-12 font-mono text-[11.5px] text-white/85">{cmd}</pre><CopyButton text={cmd} className="absolute right-2 top-2 text-white/70 hover:bg-white/10 hover:text-white" /></div>
-          <div className="flex flex-wrap items-center gap-3 rounded-[16px] bg-raised px-4 py-3"><p className="min-w-0 flex-1 basis-[220px] text-[13px] text-ink-2">A new server with only a root password? Type it once: Unit7 adds the key itself and forgets the password.</p><FirstKeyButton serverId={generated.serverId} name={f.name || 'the server'} onDone={() => { onConnected?.(); onClose(); if (!stay) navigate(`/servers/${generated.serverId}`); }} /></div>
+          <div className="relative"><pre className="overflow-auto rounded-tile bg-[#111115] p-4 pr-12 font-mono text-[11.5px] text-white/85">{cmd}</pre><CopyButton text={cmd} className="absolute right-2 top-2 text-white/70 hover:bg-white/10 hover:text-white" /></div>
+          <div className="flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-3"><p className="min-w-0 flex-1 basis-[220px] text-[13px] text-ink-2">A new server with only a root password? Type it once: Unit7 adds the key itself and forgets the password.</p><FirstKeyButton serverId={generated.serverId} name={f.name || 'the server'} onDone={() => { onConnected?.(); onClose(); if (!stay) navigate(`/servers/${generated.serverId}`); }} /></div>
           <div className="flex justify-end"><Button variant="primary" onClick={async () => { const r = await act('server.repair', { serverId: generated.serverId, fix: 'check-key' }); if (r) { toast('ok', 'Connected'); onConnected?.(); onClose(); if (!stay) navigate(`/servers/${generated.serverId}`); } }}>I’ve added it, connect</Button></div>
         </div>
       </Dialog>
@@ -328,7 +328,7 @@ export function ServerDetail({ id }: { id: string }) {
     const t = setInterval(() => { if (document.visibilityState === 'visible') void loadMetrics(); }, 15000);
     return () => clearInterval(t);
   }, [id, live, problem]);
-  if (!graph.data) return <div className="space-y-4" aria-busy="true" aria-label="Loading the server"><Skeleton className="h-[508px] rounded-[24px] sm:h-[385px] lg:h-[237px] xl:h-[205px]" /><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[220px] rounded-[24px]" />)}</div></div>;
+  if (!graph.data) return <div className="space-y-4" aria-busy="true" aria-label="Loading the server"><Skeleton className="h-[508px] rounded-card sm:h-[385px] lg:h-[237px] xl:h-[205px]" /><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[220px] rounded-card" />)}</div></div>;
   if (!base) return <Empty title="Server not found" body="It may have been removed." action={<A href="/servers" className="font-medium text-blue-text hover:underline">Back to servers</A>} />;
 
   const x = sx.x;
@@ -355,11 +355,11 @@ export function ServerDetail({ id }: { id: string }) {
 
   return (
     <>
-      <section aria-label={`${base.name} at a glance`} data-tone={headTone} className="srv-head mb-4 rounded-[24px] border border-line bg-surface shadow-soft animate-rise">
+      <section aria-label={`${base.name} at a glance`} data-tone={headTone} className="srv-head mb-4 rounded-card border border-line bg-surface shadow-soft animate-rise">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 md:p-6">
           {/* on phones the line of facts runs the full width under the name; from sm it sits under the name, by the logo */}
           <div className="grid min-w-0 flex-1 basis-[300px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 sm:gap-y-1">
-            <span aria-hidden className="icon-grad grid size-12 shrink-0 place-items-center rounded-[16px] sm:row-span-2 sm:size-14 sm:rounded-[18px] md:size-[60px] md:rounded-[20px]">{prov ? <BrandLogo id={prov} size={28} /> : <Server size={24} className="text-muted" />}</span>
+            <span aria-hidden className="icon-grad grid size-12 shrink-0 place-items-center rounded-tile sm:row-span-2 sm:size-14 sm:rounded-tile md:size-[60px] md:rounded-card">{prov ? <BrandLogo id={prov} size={28} /> : <Server size={24} className="text-muted" />}</span>
             <div className="min-w-0">
               <p className="text-[12.5px] text-muted"><A href="/servers" className="hover:text-ink hover:underline">Servers</A> <span aria-hidden>/</span></p>
               <h1 className="truncate text-[26px] font-semibold leading-tight tracking-[-0.04em] md:text-[30px]">{base.name}</h1>
@@ -386,7 +386,7 @@ export function ServerDetail({ id }: { id: string }) {
             <AddToolButton serverId={id} className="w-full justify-center sm:w-auto" />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-b-[24px] border-t border-line bg-raised/40 px-3 py-2.5 md:px-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-b-card border-t border-line bg-raised/40 px-3 py-2.5 md:px-5">
           <Tabs value={tab} onChange={(t) => go(t)} tabs={TABS} />
           <button type="button" onClick={() => askOnHome(`On my server ${base.name}, `)} title="Opens Home with this server in the ask box"
             className="group flex h-11 w-full items-center gap-2.5 rounded-full border border-line-strong bg-surface pl-4 pr-1.5 text-left text-[13.5px] text-muted shadow-soft transition hover:border-blue/45 hover:text-ink focus-visible:ring-4 focus-visible:ring-blue-soft sm:ml-auto sm:w-[340px]">
@@ -547,13 +547,13 @@ function Security({ server, facts: f, reachable, onDone, className }: { server: 
       <CardHeader icon={<ShieldCheck size={19} />} title="Security" sub="The basics, in plain words" />
       <ul className="mt-4 space-y-1">
         {rows.map((r) => (
-          <li key={r.title} className="flex items-start gap-3 rounded-[16px] px-1 py-2">
+          <li key={r.title} className="flex items-start gap-3 rounded-tile px-1 py-2">
             <StatusMark state={r.ok ? 'ok' : r.ok === false ? 'warn' : 'off'} size={30} label={r.ok ? 'Fine' : r.ok === false ? 'Needs a look' : 'Not checked yet'} className="shrink-0" />
             <div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium">{r.title}</p><p className="text-[12.5px] text-muted">{r.hint}</p>{r.action && <div className="mt-1">{r.action}</div>}</div>
           </li>
         ))}
       </ul>
-      <div className="mt-4 rounded-[18px] bg-raised p-4">
+      <div className="mt-4 rounded-tile bg-raised p-4">
         <p className="flex items-center gap-2 text-[13.5px] font-medium"><Ban size={15} className="text-bad" />Shield {blocks?.length ? `blocked ${blocks.length} address${blocks.length === 1 ? '' : 'es'}` : 'hasn’t had to block anyone'}</p>
         {!blocks ? <Skeleton className="mt-3 h-8" /> : blocks.length > 0 && (
           <ul className="mt-2 divide-y divide-line">
@@ -603,17 +603,17 @@ function Doctor({ serverId, name, auto, onFixed, className }: { serverId: string
       <CardHeader icon={<Stethoscope size={19} />} tone={d && !d.error && !fine ? 'bad' : fine ? 'ok' : 'neutral'} title={d ? 'Health check' : 'Something wrong?'}
         sub={d && !d.error ? `Checked ${ago(d.at)}` : 'Run a check'} actions={(d || running) && <Button size="sm" variant="soft" icon={<RefreshCw size={13} />} loading={running} onClick={check}>Check again</Button>} />
       {!d ? (
-        <div className="mt-5 flex flex-1 flex-col items-start justify-between gap-4 rounded-[18px] bg-raised p-4 sm:flex-row sm:items-center">
+        <div className="mt-5 flex flex-1 flex-col items-start justify-between gap-4 rounded-tile bg-raised p-4 sm:flex-row sm:items-center">
           <p className="text-[13.5px] text-ink-2">If {name} acts up, Unit7 checks the connection, the login and the provider, then offers a fix.</p>
           <Button variant="dark" loading={running} icon={<Stethoscope size={15} />} onClick={check}>{running ? 'Checking…' : 'Run a check'}</Button>
         </div>
       ) : d.error ? (
-        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[18px] bg-bad/8 px-4 py-3 text-[13px]"><AlertTriangle size={16} className="text-bad" /><span className="min-w-0 flex-1">{d.error}</span></div>
+        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-tile bg-bad/8 px-4 py-3 text-[13px]"><AlertTriangle size={16} className="text-bad" /><span className="min-w-0 flex-1">{d.error}</span></div>
       ) : (
         <div className="mt-4 space-y-4">
           <div><p className={cx('text-[15px] font-semibold tracking-[-0.01em]', !fine && 'text-bad')}>{d.title}</p>{d.explain && <p className="mt-0.5 text-[13.5px] text-ink-2">{d.explain}</p>}</div>
           {d.checks?.length > 0 && (
-            <ul className="space-y-1 rounded-[18px] bg-raised p-3">
+            <ul className="space-y-1 rounded-tile bg-raised p-3">
               {d.checks.map((c: any, i: number) => (
                 <li key={c.name} className="flex items-start gap-2.5 text-[12.5px]" style={{ animation: `pop-in .3s var(--ease-out-soft) ${i * 70}ms both` }}>
                   <StatusMark state={c.ok === true ? 'ok' : c.ok === false ? 'bad' : 'off'} size={17} label={c.ok === true ? 'Fine' : c.ok === false ? 'Problem' : 'Not checked'} className="mt-px" />
@@ -635,12 +635,12 @@ function Doctor({ serverId, name, auto, onFixed, className }: { serverId: string
             </div>
           )}
           {d.manual && (
-            <details className="rounded-[18px] border border-line px-4 py-3 text-[12.5px]" open={!d.fixes?.length}>
+            <details className="rounded-tile border border-line px-4 py-3 text-[12.5px]" open={!d.fixes?.length}>
               <summary className="cursor-pointer font-medium text-ink-2">Or do it yourself</summary>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-ink-2">
                 {d.manual.steps.map((stp: string, i: number) => <li key={i}>{d.manual.link && stp.includes('provider') ? <>{stp} <a href={d.manual.link} target="_blank" rel="noopener" className="font-medium text-blue-text hover:underline">Open Hostinger</a></> : stp}</li>)}
               </ol>
-              {d.manual.command && <div className="mt-2 flex items-center gap-2 rounded-[12px] bg-raised px-3 py-2"><code className="flex-1 break-all font-mono text-[12px] text-ink">{d.manual.command}</code><CopyButton text={d.manual.command} /></div>}
+              {d.manual.command && <div className="mt-2 flex items-center gap-2 rounded-control bg-raised px-3 py-2"><code className="flex-1 break-all font-mono text-[12px] text-ink">{d.manual.command}</code><CopyButton text={d.manual.command} /></div>}
             </details>
           )}
         </div>
@@ -650,7 +650,7 @@ function Doctor({ serverId, name, auto, onFixed, className }: { serverId: string
 }
 
 const Unreachable = ({ why, what }: { why: string | null; what: string }) => (
-  <p className="mt-4 rounded-[16px] bg-raised px-4 py-6 text-center text-[13px] text-muted">{why ? <>{why} {what} show up once it answers.</> : 'Looking…'}</p>
+  <p className="mt-4 rounded-tile bg-raised px-4 py-6 text-center text-[13px] text-muted">{why ? <>{why} {what} show up once it answers.</> : 'Looking…'}</p>
 );
 
 function Containers({ serverId, reachable, why, metrics, className }: { serverId: string; reachable: boolean; why: string | null; metrics: any; className?: string }) {

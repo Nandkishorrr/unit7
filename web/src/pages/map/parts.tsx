@@ -34,7 +34,7 @@ export function LogoTile({ a, size = 44, round }: { a: Asset; size?: number; rou
   const dom = a.kind === 'domain';
   const ids = dom ? (a.dns ? [a.dns] : []) : [logoOf(a), ...(a.also ?? []).map((x) => x.provider)].filter((x, i, l) => l.indexOf(x) === i).slice(0, 2);
   return (
-    <span className={cx('relative grid shrink-0 place-items-center text-ink', round ? 'rounded-full' : 'rounded-[14px]', dom && !a.dns ? 'border border-dashed border-line-strong' : 'bg-raised')} style={{ width: size, height: size }}>
+    <span className={cx('relative grid shrink-0 place-items-center text-ink', round ? 'rounded-full' : 'rounded-control', dom && !a.dns ? 'border border-dashed border-line-strong' : 'bg-raised')} style={{ width: size, height: size }}>
       {ids[0] ? <BrandLogo id={ids[0]} size={Math.round(size * 0.52)} /> : <Globe size={Math.round(size * 0.46)} className="text-muted" />}
       {(ids[1] || (dom && a.dns && size >= 36)) && (
         <span className="absolute grid place-items-center rounded-full bg-surface text-muted shadow-soft ring-2 ring-surface" style={{ width: badge, height: badge, right: -badge * 0.28, bottom: -badge * 0.28 }}>
@@ -102,10 +102,10 @@ export function Menu({ label, items, className, extra }: { label: string; items:
       <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
         className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-ink"><MoreHorizontal size={18} /></button>
       {open && (
-        <div role="menu" onClick={(e) => e.stopPropagation()} className="animate-pop absolute right-0 top-full z-30 mt-1 w-60 rounded-[18px] border border-line bg-surface p-1.5 shadow-float">
+        <div role="menu" onClick={(e) => e.stopPropagation()} className="animate-pop absolute right-0 top-full z-30 mt-1 w-60 rounded-tile border border-line bg-surface p-1.5 shadow-float">
           {list.map((i) => (
             <button key={i.label} role="menuitem" type="button" onClick={() => { setOpen(false); i.run(); }}
-              className={cx('flex h-10 w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] transition hover:bg-raised', i.danger ? 'text-bad' : 'text-ink-2 hover:text-ink')}>
+              className={cx('flex h-10 w-full items-center gap-2.5 rounded-control px-3 text-left text-[13.5px] transition hover:bg-raised', i.danger ? 'text-bad' : 'text-ink-2 hover:text-ink')}>
               {i.icon}{i.label}
             </button>
           ))}
@@ -208,8 +208,8 @@ export function AddSub({ root, onDone }: { root: string; onDone: () => void }) {
     onDone();
   };
   return (
-    <form className="mt-2 space-y-3 rounded-[18px] bg-raised p-3" onSubmit={(e) => { e.preventDefault(); if (valid) void submit(); }}>
-      <label className="flex h-10 items-center rounded-[12px] border border-line-strong bg-surface pl-3 text-[13.5px] focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
+    <form className="mt-2 space-y-3 rounded-tile bg-raised p-3" onSubmit={(e) => { e.preventDefault(); if (valid) void submit(); }}>
+      <label className="flex h-10 items-center rounded-control border border-line-strong bg-surface pl-3 text-[13.5px] focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
         <span className="sr-only">Subdomain name</span>
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="app" className="min-w-0 flex-1 bg-transparent font-medium text-ink outline-none placeholder:text-faint focus-visible:outline-none" />
         <span className="max-w-[55%] truncate pr-3 text-muted">.{root}</span>

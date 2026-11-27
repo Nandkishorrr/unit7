@@ -41,7 +41,7 @@ export function FindingsPanel({ data: all, compact, noTraffic, initial }: { data
       </div>
       <div className="mt-3">
         {items.length ? <Findings report={asReport(`${data.serverId}:${tab}`, items)} firstRun compact={compact} />
-          : <p className="rounded-[18px] bg-ok/[0.07] px-4 py-3.5 text-[13px] text-ink">{TABS.find((t) => t.key === tab)!.empty}</p>}
+          : <p className="rounded-tile bg-ok/[0.07] px-4 py-3.5 text-[13px] text-ink">{TABS.find((t) => t.key === tab)!.empty}</p>}
         {hidden > 0 && <button type="button" onClick={() => setMore(true)} className="mt-2 inline-flex h-8 items-center rounded-full px-2.5 text-[12.5px] font-medium text-blue-text transition hover:bg-blue-soft">Show all {data[tab].length}</button>}
       </div>
       {!compact && data.notes.length > 0 && <ul className="mt-3 space-y-1 text-[12px] text-muted">{data.notes.map((n) => <li key={n}>{tidy(n)}</li>)}</ul>}

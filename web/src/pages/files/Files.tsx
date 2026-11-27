@@ -130,7 +130,7 @@ export function FilesPage({ me }: { me: Me }) {
   return (
     <div className="w-full pb-16">
       <PageHeader title="Files" subtitle="Browse, edit, upload and download files on a server or inside an app. Every change keeps a copy, so Undo can put it back." />
-      {!graph.data ? <Skeleton className="h-[320px] rounded-[24px]" /> : !servers.length ? (
+      {!graph.data ? <Skeleton className="h-[320px] rounded-card" /> : !servers.length ? (
         <Empty title="No servers yet" body="Connect a server and its files show up here." action={<A href="/servers" className="font-medium text-blue-text hover:underline">Go to Servers</A>} />
       ) : (
         <div className="space-y-4">
@@ -159,7 +159,7 @@ export function FilesPage({ me }: { me: Me }) {
                 </div>
               </div>
               {error && (
-                <div role="alert" className="rounded-[20px] border border-bad/25 bg-bad/5 px-4 py-3">
+                <div role="alert" className="rounded-card border border-bad/25 bg-bad/5 px-4 py-3">
                   <ErrorLine text={error.text} className="text-[13.5px]" title="Why Unit7 couldn’t open it" />
                   <div className="mt-2 flex gap-2"><Button variant="ghost" size="sm" onClick={() => void load()}>Try again</Button>{path && <Button variant="ghost" size="sm" onClick={() => go({ path: '' })}>Go back to the start</Button>}</div>
                 </div>
@@ -167,8 +167,8 @@ export function FilesPage({ me }: { me: Me }) {
               <div className={cx('grid grid-cols-1 items-start gap-4', file && 'xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
                 {!file || list ? (
                   <div onDragOver={(e) => { e.preventDefault(); if (canChange && list) setOver(true); }} onDragLeave={() => setOver(false)} onDrop={dropped}
-                    className={cx('overflow-hidden rounded-[24px] border bg-surface shadow-soft transition', over ? 'border-blue ring-4 ring-blue-soft' : 'border-line', file && 'hidden xl:block')}>
-                    {!list ? (error ? null : <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading files"><Skeleton className="h-9 rounded-[12px]" /><Skeleton className="h-9 rounded-[12px]" /><Skeleton className="h-9 rounded-[12px]" /></div>)
+                    className={cx('overflow-hidden rounded-card border bg-surface shadow-soft transition', over ? 'border-blue ring-4 ring-blue-soft' : 'border-line', file && 'hidden xl:block')}>
+                    {!list ? (error ? null : <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading files"><Skeleton className="h-9 rounded-control" /><Skeleton className="h-9 rounded-control" /><Skeleton className="h-9 rounded-control" /></div>)
                       : !list.entries.length ? <p className="px-4 py-12 text-center text-[13.5px] text-muted">This folder is empty.{canChange && ' Drop files here to upload them.'}</p> : (
                         <ul className="divide-y divide-line p-1.5">
                           {list.entries.map((e) => {
@@ -176,7 +176,7 @@ export function FilesPage({ me }: { me: Me }) {
                             return (
                               <li key={e.name} className="flex items-center gap-1">
                                 <button type="button" onClick={() => openEntry(e)} aria-current={file?.path === full ? 'true' : undefined}
-                                  className={cx('flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] px-2.5 py-2 text-left transition hover:bg-raised', file?.path === full && 'bg-raised')}>
+                                  className={cx('flex min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-raised', file?.path === full && 'bg-raised')}>
                                   <EntryIcon e={e} />
                                   <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{e.name}</span>
                                   {e.secret && <Lock size={13} className="shrink-0 text-warn" aria-label="Secret file" />}
@@ -251,7 +251,7 @@ function FilePanel({ file, at, canChange, onDirty, onClose, onDownload, onSaved 
     else setProblem(problem(r));
   };
   return (
-    <section aria-label={baseName(file.path)} className="min-w-0 overflow-hidden rounded-[24px] border border-line bg-surface shadow-soft">
+    <section aria-label={baseName(file.path)} className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-soft">
       <div className="space-y-2 border-b border-line px-4 py-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">

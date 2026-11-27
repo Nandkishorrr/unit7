@@ -36,7 +36,7 @@ export function CallsPage() {
       <PageHeader title="Call Inspector" subtitle="Wrong calls, repeated calls and waste, from your proxy log and your database’s own counters. Nothing to install." />
       {!data && <Skeleton className="mt-6 h-40 w-full" />}
       {data?.learning && (
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-raised px-4 py-3 text-[13.5px] text-ink-2">
+        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-raised px-4 py-3 text-[13.5px] text-ink-2">
           <Radar size={16} aria-hidden className="shrink-0 text-blue" />
           <span className="min-w-0 flex-1 basis-[260px]">Listening quietly until {new Date(data.until).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, so a false alarm is caught before it bothers you.</span>
           <Button size="sm" variant="secondary" onClick={async () => { await act('inspect.show', { show: true }, { success: 'Showing what it found', undo: false }); reload(); }}>Show what it found</Button>

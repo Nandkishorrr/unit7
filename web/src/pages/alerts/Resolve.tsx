@@ -90,7 +90,7 @@ export function Resolve({ k, serverId, about, actions, onResolved, className, ex
 // what server.routes found for the name: each route, what it reaches, and its own fix
 function Routes({ answer, routes, onFix }: { answer: string; routes: RouteRow[]; onFix: (f: AlertFix) => void }) {
   return (
-    <div className="mt-2.5 rounded-[16px] bg-surface/70 p-3 animate-pop">
+    <div className="mt-2.5 rounded-tile bg-surface/70 p-3 animate-pop">
       <p className="text-[12.5px] text-ink">{tidy(answer)}</p>
       {routes.length > 0 && (
         <ul className="mt-2 space-y-2">

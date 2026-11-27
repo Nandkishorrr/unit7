@@ -45,14 +45,14 @@ function Item({ t }: { t: Thing }) {
       {t.tone && t.tone !== 'ok' && <Dot tone={t.tone} />}
     </>
   );
-  const cls = 'flex h-11 w-full min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2 text-left';
+  const cls = 'flex h-11 w-full min-w-0 items-center gap-2 rounded-control border border-line bg-surface px-2 text-left';
   return <li>{t.onClick ? <button type="button" onClick={t.onClick} title={t.name} className={cx(cls, 'transition hover:border-ink/30 hover:shadow-soft')}>{body}</button> : <div title={t.name} className={cls}>{body}</div>}</li>;
 }
 function Col({ title, items, empty }: { title: string; items: Thing[]; empty: string }) {
   return (
     <div className="min-w-0">
       <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-faint">{title}</p>
-      {items.length ? <ul className="space-y-1.5">{items.map((t) => <Item key={t.id} t={t} />)}</ul> : <p className="flex h-11 items-center rounded-[12px] border border-dashed border-line-strong px-2.5 text-[11.5px] text-faint">{empty}</p>}
+      {items.length ? <ul className="space-y-1.5">{items.map((t) => <Item key={t.id} t={t} />)}</ul> : <p className="flex h-11 items-center rounded-control border border-dashed border-line-strong px-2.5 text-[11.5px] text-faint">{empty}</p>}
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Col({ title, items, empty }: { title: string; items: Thing[]; empty: st
 export function Frame({ f, className }: { f: FrameModel; className?: string }) {
   const t = healthTone(f.health);
   return (
-    <section aria-label={f.name} className={cx('min-w-0 rounded-[22px] border p-3.5', f.loose ? 'border-dashed border-line-strong bg-surface/60' : f.system ? 'border-line bg-raised/50' : 'border-line bg-surface shadow-soft', className)}>
+    <section aria-label={f.name} className={cx('min-w-0 rounded-card border p-3.5', f.loose ? 'border-dashed border-line-strong bg-surface/60' : f.system ? 'border-line bg-raised/50' : 'border-line bg-surface shadow-soft', className)}>
       <header className="mb-3 flex items-center gap-2.5">
         {!f.loose && <OwnerTile owner={f.owner} size={30} />}
         <div className="min-w-0 flex-1">

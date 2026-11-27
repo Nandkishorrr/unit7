@@ -19,7 +19,7 @@ function useNextScroll<T extends HTMLElement>() {
 export function AddServerWelcome({ hostinger, onAdd }: { hostinger: boolean; onAdd: () => void }) {
   const [ref, showVps] = useNextScroll<HTMLElement>();
   return (
-    <section ref={ref} aria-labelledby="add-server-h" className="illo-host relative overflow-hidden rounded-[28px] border border-line bg-surface p-5 shadow-soft sm:p-8 animate-rise">
+    <section ref={ref} aria-labelledby="add-server-h" className="illo-host relative overflow-hidden rounded-panel border border-line bg-surface p-5 shadow-soft sm:p-8 animate-rise">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-[#e7e2ff] opacity-70 blur-3xl dark:bg-[#3a3470] dark:opacity-40" />
       <div aria-hidden className="pointer-events-none absolute -bottom-28 left-10 size-64 rounded-full bg-[#ebfbc9] opacity-60 blur-3xl dark:bg-[#2c3a17] dark:opacity-40" />
       <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
@@ -44,7 +44,7 @@ export function AddServerWelcome({ hostinger, onAdd }: { hostinger: boolean; onA
 
 function Way({ logo, icon, title, tag, body, action }: { logo?: string; icon?: ReactNode; title: string; tag?: string; body: string; action: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface/80 p-4 backdrop-blur-sm">
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface/80 p-4 backdrop-blur-sm">
       <div className="flex items-center gap-3">
         <LogoTile id={logo} size={40}>{icon && <span className="text-ink-2">{icon}</span>}</LogoTile>
         <p className="min-w-0 flex-1 text-[15px] font-semibold tracking-[-0.015em]">{title}</p>
@@ -59,7 +59,7 @@ function Way({ logo, icon, title, tag, body, action }: { logo?: string; icon?: R
 // the last card in the server list
 export function AddServerCard({ hostinger, onAdd }: { hostinger: boolean; onAdd: () => void }) {
   return (
-    <div className="illo-host lift flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-dashed border-line-strong p-5 text-center transition-colors hover:border-blue">
+    <div className="illo-host lift flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong p-5 text-center transition-colors hover:border-blue">
       <Illustration name="add-server" size={88} />
       <p className="mt-1 text-[15px] font-semibold tracking-[-0.015em]">Add a server</p>
       <p className="max-w-[300px] text-[12.5px] text-muted">Unit7 sets it up, deploys your apps to it and keeps watch.</p>

@@ -121,7 +121,7 @@ export function Menu({ label, items, children, className, align = 'right' }: { l
     document.addEventListener('scroll', scrolled, true);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', keys, true); document.removeEventListener('scroll', scrolled, true); };
   }, [open]);
-  const row = 'flex w-full items-start gap-3 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] transition outline-none focus-visible:bg-raised';
+  const row = 'flex w-full items-start gap-3 rounded-control px-3 py-2.5 text-left text-[13.5px] transition outline-none focus-visible:bg-raised';
   const host = open ? box.current?.closest('dialog') ?? document.body : null; // inside a pop-up, so it isn't inert
   return (
     <div ref={box} className="relative">
@@ -130,7 +130,7 @@ export function Menu({ label, items, children, className, align = 'right' }: { l
         {children ?? <MoreHorizontal size={18} />}
       </button>
       {open && host && createPortal(
-        <div ref={list} popover="manual" role="menu" aria-label={label} className={cx('animate-pop fixed inset-auto m-0 max-h-[min(70vh,520px)] w-[268px] overflow-y-auto rounded-[22px] border border-line bg-surface p-1.5 text-ink shadow-float', align === 'right' ? 'origin-top-right' : 'origin-top-left')}>
+        <div ref={list} popover="manual" role="menu" aria-label={label} className={cx('animate-pop fixed inset-auto m-0 max-h-[min(70vh,520px)] w-[268px] overflow-y-auto rounded-card border border-line bg-surface p-1.5 text-ink shadow-float', align === 'right' ? 'origin-top-right' : 'origin-top-left')}>
           {items.map((it, i) => {
             if ('section' in it) return <p key={i} className={cx('px-3 pb-1 pt-2 text-[11.5px] font-medium text-faint', i > 0 && 'mt-1 border-t border-line pt-2.5')}>{it.section}</p>;
             const body = (
@@ -157,7 +157,7 @@ export function Terminal({ lines, loading, empty = 'Nothing here yet.', classNam
   const tint = (l: string) => (/\b(error|failed|fatal|refused|exception|panic)\b/i.test(l) ? 'text-[#ff8a80]' : /\b(warn|warning)\b/i.test(l) ? 'text-[#fcd34d]' : /\b(healthy|live|ready|success|done)\b/i.test(l) ? 'text-lime' : 'text-white/80');
   return (
     <pre ref={ref} tabIndex={0} aria-label="Log output" aria-busy={loading || undefined}
-      className={cx('max-h-[440px] min-h-[220px] overflow-auto rounded-[18px] bg-black/40 p-4 font-mono text-[12px] leading-[1.7] ring-1 ring-white/5 transition-opacity focus-visible:outline-lime', loading && 'opacity-60', className)}>
+      className={cx('max-h-[440px] min-h-[220px] overflow-auto rounded-tile bg-black/40 p-4 font-mono text-[12px] leading-[1.7] ring-1 ring-white/5 transition-opacity focus-visible:outline-lime', loading && 'opacity-60', className)}>
       {!lines ? <span className="text-white/50">Loading…</span> : !lines.length ? <span className="text-white/50">{empty}</span> : lines.map((l, i) => (
         <span key={i} className="flex gap-4"><span aria-hidden className="w-7 shrink-0 select-none text-right text-white/25">{i + 1}</span><span className={cx('whitespace-pre-wrap break-all', tint(l))}>{l}</span></span>
       ))}
@@ -166,7 +166,7 @@ export function Terminal({ lines, loading, empty = 'Nothing here yet.', classNam
 }
 // the dark card the terminal sits in
 export function DarkCard({ className, children, id }: { className?: string; children: ReactNode; id?: string }) {
-  return <section id={id} className={cx('rounded-[24px] bg-[#111115] p-5 text-white shadow-soft ring-1 ring-white/5 md:p-6 dark:bg-[#202029] dark:ring-white/12 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]', className)}>{children}</section>;
+  return <section id={id} className={cx('rounded-card bg-[#111115] p-5 text-white shadow-soft ring-1 ring-white/5 md:p-6 dark:bg-[#202029] dark:ring-white/12 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]', className)}>{children}</section>;
 }
 export function DarkChip({ on, children, onClick }: { on?: boolean; children: ReactNode; onClick: () => void }) {
   return (
@@ -201,23 +201,23 @@ export function BarChart({ points, max = 100, height = 200, empty, unit = '%', n
             return (
               <div key={i} className="relative flex h-full items-end justify-center">
                 {on && p.tip && (
-                  <div role="tooltip" className={cx('animate-pop absolute z-10 w-max min-w-[140px] rounded-[16px] bg-[#111115] p-3 text-[12px] text-white shadow-float ring-1 ring-white/10',
+                  <div role="tooltip" className={cx('animate-pop absolute z-10 w-max min-w-[140px] rounded-tile bg-[#111115] p-3 text-[12px] text-white shadow-float ring-1 ring-white/10',
                     i < 2 ? 'left-0' : i > points.length - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2')} style={{ bottom: `calc(${pct(p.value!)}% + 10px)` }}>
                     <p className="mb-2 inline-block rounded-full bg-white/12 px-2 py-0.5 text-[11px]">{p.label}</p>
                     {p.tip}
                   </div>
                 )}
-                {p.value == null ? <span aria-hidden className="hatch block h-full w-full max-w-[56px] rounded-[12px] bg-raised/70 sm:rounded-[16px]" /> : (
+                {p.value == null ? <span aria-hidden className="hatch block h-full w-full max-w-[56px] rounded-control bg-raised/70 sm:rounded-tile" /> : (
                   <button type="button" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                     aria-label={`${name}, ${p.label}: ${Math.round(p.value)}${unit}`}
-                    className={cx('animate-grow block w-full max-w-[56px] rounded-[12px] transition-colors sm:rounded-[16px]', on ? 'bg-blue' : 'bg-raised hover:bg-sunken')}
+                    className={cx('animate-grow block w-full max-w-[56px] rounded-control transition-colors sm:rounded-tile', on ? 'bg-blue' : 'bg-raised hover:bg-sunken')}
                     style={{ height: `${pct(p.value)}%`, animationDelay: `${120 + i * 40}ms` }} />
                 )}
               </div>
             );
           })}
         </div>
-        {last === -1 && empty && <div className="absolute inset-0 grid place-items-center p-4"><div className="max-w-[320px] rounded-[18px] bg-surface/95 px-4 py-3 text-center text-[13px] text-muted shadow-soft ring-1 ring-line">{empty}</div></div>}
+        {last === -1 && empty && <div className="absolute inset-0 grid place-items-center p-4"><div className="max-w-[320px] rounded-tile bg-surface/95 px-4 py-3 text-center text-[13px] text-muted shadow-soft ring-1 ring-line">{empty}</div></div>}
       </div>
       <div className="mt-2.5 grid gap-1.5 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
         {points.map((p, i) => <span key={i} className={cx('whitespace-nowrap text-center text-[11px] sm:text-[11.5px]', i === active ? 'font-medium text-ink' : 'text-muted')}>{(i % every === (points.length - 1) % every) ? p.label : ''}</span>)}

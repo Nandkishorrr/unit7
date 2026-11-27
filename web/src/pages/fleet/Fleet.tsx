@@ -25,7 +25,7 @@ function NewWords({ words }: { words: Fleet['words'] }) {
   const [show, setShow] = useState(() => firstTime('fleet'));
   if (!show) return null;
   return (
-    <div className="mt-4 rounded-[18px] bg-blue-soft px-4 py-3 text-[12.5px] text-ink-2">
+    <div className="mt-4 rounded-tile bg-blue-soft px-4 py-3 text-[12.5px] text-ink-2">
       <p className="mb-1 font-medium text-ink">Three words you’ll see here</p>
       <ul className="space-y-0.5">{[words.rolling, words.rotation, words.front].map((w) => <li key={w}><span className="font-medium text-ink">{w.split(':')[0]}:</span>{w.slice(w.indexOf(':') + 1)}</li>)}</ul>
       <button type="button" onClick={() => setShow(false)} className="mt-1.5 text-[12px] font-medium text-blue-text hover:underline">Got it</button>
@@ -56,7 +56,7 @@ function Tile({ s, f, onChange }: { s: FleetServer; f: Fleet; onChange: () => vo
   const go = async (out: boolean) => { setBusy(true); await act('fleet.rotate', { serviceId: f.serviceId, serverId: s.serverId, out }, { success: out ? `${s.name} is out: the others carry on` : `${s.name} is back` }); setBusy(false); onChange(); };
   const where = standby ? (s.state === 'in' ? 'Standby · taking every visitor' : 'Warm standby · no visitors') : s.state === 'out' ? 'Out for maintenance' : s.state === 'sick' ? 'Taken out: not answering' : s.primary && f.mode === 'front' ? 'Main server · takes every visitor first' : s.primary ? 'Main server' : 'In rotation';
   return (
-    <li className={cx('flex min-w-0 flex-col gap-3 rounded-[20px] border p-4 transition-colors', s.state === 'in' ? 'border-line bg-surface' : 'border-dashed border-line-strong bg-raised/50')}>
+    <li className={cx('flex min-w-0 flex-col gap-3 rounded-card border p-4 transition-colors', s.state === 'in' ? 'border-line bg-surface' : 'border-dashed border-line-strong bg-raised/50')}>
       <div className="flex items-center gap-3">
         <HealthRing s={s} />
         <div className="min-w-0 flex-1">
@@ -99,8 +99,8 @@ function AddServer({ open, onClose, f, onStarted }: { open: boolean; onClose: ()
   return (
     <Modal open={open} onClose={onClose} title={`Run ${f.name} on more servers`} size="lg">
       <p className="text-[13.5px] text-ink-2">Visitors are spread across the servers, so one going down doesn’t take {f.name} down. First, what would break with a second server:</p>
-      {!r.data ? <Skeleton className="mt-4 h-[180px] rounded-[18px]" /> : (
-        <section aria-label="Ready for many servers" className="mt-4 rounded-[20px] border border-line p-4">
+      {!r.data ? <Skeleton className="mt-4 h-[180px] rounded-tile" /> : (
+        <section aria-label="Ready for many servers" className="mt-4 rounded-card border border-line p-4">
           <div className="flex items-center gap-3">
             <ReadinessRing done={r.data.done} total={r.data.total} size={56} />
             <div>
@@ -118,7 +118,7 @@ function AddServer({ open, onClose, f, onStarted }: { open: boolean; onClose: ()
             const on = (chosen?.serverId ?? null) === c.serverId;
             return (
               <button key={c.serverId} type="button" role="radio" aria-checked={on} onClick={() => setPick(c.serverId)}
-                className={cx('flex items-center gap-3 rounded-[18px] border p-3 text-left transition', on ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
+                className={cx('flex items-center gap-3 rounded-tile border p-3 text-left transition', on ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
                 <Server size={17} className="shrink-0 text-ink-2" aria-hidden />
                 <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium text-ink">{c.name}</span><span className="block text-[12px] text-muted">{c.ready ? 'Prepared' : 'Unit7 prepares it first'}</span></span>
                 {on && <Check size={16} className="text-blue-text" aria-hidden />}
@@ -127,7 +127,7 @@ function AddServer({ open, onClose, f, onStarted }: { open: boolean; onClose: ()
           })}
         </div>
       ) : (
-        <div className="mt-2 flex items-center gap-4 rounded-[18px] bg-raised p-4">
+        <div className="mt-2 flex items-center gap-4 rounded-tile bg-raised p-4">
           <Illustration name="add-server" size={64} />
           <div className="min-w-0 flex-1 text-[13px] text-ink-2">
             <p className="font-medium text-ink">No other server yet</p>
@@ -151,7 +151,7 @@ export function FleetCard({ serviceId, className }: { serviceId: string; classNa
   const { data: f, reload } = useFleet(serviceId);
   const [adding, setAdding] = useState(false);
   const [bringing, setBringing] = useState(false);
-  if (!f) return <Skeleton className={cx('h-[96px] rounded-[24px]', className)} />;
+  if (!f) return <Skeleton className={cx('h-[96px] rounded-card', className)} />;
   if (!f.deployed || ['postgres', 'mysql', 'mariadb', 'mongo', 'redis'].includes(f.kind)) return null;
   const live = running(f.run);
   // a warm standby (src/fleet/dr.ts) doesn't serve visitors: it has its own panel, and doesn't make this "many servers"
@@ -196,7 +196,7 @@ export function FleetCard({ serviceId, className }: { serviceId: string; classNa
       <NewWords words={f.words} />
       <CanaryPanel f={f} onChange={() => void reload()} className="mt-4" />
       {!f.drift.same && !live && !canaryLive(f.canary) && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[18px] bg-warn/10 px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-warn/10 px-4 py-3">
           <StatusMark state="warn" size={18} label="Needs a look" />
           <p className="min-w-0 flex-1 text-[13px] text-ink"><span className="font-medium">Not all on the same version.</span> <span className="text-ink-2">{f.drift.words}.</span></p>
           <Button size="sm" variant="dark" icon={<Shuffle size={13} />} loading={bringing} onClick={bring}>Bring them together</Button>

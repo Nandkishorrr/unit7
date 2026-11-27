@@ -58,7 +58,7 @@ function Choices({ onPick, onClose }: { onPick: (s: Step) => void; onClose: () =
     <div className="stagger grid gap-3 sm:grid-cols-3">
       {CHOICES.map((c, i) => (
         <button type="button" key={c.step} onClick={() => onPick(c.step)} data-first={i === 0 ? '' : undefined}
-          className="lift group flex flex-col sm:min-h-[200px] items-start gap-4 rounded-[22px] border border-line bg-surface p-5 text-left transition-colors hover:border-blue focus-visible:border-blue">
+          className="lift group flex flex-col sm:min-h-[200px] items-start gap-4 rounded-card border border-line bg-surface p-5 text-left transition-colors hover:border-blue focus-visible:border-blue">
           <span className="flex w-full items-start justify-between gap-2">
             <span className="grid size-12 place-items-center rounded-2xl bg-raised text-ink transition-colors group-hover:bg-blue-soft group-hover:text-blue-text">{c.icon}</span>
             {c.best && <Badge tone="lime">Recommended</Badge>}
@@ -71,8 +71,8 @@ function Choices({ onPick, onClose }: { onPick: (s: Step) => void; onClose: () =
         </button>
       ))}
     </div>
-    <A href="/live" onClick={onClose} className="group mt-3 flex items-center gap-3 rounded-[18px] bg-raised p-3.5 text-left transition-colors hover:bg-blue-soft">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-surface text-ink transition-colors group-hover:text-blue-text"><Rocket size={18} aria-hidden /></span>
+    <A href="/live" onClick={onClose} className="group mt-3 flex items-center gap-3 rounded-tile bg-raised p-3.5 text-left transition-colors hover:bg-blue-soft">
+      <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface text-ink transition-colors group-hover:text-blue-text"><Rocket size={18} aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink">Just want it on the internet? Put this live</span>
         <span className="block text-[12.5px] text-muted">Drop a folder or a ZIP, or pick a repo. It goes on Vercel or your server, no terminal.</span>
@@ -131,9 +131,9 @@ export function FromGithub({ onMade, onRepo }: { onMade?: (m: Made) => void; onR
     if (r) onMade?.({ ...r, name, repo: pick.fullName, branch: pick.defaultBranch });
   };
 
-  if (!conns.data) return <Skeleton className="h-48 rounded-[20px]" />;
+  if (!conns.data) return <Skeleton className="h-48 rounded-card" />;
   if (!linked) return (
-    <div className="flex flex-col items-center rounded-[22px] bg-raised px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-card bg-raised px-6 py-10 text-center">
       <LogoTile id="github" size={56} className="bg-surface" />
       {pending ? <>
         <p className="mt-4 text-[15px] font-medium">One more step on GitHub</p>
@@ -156,11 +156,11 @@ export function FromGithub({ onMade, onRepo }: { onMade?: (m: Made) => void; onR
         <SearchInput className="flex-1" value={q} onChange={setQ} placeholder="Search your repos" label="Search your repos" />
         <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={load} aria-label="Load the list again" title="Load the list again" />
       </div>
-      {!list ? <Skeleton className="h-[300px] rounded-[20px]" /> : (
+      {!list ? <Skeleton className="h-[300px] rounded-card" /> : (
         <>
-          {list.problems.map((p) => <p key={p.account} role="alert" className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{p.account}: {p.message}</p>)}
+          {list.problems.map((p) => <p key={p.account} role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{p.account}: {p.message}</p>)}
           {shown.length === 0 ? (
-            <p className="rounded-[18px] bg-raised px-4 py-10 text-center text-[13.5px] text-muted">{q ? `No repo called “${q}”.` : 'No repos here yet.'}</p>
+            <p className="rounded-tile bg-raised px-4 py-10 text-center text-[13.5px] text-muted">{q ? `No repo called “${q}”.` : 'No repos here yet.'}</p>
           ) : (
             <ul className="max-h-[340px] space-y-1 overflow-y-auto pr-1" aria-label="Your repos">
               {shown.map((r, i) => {
@@ -169,7 +169,7 @@ export function FromGithub({ onMade, onRepo }: { onMade?: (m: Made) => void; onR
                 return (
                   <li key={r.fullName}>
                     <button type="button" aria-pressed={on} onClick={() => setPick(r)} data-first={i === 0 && !q ? '' : undefined}
-                      className={cx('flex w-full items-center gap-3 rounded-[16px] border px-3 py-2.5 text-left transition-colors', on ? 'border-blue bg-blue-soft' : 'border-transparent hover:bg-raised')}>
+                      className={cx('flex w-full items-center gap-3 rounded-tile border px-3 py-2.5 text-left transition-colors', on ? 'border-blue bg-blue-soft' : 'border-transparent hover:bg-raised')}>
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-ink-2">{r.private ? <Lock size={15} aria-hidden /> : <Globe size={15} aria-hidden />}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px]"><span className="text-muted">{owner}/</span><span className="font-semibold text-ink">{repo}</span></span>
@@ -229,7 +229,7 @@ function FromFolder({ onMade }: { onMade: (m: Made) => void }) {
     const known = folder.stack !== 'unknown';
     return (
       <form onSubmit={create} className="space-y-5">
-        <div className="flex items-center gap-3.5 rounded-[20px] bg-raised p-4 animate-pop">
+        <div className="flex items-center gap-3.5 rounded-card bg-raised p-4 animate-pop">
           <LogoTile id={known ? stackLogo({ kind: 'app', stack: folder.stack }) : undefined} size={52} className="bg-surface">{!known && <FolderOpen size={22} className="text-muted" />}</LogoTile>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold">{folder.name}</p>
@@ -247,7 +247,7 @@ function FromFolder({ onMade }: { onMade: (m: Made) => void }) {
   return (
     <div className="space-y-4">
       {MAC && (
-        <div className="flex flex-col items-center rounded-[22px] border-2 border-dashed border-line-strong px-6 py-10 text-center">
+        <div className="flex flex-col items-center rounded-card border-2 border-dashed border-line-strong px-6 py-10 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-blue-soft text-blue-text"><FolderOpen size={26} /></span>
           <p className="mt-4 text-[15px] font-medium">Pick your project’s folder</p>
           <p className="mt-1 max-w-sm text-[13.5px] text-muted" aria-live="polite">{waiting === 'finder' ? 'A Finder window is open. Pick the folder there (it may be behind this one).' : 'Unit7 opens a Finder window on this Mac.'}</p>
@@ -290,7 +290,7 @@ function EmptyProject({ onClose }: { onClose: () => void }) {
             const on = f.envs.includes(k);
             return (
               <button type="button" key={k} aria-pressed={on} onClick={() => toggle(k)}
-                className={cx('rounded-[16px] border px-3 py-2.5 text-left transition', on ? 'border-blue bg-blue-soft' : 'border-line-strong hover:bg-raised')}>
+                className={cx('rounded-tile border px-3 py-2.5 text-left transition', on ? 'border-blue bg-blue-soft' : 'border-line-strong hover:bg-raised')}>
                 <span className="flex items-center justify-between text-[13.5px] font-medium">{label}<span className={cx('grid size-4 place-items-center rounded-full', on ? 'bg-blue text-white' : 'border border-line-strong')}>{on && <Check size={10} strokeWidth={3} />}</span></span>
                 <span className="block text-[11.5px] text-muted">{hint}</span>
               </button>
@@ -314,7 +314,7 @@ function Ready({ made, canDeploy, onClose }: { made: Made; canDeploy: boolean; o
   };
   return (
     <div className="space-y-5 animate-rise">
-      <div className="flex items-start gap-3.5 rounded-[20px] bg-raised p-4">
+      <div className="flex items-start gap-3.5 rounded-card bg-raised p-4">
         <StatusMark state="ok" size={40} solid label="Linked" />
         <div className="min-w-0">
           <p className="text-[14.5px] font-medium">{made.folder ? 'Linked to your folder' : <>Linked to <span className="font-semibold">{made.repo}</span></>}</p>
@@ -323,7 +323,7 @@ function Ready({ made, canDeploy, onClose }: { made: Made; canDeploy: boolean; o
         </div>
       </div>
       {!canDeploy && (
-        <p className="rounded-[16px] bg-warn/10 px-4 py-3 text-[13px] text-ink-2">
+        <p className="rounded-tile bg-warn/10 px-4 py-3 text-[13px] text-ink-2">
           There’s no server to put it on yet. <A href="/servers?new=1" onClick={onClose} className="font-medium text-blue-text hover:underline">Add a server</A>, then deploy from the project page.
         </p>
       )}

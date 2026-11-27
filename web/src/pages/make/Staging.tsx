@@ -96,7 +96,7 @@ export function StagingPlanModal({ target: t, open, onClose }: { target: Staging
       {phase.at === 'plan' && (err ? <Note tone="bad">{err}</Note> : !plan ? <PlanSkeleton /> : (
         <div className="space-y-5">
           {plan.existing && (
-            <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-line bg-raised/60 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-tile border border-line bg-raised/60 px-4 py-3">
               <span aria-hidden className="grid size-8 place-items-center rounded-full bg-ok-solid text-white"><FlaskConical size={15} /></span>
               <div className="min-w-0 flex-1 text-[13px]">
                 <p className="font-medium text-ink">{plan.existing.url ?? Object.values(plan.existing.urls ?? {})[0] ? 'A test copy is up' : 'A test copy was started'}</p>
@@ -110,7 +110,7 @@ export function StagingPlanModal({ target: t, open, onClose }: { target: Staging
             <Badge tone="neutral">{plan.from}</Badge><ArrowRight size={14} aria-hidden className="text-muted" /><Badge tone="info">{plan.to}</Badge>
             <span className="min-w-0 truncate text-muted">a working copy you can break</span>
           </div>
-          <ul className="divide-y divide-line rounded-[18px] border border-line">
+          <ul className="divide-y divide-line rounded-tile border border-line">
             {plan.card.changes.filter((c) => !/^(Settings|Data|Room)$/.test(c.label)).slice(0, 5).map((c) => (
               <li key={c.label} className="flex items-baseline gap-3 px-4 py-2.5 text-[13px]"><span className="w-28 shrink-0 text-muted">{c.label}</span><span className="min-w-0 flex-1 text-ink">{c.after}</span></li>
             ))}
@@ -125,7 +125,7 @@ export function StagingPlanModal({ target: t, open, onClose }: { target: Staging
             </section>
           )}
           {plan.databases.length > 0 && (
-            <section aria-label="Data" className="rounded-[18px] border border-line px-4 py-1">
+            <section aria-label="Data" className="rounded-tile border border-line px-4 py-1">
               <div className="flex items-center gap-4 py-2.5">
                 <div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-ink">Copy production’s data</p><p className="text-[12.5px] text-muted">From a fresh backup, into new databases. Production’s stay as they are.</p></div>
                 <Switch checked={copyData} onChange={setCopyData} label="Copy production’s data" />
@@ -178,7 +178,7 @@ function LiveRow({ live, value, onChange, project }: { live: Live; value: string
   const mode = value === 'skip' || value === 'copy' ? value : 'test';
   const address = /address/.test(live.why);
   return (
-    <li className="rounded-[16px] border border-line px-3.5 py-3">
+    <li className="rounded-tile border border-line px-3.5 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-[11rem] flex-1"><p className="truncate font-mono text-[12.5px] font-medium text-ink">{live.key}</p><p className="text-[12px] text-muted">{live.why}</p></div>
         <Segmented label={`What the copy gets for ${live.key}`} value={mode} onChange={(m) => onChange(m === 'test' ? 'test' : m)}

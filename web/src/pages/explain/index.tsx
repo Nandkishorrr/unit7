@@ -16,7 +16,7 @@ export type SnoozeFor = 'tomorrow' | '7d' | '15d' | 'forever';
 // --- the three lines ------------------------------------------------------------------------------------------------
 const LINES = [
   { icon: Info, tone: 'bg-blue-soft text-blue-text' },
-  { icon: CircleAlert, tone: 'bg-[#f59e0b]/15 text-warn' },
+  { icon: CircleAlert, tone: 'bg-warn-solid/15 text-warn' },
   { icon: Wand2, tone: 'bg-ok/12 text-ok' },
 ] as const;
 export const EXPLAIN_LABELS: [string, string, string] = ['What happened', 'What it can cause', 'What Unit7 will do'];
@@ -40,7 +40,7 @@ export function ExplainBlock({ e, labels = EXPLAIN_LABELS, compact, open, childr
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full text-[12px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
             <ChevronRight size={12} className="transition-transform group-open:rotate-90 motion-reduce:transition-none" />Advanced
           </summary>
-          <div className="mt-1.5 space-y-2 rounded-[14px] bg-raised px-3 py-2.5 text-[12.5px] text-ink-2">
+          <div className="mt-1.5 space-y-2 rounded-control bg-raised px-3 py-2.5 text-[12.5px] text-ink-2">
             {e.advanced && <p className="break-words">{tidy(e.advanced)}</p>}
             {children}
           </div>
@@ -131,7 +131,7 @@ export function HiddenList({ className, empty = true }: { className?: string; em
   const [busy, setBusy] = useState<string | null>(null);
   if (!loaded || (!list.length && !empty)) return null;
   return (
-    <details className={cx('group rounded-[18px] border border-line px-4 py-3', className)}>
+    <details className={cx('group rounded-tile border border-line px-4 py-3', className)}>
       <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium text-ink-2 [&::-webkit-details-marker]:hidden">
         <ChevronRight size={14} className="transition-transform group-open:rotate-90 motion-reduce:transition-none" /><EyeOff size={14} className="text-muted" />Hidden ({list.length})
         <span className="font-normal text-muted">things you said are fine, or hid for now</span>

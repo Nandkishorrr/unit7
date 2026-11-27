@@ -88,7 +88,7 @@ const Checked = () => (
 function Stack({ stack, round, onPick, onRemove }: { stack: Pick[]; round: number; onPick: (n: Need) => void; onRemove: (p: Plan) => void }) {
   const s = summarize(stack.map((x) => x.plan));
   return (
-    <div className="grid gap-6 rounded-[24px] bg-raised p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+    <div className="grid gap-6 rounded-card bg-raised p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
       <div className="min-w-0 space-y-3">
         <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-faint">Your free stack</p>
         <ul className="flex flex-wrap gap-2.5" aria-label="Your free stack">
@@ -109,7 +109,7 @@ function Stack({ stack, round, onPick, onRemove }: { stack: Pick[]; round: numbe
                   </div>
                 )}>
                   <button type="button" onClick={() => onPick(p.need)} aria-label={`${needLabel(p.need)}: ${p.name}. ${x.why}`}
-                    className="lift flex w-[76px] flex-col sm:w-[88px] items-center gap-1.5 rounded-[18px] bg-surface px-2 pb-2.5 pt-3 text-center shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-blue">
+                    className="lift flex w-[76px] flex-col sm:w-[88px] items-center gap-1.5 rounded-tile bg-surface px-2 pb-2.5 pt-3 text-center shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-blue">
                     <BrandLogo id={p.logo} size={26} title={p.name} />
                     <span className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.06em] text-faint">{SLOT[p.need] ?? needLabel(p.need)}</span>
                     <span className="w-full truncate text-[12.5px] font-semibold leading-tight">{slotName(p)}</span>
@@ -120,7 +120,7 @@ function Stack({ stack, round, onPick, onRemove }: { stack: Pick[]; round: numbe
           })}
           <li>
             <button type="button" onClick={() => onPick(NEEDS.find((n) => !stack.some((x) => x.need === n.id))?.id ?? 'hosting')}
-              className="flex h-full min-h-[96px] w-[76px] flex-col sm:w-[88px] items-center justify-center gap-1.5 rounded-[18px] border-2 border-dashed border-line-strong text-[12px] font-medium text-muted transition hover:border-ink hover:text-ink">
+              className="flex h-full min-h-[96px] w-[76px] flex-col sm:w-[88px] items-center justify-center gap-1.5 rounded-tile border-2 border-dashed border-line-strong text-[12px] font-medium text-muted transition hover:border-ink hover:text-ink">
               <Plus size={18} aria-hidden />Add
             </button>
           </li>
@@ -216,7 +216,7 @@ function Browse({ need, setNeed, ctx }: { need: Need; setNeed: (n: Need) => void
         <div key={need} className="animate-pop min-w-0 space-y-3">
           <p className="text-[13.5px] text-muted">{n.blurb}</p>
           {side ? <Compare key={need} list={list} ctx={ctx} /> : (
-            <ul className="divide-y divide-line rounded-[20px] border border-line">
+            <ul className="divide-y divide-line rounded-card border border-line">
               {list.map((p) => <Row key={p.id} p={p} ctx={ctx} />)}
             </ul>
           )}
@@ -229,9 +229,9 @@ function Browse({ need, setNeed, ctx }: { need: Need; setNeed: (n: Need) => void
 function Row({ p, ctx }: { p: Plan; ctx: RowCtx }) {
   const f = FREE[p.free];
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 transition first:rounded-t-[20px] last:rounded-b-[20px] hover:bg-raised/60">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 transition first:rounded-t-card last:rounded-b-card hover:bg-raised/60">
       <HoverCard content={<PlanCard p={p} />}>
-        <span tabIndex={0} className="flex min-w-0 flex-1 basis-[230px] cursor-default items-center gap-3 rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-blue">
+        <span tabIndex={0} className="flex min-w-0 flex-1 basis-[230px] cursor-default items-center gap-3 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-blue">
           <Logo p={p} />
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -255,7 +255,7 @@ function Row({ p, ctx }: { p: Plan; ctx: RowCtx }) {
 }
 
 const Logo = ({ p, size = 40 }: { p: Plan; size?: number }) => (
-  <span className="grid shrink-0 place-items-center rounded-[13px] bg-raised" style={{ width: size, height: size }}><BrandLogo id={p.logo} size={Math.round(size * 0.5)} title={p.name} /></span>
+  <span className="grid shrink-0 place-items-center rounded-control bg-raised" style={{ width: size, height: size }}><BrandLogo id={p.logo} size={Math.round(size * 0.5)} title={p.name} /></span>
 );
 
 // "fits ~5K users", with how that's worked out on hover; a domain shows its first-year and renewal price instead
@@ -338,7 +338,7 @@ function Compare({ list, ctx }: { list: Plan[]; ctx: RowCtx }) {
       {cols.map((p, i) => {
         const f = FREE[p.free];
         return (
-          <div key={i} className="row-span-6 grid grid-rows-subgrid gap-3 rounded-[20px] border border-line p-4">
+          <div key={i} className="row-span-6 grid grid-rows-subgrid gap-3 rounded-card border border-line p-4">
             <div className="flex items-center gap-2.5">
               <Logo p={p} size={36} />
               <div className="min-w-0 flex-1 space-y-1">
@@ -374,7 +374,7 @@ export function GuideCard({ onConnect }: { onConnect: (provider: string) => void
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        className="illo-host lift group flex w-full items-center gap-3.5 rounded-[22px] border border-line bg-surface p-3 pr-4 text-left shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-blue">
+        className="illo-host lift group flex w-full items-center gap-3.5 rounded-card border border-line bg-surface p-3 pr-4 text-left shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-blue">
         <Illustration name="gift" size={50} className="-my-1 ml-0.5" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-semibold tracking-[-0.01em]">Start free</span>
@@ -401,7 +401,7 @@ export function GuidePage() {
   return (
     <div>
       <PageHeader title="Start free" subtitle={<>What each service gives you for $0, and when you’d start paying. <span className="whitespace-nowrap">Checked {CHECKED_WORDS}.</span></>} />
-      <div className="rounded-[28px] border border-line bg-surface p-4 shadow-soft sm:p-7">
+      <div className="rounded-panel border border-line bg-surface p-4 shadow-soft sm:p-7">
         <Guide onConnect={(id) => navigate(`/connections?connect=${encodeURIComponent(id)}`)} />
       </div>
     </div>

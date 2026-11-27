@@ -113,7 +113,7 @@ export function TrustBadge({ trust, owner, className }: { trust: Trust; owner?: 
     <span tabIndex={0} aria-label={`${t.word}: ${tip}`} className={cx('group/trust relative z-10 inline-flex h-6 shrink-0 cursor-help items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue', tone, className)}>
       <span aria-hidden className={cx('size-1.5 rounded-full', trust === 'owned' ? 'bg-lime' : trust === 'managed' ? 'bg-blue' : trust === 'understood' ? 'bg-[#65a30d]' : 'bg-faint')} />
       {t.word}
-      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-60 -translate-x-1/2 rounded-[14px] bg-[#111115] px-3 py-2 text-[12px] font-normal leading-snug text-white opacity-0 shadow-float transition-opacity group-hover/trust:visible group-hover/trust:opacity-100 group-focus-visible/trust:visible group-focus-visible/trust:opacity-100">{tip}</span>
+      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-60 -translate-x-1/2 rounded-control bg-[#111115] px-3 py-2 text-[12px] font-normal leading-snug text-white opacity-0 shadow-float transition-opacity group-hover/trust:visible group-hover/trust:opacity-100 group-focus-visible/trust:visible group-focus-visible/trust:opacity-100">{tip}</span>
     </span>
   );
 }
@@ -141,7 +141,7 @@ export function StorageBar({ label, bar, note, title, compact }: { label: ReactN
           ))}
         </div>
         {h && h.kind !== 'free' && (
-          <span role="tooltip" className="animate-pop pointer-events-none absolute bottom-full left-0 z-20 mb-2 rounded-[12px] bg-[#111115] px-2.5 py-1.5 text-[12px] text-white shadow-float"
+          <span role="tooltip" className="animate-pop pointer-events-none absolute bottom-full left-0 z-20 mb-2 rounded-control bg-[#111115] px-2.5 py-1.5 text-[12px] text-white shadow-float"
             style={{ left: `clamp(0px, ${pct(bar.segs.slice(0, hover!).reduce((n, s) => n + s.value, 0))}%, calc(100% - 180px))` }}>
             <span className="font-medium">{h.name}</span> · {size(h.value)} <span className="text-white/60">({Math.max(1, Math.round(pct(h.value)))}%)</span>
           </span>
@@ -192,12 +192,12 @@ export const progressWords = (l?: string) => {
   return /queued/.test(m) ? 'Waiting its turn in Coolify…' : /in progress/.test(m) ? 'Coolify is on it…' : /running/.test(m) ? 'Starting up…' : /exited|stopped/.test(m) ? 'Stopping…' : `Coolify: ${m}`;
 };
 export function ActionOutcome({ c, k }: { c: ReturnType<typeof useCoolify>; k: string }) {
-  if (c.busy === k) return <p role="status" className="mt-2 flex items-center gap-2 rounded-[14px] bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text"><Loader2 size={13} className="animate-spin" />{progressWords(c.lines.at(-1))}</p>;
+  if (c.busy === k) return <p role="status" className="mt-2 flex items-center gap-2 rounded-control bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text"><Loader2 size={13} className="animate-spin" />{progressWords(c.lines.at(-1))}</p>;
   if (c.done?.key !== k) return null;
   return (
     <div>
       <Outcome tone={c.done.tone} step={c.done.step}>{c.done.text}</Outcome>
-      {c.done.log?.length ? <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#111115] p-3 font-mono text-[11.5px] leading-relaxed text-white/80">{c.done.log.join('\n')}</pre> : null}
+      {c.done.log?.length ? <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-[#111115] p-3 font-mono text-[11.5px] leading-relaxed text-white/80">{c.done.log.join('\n')}</pre> : null}
       {c.done.ask && <AiButton className="mt-2" prompt={c.done.ask}>Ask Unit7 why it failed</AiButton>}
     </div>
   );
@@ -226,13 +226,13 @@ export function ProjectCard({ c, ctx, compact }: { c: Card; ctx: CardCtx; compac
   // who runs it is the logo on the left (its name on hover)
   const facts = [c.what, c.environment].filter(Boolean).join(' · ');
   return (
-    <article className={cx('lift relative flex min-w-0 flex-col rounded-[22px] border bg-surface p-4 shadow-soft', t === 'bad' ? 'border-bad/30' : t === 'warn' ? 'border-[#f59e0b]/40' : 'border-line', compact && 'p-3.5')}>
+    <article className={cx('lift relative flex min-w-0 flex-col rounded-card border bg-surface p-4 shadow-soft', t === 'bad' ? 'border-bad/30' : t === 'warn' ? 'border-warn-solid/40' : 'border-line', compact && 'p-3.5')}>
       <header className="flex items-start gap-3">
         <OwnerTile owner={c.owner} size={compact ? 34 : 40} />
         <div className="min-w-0 flex-1">
           <h3 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-[-0.015em]">
             <Dot tone={t === 'idle' ? 'idle' : t} />
-            {ctx.open ? <button type="button" onClick={() => ctx.open!(c)} className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{c.name}</button>
+            {ctx.open ? <button type="button" onClick={() => ctx.open!(c)} className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{c.name}</button>
               : <span className="truncate">{c.name}</span>}
           </h3>
           <p className="truncate text-[12.5px] text-muted" title={facts}>{facts}</p>
@@ -305,7 +305,7 @@ export function LooseBucket({ x, className }: { x: Xray; className?: string }) {
   const { parts, bits, unused } = looseOf(x);
   if (!parts.length && !unused) return null;
   return (
-    <section className={cx('flex flex-wrap items-center gap-3 rounded-[22px] border border-dashed border-line-strong bg-surface/60 p-4', className)}>
+    <section className={cx('flex flex-wrap items-center gap-3 rounded-card border border-dashed border-line-strong bg-surface/60 p-4', className)}>
       <div className="min-w-[200px] flex-1">
         <h3 className="text-[14px] font-semibold">Not part of a project</h3>
         <p className="mt-0.5 text-[12.5px] text-muted">{[...bits, unused ? `${size(unused)} of old images nobody uses` : ''].filter(Boolean).join(' · ') || 'Nothing'}</p>
@@ -339,5 +339,5 @@ export function CoolifyChip({ x }: { x: Xray }) {
 
 // skeleton cards while the X-ray comes back
 export function CardsSkeleton({ n = 4 }: { n?: number }) {
-  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-hidden>{Array.from({ length: n }, (_, i) => <div key={i} className="skeleton h-[188px] rounded-[22px]" style={{ animationDelay: `${i * 90}ms` }} />)}</div>;
+  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-hidden>{Array.from({ length: n }, (_, i) => <div key={i} className="skeleton h-[188px] rounded-card" style={{ animationDelay: `${i * 90}ms` }} />)}</div>;
 }

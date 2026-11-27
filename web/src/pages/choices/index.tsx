@@ -126,7 +126,7 @@ export function Choices({ choices, onPick, onDone, size = 'sm', label = 'Your ch
       {why && rec?.why && <p className="mt-2 text-[12px] leading-snug text-muted"><span className="font-medium text-ink-2">Recommended:</span> {rec.label} because {rec.why.replace(/[.\s]+$/, '')}.</p>}
       {st.s === 'error' && <p role="alert" className="mt-2 text-[12.5px] text-bad">{tidy(st.why)}</p>}
       {steps !== null && choices[steps]?.steps && (
-        <ol className="mt-2.5 list-decimal space-y-1 rounded-[14px] bg-raised py-2.5 pl-8 pr-3 text-[12.5px] text-ink-2 animate-pop">{choices[steps]!.steps!.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
+        <ol className="mt-2.5 list-decimal space-y-1 rounded-control bg-raised py-2.5 pl-8 pr-3 text-[12.5px] text-ink-2 animate-pop">{choices[steps]!.steps!.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
       )}
     </div>
   );

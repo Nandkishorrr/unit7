@@ -245,7 +245,7 @@ export function Composer({ chat, items = [], starters = STARTERS, next = [] }: {
       </div>
     )}
     <form onSubmit={(e) => { e.preventDefault(); void submit(); }}
-      className="relative overflow-visible rounded-[28px] border border-line-strong bg-surface shadow-[0_18px_40px_-24px_rgb(16_16_24/0.35)] transition focus-within:border-blue/50 focus-within:ring-4 focus-within:ring-blue-soft dark:shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] md:rounded-[30px]">
+      className="relative overflow-visible rounded-panel border border-line-strong bg-surface shadow-[0_18px_40px_-24px_rgb(16_16_24/0.35)] transition focus-within:border-blue/50 focus-within:ring-4 focus-within:ring-blue-soft dark:shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] md:rounded-panel">
       {yourAI && !watching && <BrainStrip brains={brains} />}
       {about.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3 md:px-6 md:pt-4" aria-label="What this chat is about">

@@ -68,9 +68,9 @@ function SearchStage({ initial, onPick, onOwn }: { initial?: { domain?: string; 
             <Input id="domain-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Your idea, like “sunny bakery” or sunnybakery.com" className="h-12 flex-1 text-[15px]" autoFocus />
             <Button type="submit" variant="primary" size="lg" icon={<Search size={16} />} loading={state.loading} disabled={!q.trim()}>Search</Button>
           </form>
-          {state.loading && <div className="grid gap-2.5 sm:grid-cols-2">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[76px] rounded-[18px]" />)}</div>}
+          {state.loading && <div className="grid gap-2.5 sm:grid-cols-2">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[76px] rounded-tile" />)}</div>}
           {state.error && (
-            <div className="rounded-[18px] bg-warn/10 px-4 py-3 text-[13.5px] text-warn">
+            <div className="rounded-tile bg-warn/10 px-4 py-3 text-[13.5px] text-warn">
               <p>{state.error}</p>
               {state.code === 'no_account' && <A href="/connections" className="mt-1.5 inline-flex items-center gap-1 font-medium text-blue-text hover:underline">Open Connections<ArrowUpRight size={13} /></A>}
             </div>
@@ -78,12 +78,12 @@ function SearchStage({ initial, onPick, onOwn }: { initial?: { domain?: string; 
           {state.ideas && (
             <div className="space-y-3 animate-rise">
               {state.ideas.exact && !state.ideas.exact.available && <p className="text-[13px] text-muted"><span className="font-medium text-ink">{state.ideas.exact.domain}</span> is taken. These are free:</p>}
-              {!state.ideas.suggestions.length ? <p className="rounded-[18px] border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">Nothing free for that name. Try another word.</p> : (
+              {!state.ideas.suggestions.length ? <p className="rounded-tile border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">Nothing free for that name. Try another word.</p> : (
                 <ul className="grid gap-2.5 sm:grid-cols-2">
                   {state.ideas.suggestions.map((s, i) => (
                     <li key={s.domain} className="animate-rise" style={{ animationDelay: `${i * 45}ms` }}>
                       <button type="button" onClick={() => onPick(s, state.ideas!)}
-                        className="group flex w-full items-center gap-3 rounded-[18px] border border-line bg-surface px-4 py-3.5 text-left shadow-soft transition hover:-translate-y-px hover:border-ink focus-visible:border-ink">
+                        className="group flex w-full items-center gap-3 rounded-tile border border-line bg-surface px-4 py-3.5 text-left shadow-soft transition hover:-translate-y-px hover:border-ink focus-visible:border-ink">
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2"><span className="truncate text-[15.5px] font-semibold tracking-[-0.015em]">{s.domain}</span>{i === 0 && !s.alternative && <Badge tone="lime">Best match</Badge>}</span>
                           <span className="block text-[12.5px] text-muted">{s.price ? <>{s.price.text} first year{s.price.renews && ` · then ${s.price.renews}`}</> : 'Price on Hostinger'}</span>
@@ -143,12 +143,12 @@ function BuyStage({ idea, ideas, onBack, onBought }: { idea: Idea; ideas: Ideas;
   return (
     <div className="space-y-5">
       <button type="button" onClick={onBack} className="-mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink"><ArrowLeft size={14} />Other names</button>
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-[22px] bg-raised/60 px-5 py-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-card bg-raised/60 px-5 py-4">
         <div className="min-w-0"><p className="text-[12.5px] text-muted">Your new domain</p><p className="truncate text-[22px] font-semibold tracking-[-0.03em]">{idea.domain}</p></div>
         {idea.price && <div className="text-right"><p className="text-[22px] font-semibold tabular tracking-[-0.03em]">{idea.price.text}</p><p className="text-[12px] text-muted">first year{idea.price.renews && `, then ${idea.price.renews}/year`}</p></div>}
       </div>
       {!ideas.canBuy || !idea.price ? (
-        <div className="space-y-3 rounded-[18px] bg-warn/10 px-4 py-3.5 text-[13.5px] text-warn">
+        <div className="space-y-3 rounded-tile bg-warn/10 px-4 py-3.5 text-[13.5px] text-warn">
           <p>{ideas.why ?? 'Unit7 can’t buy this one through Hostinger’s API.'} Buy it on Hostinger, then come back: Unit7 sets it up from there.</p>
           <div className="flex flex-wrap gap-2">
             <a href={checkout} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-bg hover:opacity-90">Buy on Hostinger<ArrowUpRight size={14} /></a>
@@ -174,7 +174,7 @@ function BuyStage({ idea, ideas, onBack, onBought }: { idea: Idea; ideas: Ideas;
         </div>
       )}
       {error && (
-        <div className="rounded-[16px] bg-bad/10 px-4 py-3 text-[13.5px] text-bad">
+        <div className="rounded-tile bg-bad/10 px-4 py-3 text-[13.5px] text-bad">
           <p>{error.text}</p>
           {error.checkout && <a href={checkout} target="_blank" rel="noopener" className="mt-1.5 inline-flex items-center gap-1 font-medium underline">Buy on Hostinger<ArrowUpRight size={13} /></a>}
         </div>
@@ -198,16 +198,16 @@ function SetupStage({ domain, onBack, onGo }: { domain: string; onBack: () => vo
   return (
     <div className="space-y-5">
       <button type="button" onClick={onBack} className="-mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink"><ArrowLeft size={14} />Back</button>
-      {error && <p className="rounded-[16px] bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{error}</p>}
+      {error && <p className="rounded-tile bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{error}</p>}
       <section>
         <h3 className="mb-2 text-[14px] font-semibold">Where should {domain} go?</h3>
-        {!plan && !error ? <div className="grid gap-2 sm:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[62px] rounded-[18px]" />)}</div>
-          : plan && !plan.apps.length ? <p className="rounded-[18px] border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">No apps to point it at yet. <A href="/projects" className="font-medium text-blue-text hover:underline">Deploy one first</A>, then come back.</p>
+        {!plan && !error ? <div className="grid gap-2 sm:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[62px] rounded-tile" />)}</div>
+          : plan && !plan.apps.length ? <p className="rounded-tile border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">No apps to point it at yet. <A href="/projects" className="font-medium text-blue-text hover:underline">Deploy one first</A>, then come back.</p>
           : (
             <div role="radiogroup" aria-label="App" className="grid max-h-[300px] gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2">
               {plan?.apps.map((a) => (
                 <button key={a.id} type="button" role="radio" aria-checked={app === a.id} onClick={() => setApp(a.id)}
-                  className={cx('flex items-center gap-3 rounded-[18px] border px-3.5 py-3 text-left transition', app === a.id ? 'border-blue bg-blue-soft/60 ring-4 ring-blue-soft' : 'border-line bg-surface hover:border-line-strong')}>
+                  className={cx('flex items-center gap-3 rounded-tile border px-3.5 py-3 text-left transition', app === a.id ? 'border-blue bg-blue-soft/60 ring-4 ring-blue-soft' : 'border-line bg-surface hover:border-line-strong')}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised"><BrandLogo id={a.logo ?? a.provider ?? 'unit7'} size={18} /></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{a.label}</span>{a.sub && <span className="block truncate text-[12px] text-muted">{a.sub}</span>}</span>
                   {app === a.id && <Check size={16} className="check-pop shrink-0 text-blue-text" aria-hidden />}
@@ -222,7 +222,7 @@ function SetupStage({ domain, onBack, onGo }: { domain: string; onBack: () => vo
           <div role="radiogroup" aria-label="DNS" className="grid gap-2 sm:grid-cols-2">
             {([['keep', plan.hostinger ? 'Keep it at Hostinger' : 'Keep it where it is', 'Nothing moves. Simplest.'], ['cloudflare', 'Move it to Cloudflare', plan.cloudflare ? 'Free, fast, and can point the bare domain anywhere.' : 'Connect Cloudflare first (free).']] as const).map(([v, t, d]) => (
               <button key={v} type="button" role="radio" aria-checked={dns === v} disabled={v === 'cloudflare' && !plan.cloudflare} onClick={() => setDns(v)}
-                className={cx('rounded-[18px] border px-4 py-3 text-left transition disabled:opacity-50', dns === v ? 'border-ink ring-4 ring-raised' : 'border-line hover:border-line-strong')}>
+                className={cx('rounded-tile border px-4 py-3 text-left transition disabled:opacity-50', dns === v ? 'border-ink ring-4 ring-raised' : 'border-line hover:border-line-strong')}>
                 <span className="flex items-center gap-2 text-[14px] font-medium"><BrandLogo id={v === 'keep' ? (plan.hostinger ? 'hostinger' : 'unit7') : 'cloudflare'} size={16} />{t}</span>
                 <span className="mt-0.5 block text-[12px] text-muted">{d}</span>
               </button>
@@ -276,7 +276,7 @@ function LaunchStage({ domain, target, dns, app, prefer = 'apex', onDone, onBack
       )}
       <ol className="space-y-1.5" aria-label="Steps">
         {steps.map((s, i) => (
-          <li key={s.key} className={cx('flex items-start gap-3 rounded-[16px] px-3.5 py-2.5 transition-colors', s.state === 'running' ? 'bg-blue-soft/60' : s.state === 'failed' ? 'bg-bad/8' : 'bg-raised/50')}>
+          <li key={s.key} className={cx('flex items-start gap-3 rounded-tile px-3.5 py-2.5 transition-colors', s.state === 'running' ? 'bg-blue-soft/60' : s.state === 'failed' ? 'bg-bad/8' : 'bg-raised/50')}>
             <Mark state={s.state} n={i + 1} />
             <div className="min-w-0 flex-1">
               <p className={cx('text-[13.5px] font-medium leading-snug', s.state === 'todo' && 'text-muted')}>{s.label}</p>

@@ -81,7 +81,7 @@ export function Frame({ icon, tone = 'neutral', title, count, sub, href, hrefLab
   right?: ReactNode; children?: ReactNode; className?: string;
 }) {
   return (
-    <section className={cx('@container animate-rise w-full min-w-0 rounded-[24px] border border-line bg-surface p-4 shadow-soft @md:p-5', className)}>
+    <section className={cx('@container animate-rise w-full min-w-0 rounded-card border border-line bg-surface p-4 shadow-soft @md:p-5', className)}>
       <header className="flex items-center gap-3">
         <IconCircle tone={tone} size={36}>{icon}</IconCircle>
         <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export function Fold<T>({ items, max = LIST_MAX, children, className, as = 'ul' 
 }
 
 // a status as a dot and a word; the dot breathes while something is happening, and glows when live
-const DOT: Record<Tone | 'work', string> = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', idle: 'bg-faint/60', work: 'bg-blue' };
+const DOT: Record<Tone | 'work', string> = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', idle: 'bg-faint/60', work: 'bg-blue' };
 export function LiveDot({ tone, glow }: { tone: Tone | 'work'; glow?: boolean }) {
   return (
     <span className="relative inline-flex size-2 shrink-0" aria-hidden>
@@ -150,7 +150,7 @@ export function IconBtn({ label, onClick, href, children, busy, danger, external
 // "Are you sure?" right where you clicked: one line, the risk in plain words, yes or no
 export function Sure({ text, yes, onYes, onNo, busy }: { text: ReactNode; yes: string; onYes: () => void; onNo: () => void; busy?: boolean }) {
   return (
-    <div role="alertdialog" aria-label="Are you sure?" className="animate-pop mt-2 flex flex-wrap items-center gap-2 rounded-[16px] border border-bad/25 bg-bad/6 px-3 py-2.5">
+    <div role="alertdialog" aria-label="Are you sure?" className="animate-pop mt-2 flex flex-wrap items-center gap-2 rounded-tile border border-bad/25 bg-bad/6 px-3 py-2.5">
       <p className="min-w-[180px] flex-1 text-[12.5px] text-ink-2"><span className="font-medium text-ink">Are you sure? </span>{text}</p>
       <Button size="sm" variant="ghost" onClick={onNo} disabled={busy}>Cancel</Button>
       <Button size="sm" variant="danger" onClick={onYes} loading={busy} autoFocus>{yes}</Button>
@@ -162,7 +162,7 @@ export function Sure({ text, yes, onYes, onNo, busy }: { text: ReactNode; yes: s
 // step: the next thing to do when it didn't work (Try again, Connect, Open approvals, Ask Unit7 why), from said()
 export function Outcome({ tone, children, step }: { tone: 'ok' | 'bad' | 'info'; children: ReactNode; step?: ToastAction }) {
   return (
-    <p role="status" className={cx('animate-pop mt-2 rounded-[14px] px-3 py-2 text-[12.5px]', tone === 'ok' ? 'bg-ok/10 text-ok' : tone === 'bad' ? 'bg-bad/8 text-bad' : 'bg-blue-soft text-blue-text')}>
+    <p role="status" className={cx('animate-pop mt-2 rounded-control px-3 py-2 text-[12.5px]', tone === 'ok' ? 'bg-ok/10 text-ok' : tone === 'bad' ? 'bg-bad/8 text-bad' : 'bg-blue-soft text-blue-text')}>
       {children}
       {step && <button type="button" onClick={() => void step.onClick()} className="ml-2 font-semibold underline underline-offset-2 hover:no-underline">{step.label}</button>}
     </p>

@@ -37,11 +37,11 @@ export function GiveToAI({ open, onClose, refId, title, start = 'fix', onSent }:
       <div className="space-y-4">
         <p className="text-[13.5px] text-ink-2">{title}</p>
         {!ticket && <Tabs value={what} onChange={setWhat} tabs={WHAT.map((w) => ({ value: w.id, label: w.label }))} />}
-        {err && <p className="rounded-[12px] bg-bad/10 px-3 py-2 text-[13px] text-bad">{err}</p>}
+        {err && <p className="rounded-control bg-bad/10 px-3 py-2 text-[13px] text-bad">{err}</p>}
         {!p && !err && <Skeleton className="h-52 w-full" />}
         {p && (
           <>
-            <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap rounded-[14px] bg-sunken px-3.5 py-3 text-[12.5px] leading-[1.55] text-ink-2">{p.subject ? `${p.subject}\n\n` : ''}{p.text}</pre>
+            <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap rounded-control bg-sunken px-3.5 py-3 text-[12.5px] leading-[1.55] text-ink-2">{p.subject ? `${p.subject}\n\n` : ''}{p.text}</pre>
             {p.hidden && <p className="text-[12.5px] text-muted">Hidden before it leaves: {p.hidden}.</p>}
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="primary" icon={<Copy size={15} />} onClick={copy}>Copy</Button>

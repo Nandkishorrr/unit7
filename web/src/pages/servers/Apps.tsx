@@ -13,7 +13,7 @@ import { LifecycleMenu, useArchived, KeepStar, PulseDetail, UsedPulse } from '..
 import { useServerApps } from '../serverapps/AppAccess';
 
 export type AppsView = 'projects' | 'domains' | 'databases' | 'jobs';
-const DOT = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', idle: 'bg-line-strong' } as const;
+const DOT = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', idle: 'bg-line-strong' } as const;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // the newest deploy Unit7 can see for a project: Coolify's, or the last change in its folder's git
@@ -62,12 +62,12 @@ function MiniCard({ c, page, maxMem, archivedKeys }: { c: Card; page: ServerPage
     // the menu sits beside the hover card's trigger, not inside it, so opening it doesn't open the card too
     <li className="relative min-w-0 focus-within:z-30">
       <HoverCard content={<Peek c={c} cost={cost} currency={page.currency} k={life?.key} />}>
-        <div className={cx('lift group relative flex h-full min-w-0 flex-col rounded-[20px] border bg-surface p-3.5 shadow-soft', t === 'bad' && !archived ? 'border-bad/30' : 'border-line', archived && 'opacity-60')}>
+        <div className={cx('lift group relative flex h-full min-w-0 flex-col rounded-card border bg-surface p-3.5 shadow-soft', t === 'bad' && !archived ? 'border-bad/30' : 'border-line', archived && 'opacity-60')}>
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-raised"><BrandLogo id={logo} size={20} /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={logo} size={20} /></span>
             <div className="min-w-0 flex-1">
               <h3 className="flex min-w-0 items-center gap-2 text-[14px] font-semibold tracking-[-0.01em]">
-                <button type="button" onClick={() => page.openProject(c.id)} className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{c.name}</button>
+                <button type="button" onClick={() => page.openProject(c.id)} className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{c.name}</button>
                 <span aria-hidden className={cx('size-2 shrink-0 rounded-full', DOT[t])} /><span className="sr-only">{healthWords(c.health)}</span>
                 {life && <KeepStar k={life.key} plain />}
               </h3>
@@ -127,7 +127,7 @@ function AlsoHere({ sys, x, page, serverName }: { sys: Card[]; x: Xray; page: Se
   if (!sys.length && !loose.parts.length && !loose.unused) return null;
   const words = [sys.length ? sys.map((c) => c.name).join(', ') : '', loose.words ? `not part of a project: ${loose.words}` : ''].filter(Boolean).join(' · ');
   return (
-    <details className="group rounded-[20px] border border-dashed border-line-strong bg-surface/60 px-4 py-3">
+    <details className="group rounded-card border border-dashed border-line-strong bg-surface/60 px-4 py-3">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 text-[13px] outline-none [&::-webkit-details-marker]:hidden">
         <ChevronRight size={15} className="shrink-0 text-muted transition-transform group-open:rotate-90" />
         <span className="shrink-0 font-medium text-ink">Also on this server</span>
@@ -168,7 +168,7 @@ function Projects({ sx, page, serverName, q }: { sx: ServerXray; page: ServerPag
   const groups = useMemo(() => [...shown.reduce((m, c) => m.set(c.owner, [...(m.get(c.owner) ?? []), c]), new Map<string, Card[]>())]
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])), [shown]);
   if (!own.length) return (
-    <div className="rounded-[24px] border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="rounded-card border border-dashed border-line-strong px-6 py-10 text-center">
       <p className="text-[15px] font-semibold">Nothing runs here yet apart from the system</p>
       <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted">Deploy an app and it shows up here as a project.</p>
       <AiButton size="md" className="mt-4" prompt={`Deploy an app to ${serverName}`}>Deploy something here</AiButton>
@@ -177,7 +177,7 @@ function Projects({ sx, page, serverName, q }: { sx: ServerXray; page: ServerPag
   );
   return (
     <div className="space-y-5">
-      {!shown.length && <p className="rounded-[18px] bg-raised px-4 py-6 text-center text-[13px] text-muted">Nothing here matches “{q.trim()}”.</p>}
+      {!shown.length && <p className="rounded-tile bg-raised px-4 py-6 text-center text-[13px] text-muted">Nothing here matches “{q.trim()}”.</p>}
       {groups.length > 1 ? groups.map(([owner, cs]) => <Group key={owner} owner={owner} cards={cs} page={page} maxMem={maxMem} x={x} forceOpen={!!needle} />)
         : <Grid cards={shown} page={page} maxMem={maxMem} />}
       {!needle && <AlsoHere sys={sys} x={x} page={page} serverName={serverName} />}
@@ -196,8 +196,8 @@ export function AppsTab({ sx, page, serverName, view, onView }: { sx: ServerXray
   return (
     <div className="space-y-4">
       {x.coolify && !x.coolify.connected && coolifyOwned > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[20px] border border-line bg-surface px-4 py-3 shadow-soft">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised"><BrandLogo id="coolify" size={18} /></span>
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 shadow-soft">
+          <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id="coolify" size={18} /></span>
           <p className="min-w-[200px] flex-1 text-[13px] text-ink-2"><b className="font-semibold text-ink">Coolify runs {coolifyOwned === own.length ? 'all of these' : plural(coolifyOwned, 'of these', 'of these')}.</b> Connect it to restart, deploy and read logs from here. Coolify stays in charge.</p>
           <Button size="sm" variant="primary" onClick={page.connect}>Connect Coolify</Button>
         </div>

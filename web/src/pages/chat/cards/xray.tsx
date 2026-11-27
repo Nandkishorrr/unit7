@@ -28,7 +28,7 @@ function Bars({ x, u }: { x: Xray | null; u: Usage }) {
     </div>
   );
 }
-const Stale = ({ since }: { since: string }) => <p className="mb-3 flex items-center gap-2 rounded-[14px] bg-warn/8 px-3 py-2 text-[12.5px] text-ink-2"><AlertTriangle size={14} className="shrink-0 text-warn" />Showing what Unit7 saw {hoursAgo(since)}: the server didn’t answer.</p>;
+const Stale = ({ since }: { since: string }) => <p className="mb-3 flex items-center gap-2 rounded-control bg-warn/8 px-3 py-2 text-[12.5px] text-ink-2"><AlertTriangle size={14} className="shrink-0 text-warn" />Showing what Unit7 saw {hoursAgo(since)}: the server didn’t answer.</p>;
 
 // server.xray: the summary, memory and disk by project, and the projects themselves
 export function XrayCard({ output: x }: { output: Xray }) {
@@ -42,7 +42,7 @@ export function XrayCard({ output: x }: { output: Xray }) {
       <div className="mt-3.5">{u.data ? <Bars x={x} u={u.data} /> : u.error ? null : <div className="space-y-3" aria-hidden><Skeleton className="h-2.5 rounded-full" /><Skeleton className="h-2.5 rounded-full" /></div>}</div>
       {own.length > 0 && <Fold items={own} max={4} as="div" className="mt-3.5 grid gap-2 @md:grid-cols-2">{(c) => <ProjectCard key={c.id} c={c} ctx={ctx} compact />}</Fold>}
       {x.coolify && !x.coolify.connected && (
-        <button type="button" onClick={() => navigate(serverHref(x.serverId))} className="mt-3 flex w-full items-center gap-2.5 rounded-[16px] border border-dashed border-line-strong px-3 py-2.5 text-left text-[12.5px] transition hover:border-ink/30">
+        <button type="button" onClick={() => navigate(serverHref(x.serverId))} className="mt-3 flex w-full items-center gap-2.5 rounded-tile border border-dashed border-line-strong px-3 py-2.5 text-left text-[12.5px] transition hover:border-ink/30">
           <BrandLogo id="coolify" size={16} /><span className="flex-1 text-ink-2">Connect Coolify in three steps to restart, deploy and read logs from here.</span><span className="font-medium text-blue-text">Connect</span>
         </button>
       )}
@@ -59,7 +59,7 @@ export function UsageCard({ output: u }: { output: Usage & { serverId: string; s
       {u.stale && <Stale since={u.stale.since} />}
       <Bars x={x.data ?? null} u={u} />
       {top.length > 0 && (
-        <ul className="mt-3.5 divide-y divide-line rounded-[16px] border border-line">
+        <ul className="mt-3.5 divide-y divide-line rounded-tile border border-line">
           {top.map((s) => (
             <li key={s.id} className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
               <span className="min-w-0 flex-1 truncate font-medium text-ink">{s.name}</span>
@@ -92,7 +92,7 @@ export function CoolifyProjectsCard({ input, output: o }: { input: any; output: 
     <Frame icon={<BrandLogo id="coolify" size={17} />} title="Coolify projects" count={o.projects.length} sub={`On ${o.server}${o.version ? ` · Coolify ${o.version}` : ''}`} href={serverHref(input?.serverId)} hrefLabel="Open the server page">
       <Fold items={o.projects} max={4} className="space-y-2">
         {(p) => (
-          <li key={p.uuid} className="rounded-[18px] border border-line px-3 py-2.5">
+          <li key={p.uuid} className="rounded-tile border border-line px-3 py-2.5">
             <p className="text-[14px] font-semibold">{p.name}</p>
             {p.environments.map((e) => (
               <div key={e.name} className="mt-1.5">
@@ -153,7 +153,7 @@ export function CoolifyDeploysCard({ input, output }: { input: any; output: Dep[
   };
   return (
     <Frame icon={<Rocket size={16} />} title="Deploys" count={output.length} sub="Through Coolify, newest first" href={serverHref(input?.serverId)} hrefLabel="Open the server page">
-      <Fold items={output} className="divide-y divide-line rounded-[16px] border border-line">
+      <Fold items={output} className="divide-y divide-line rounded-tile border border-line">
         {(d, i) => {
           const [tone, word] = STATUS(d.status === 'finished' ? 'running' : d.status);
           return (
@@ -202,7 +202,7 @@ export function CoolifyEnvsCard({ input, output }: { input: any; output: { key: 
   return (
     <Frame icon={<Eye size={16} />} title="Settings" count={list.length} sub="Values stay hidden until you press Show." href={serverHref(input?.serverId)} hrefLabel="Open the server page">
       {!list.length ? <p className="text-[12.5px] text-muted">No settings yet.</p> : (
-        <Fold items={list} max={8} className="divide-y divide-line rounded-[16px] border border-line">
+        <Fold items={list} max={8} className="divide-y divide-line rounded-tile border border-line">
           {(e) => <RevealRow key={e.key} k={e.key} r={rv} human canShow={!!(input?.serverId && input?.uuid)} compact />}
         </Fold>
       )}
@@ -285,7 +285,7 @@ export function CoolifyBuildCard({ input, output: o }: { input: any; output: Bui
       </ol>
       {o.failed?.logTail?.length ? <Terminal lines={o.failed.logTail.map(rawWords)} className="mt-3 !max-h-[200px] !min-h-0 !bg-[#111115] text-white" /> : null}
       {o.missing?.length ? <p className="mt-3 text-[12.5px] text-ink-2">Still needed: {o.missing.join(', ')}.</p> : null}
-      {(o.next || (o.declined && o.note)) && <p className="mt-3 rounded-[14px] bg-raised px-3 py-2 text-[12.5px] text-ink-2">{noTools(o.next ?? o.note ?? '')}</p>}
+      {(o.next || (o.declined && o.note)) && <p className="mt-3 rounded-control bg-raised px-3 py-2 text-[12.5px] text-ink-2">{noTools(o.next ?? o.note ?? '')}</p>}
     </Frame>
   );
 }

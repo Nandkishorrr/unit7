@@ -86,7 +86,7 @@ export function ReadinessCard({ projectId, className }: { projectId: string; cla
   const loaded = !!data;
   useEffect(() => { if (loaded && location.hash === '#readiness') document.getElementById('readiness')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [loaded]);
   if (error && !data) return <Card className={cx('p-5', className)}><p className="text-[13px] text-bad">{tidy(error)}</p></Card>;
-  if (!data) return <Skeleton className={cx('h-[220px] rounded-[24px]', className)} />;
+  if (!data) return <Skeleton className={cx('h-[220px] rounded-card', className)} />;
   const left = data.checks.filter((c) => !c.ok);
   const shown = all ? data.checks : left.slice(0, 3);
   return (
@@ -100,7 +100,7 @@ export function ReadinessCard({ projectId, className }: { projectId: string; cla
           </div>
         </div>
         {data.ready && !all ? (
-          <p className="mt-4 flex items-center gap-2 rounded-[18px] bg-lime-soft px-4 py-3 text-[13px] text-ink"><Rocket size={15} aria-hidden />Own domain, HTTPS, backups, alerts and the rest: all done.</p>
+          <p className="mt-4 flex items-center gap-2 rounded-tile bg-lime-soft px-4 py-3 text-[13px] text-ink"><Rocket size={15} aria-hidden />Own domain, HTTPS, backups, alerts and the rest: all done.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line">{shown.map((c) => <Row key={c.key} c={c} onDone={done} />)}</ul>
         )}

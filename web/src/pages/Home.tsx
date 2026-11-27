@@ -127,7 +127,7 @@ export function Home({ me }: { me: Me }) {
     <div className="chat-home flex min-h-0 flex-1 gap-3 min-[90rem]:gap-4">
       <Rail current={chat.convId} onOpen={chat.open} onNew={chat.newChat} folded={folded} onFold={fold} />
 
-      <section aria-label="Ask Unit7" className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-line bg-surface shadow-soft md:rounded-[32px]">
+      <section aria-label="Ask Unit7" className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-soft md:rounded-panel">
         <Sky on={phase !== 'chat'} />
 
         <header className={cx('relative z-10 flex h-14 shrink-0 items-center gap-1.5 px-3 md:px-4', !chatting && 'lg:hidden', chatting && 'border-b border-line')}>
@@ -229,18 +229,18 @@ const Count = ({ n }: { n: number }) => <span className="absolute -right-0.5 -to
 function ThreadSkeleton() {
   return (
     <div className="space-y-5 pt-4" aria-busy="true" aria-label="Loading the conversation">
-      <Skeleton className="ml-auto h-11 w-[46%] rounded-[22px] rounded-br-[8px]" />
+      <Skeleton className="ml-auto h-11 w-[46%] rounded-card rounded-br-[8px]" />
       <div className="flex gap-3">
         <Skeleton className="hidden size-7 shrink-0 rounded-full sm:block" />
         <div className="min-w-0 flex-1 space-y-2.5 pt-1">
           <Skeleton className="h-3.5 w-[78%] rounded-full" /><Skeleton className="h-3.5 w-[56%] rounded-full" />
-          <div className="!mt-4 rounded-[20px] border border-line p-4">
-            <div className="flex items-center gap-3"><Skeleton className="size-10 shrink-0 rounded-[14px]" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-[40%] rounded-full" /><Skeleton className="h-3 w-[24%] rounded-full" /></div><Skeleton className="h-8 w-20 rounded-full" /></div>
+          <div className="!mt-4 rounded-card border border-line p-4">
+            <div className="flex items-center gap-3"><Skeleton className="size-10 shrink-0 rounded-control" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-[40%] rounded-full" /><Skeleton className="h-3 w-[24%] rounded-full" /></div><Skeleton className="h-8 w-20 rounded-full" /></div>
             <Skeleton className="mt-4 h-2 w-full rounded-full" />
           </div>
         </div>
       </div>
-      <Skeleton className="ml-auto h-11 w-[34%] rounded-[22px] rounded-br-[8px]" />
+      <Skeleton className="ml-auto h-11 w-[34%] rounded-card rounded-br-[8px]" />
     </div>
   );
 }
@@ -350,7 +350,7 @@ function QuickActions() {
       {QUICK.map((q, i) => (
         <div key={q.key} className="animate-rise" style={{ animationDelay: `${120 + i * 60}ms` }}>
           <button type="button" onClick={() => (q.key === 'domain' ? openDomainLaunch() : q.key === 'servers' ? navigate('/checkup?run=1') : fillAsk(ASK[q.key]))} onPointerMove={tilt} onPointerLeave={untilt}
-            className="quick quick-tilt ai-ring group relative flex h-[118px] w-full flex-col items-start justify-between overflow-hidden rounded-[22px] p-4 text-left text-[#141419] active:scale-[0.98] md:h-[150px] md:rounded-[24px] min-[105rem]:h-[172px] min-[105rem]:p-5"
+            className="quick quick-tilt ai-ring group relative flex h-[118px] w-full flex-col items-start justify-between overflow-hidden rounded-card p-4 text-left text-[#141419] active:scale-[0.98] md:h-[150px] md:rounded-card min-[105rem]:h-[172px] min-[105rem]:p-5"
             style={{ ['--q' as string]: q.bg, ['--qd' as string]: q.dark }}>
             <span className="relative z-10 line-clamp-2 max-w-[84%] text-[14px] font-semibold leading-snug tracking-[-0.01em] xl:text-[15px] min-[105rem]:text-[16px]">{q.title}</span>
             {/* a small AI badge that opens into "Ask Unit7" on hover */}
@@ -408,7 +408,7 @@ const TASK_ICON: Record<string, typeof Globe> = {
   bell: BellRing, wallet: Wallet, approval: ShieldCheck, lock: Lock, disk: HardDrive, bug: Bug, database: Database, mail: MailWarning,
 };
 const SEV_WORD: Record<Task['severity'], string> = { alert: 'Urgent', warn: 'Worth a look soon', info: 'When you have a minute' };
-const sevDot = (s: Task['severity']) => (s === 'alert' ? 'bg-bad' : s === 'warn' ? 'bg-[#f59e0b]' : '');
+const sevDot = (s: Task['severity']) => (s === 'alert' ? 'bg-bad' : s === 'warn' ? 'bg-warn-solid' : '');
 
 function TaskIcon({ t }: { t: Task }) {
   const I = TASK_ICON[t.icon];
@@ -462,7 +462,7 @@ function Suggested({ tasks, busy, onDo, onDismiss }: { tasks: Task[]; busy: stri
       <h2 id="suggested-h" className="mb-1 px-3 text-[12px] font-medium text-faint animate-rise [animation-delay:80ms]">Suggested for you</h2>
       <ul>
         {tasks.map((t, i) => (
-          <li key={t.id} className="group relative flex min-h-11 items-center gap-3 rounded-[14px] py-1.5 pl-3 pr-1 transition-colors focus-within:bg-raised/70 hover:bg-raised/70 animate-rise" style={{ animationDelay: `${120 + i * 50}ms` }}>
+          <li key={t.id} className="group relative flex min-h-11 items-center gap-3 rounded-control py-1.5 pl-3 pr-1 transition-colors focus-within:bg-raised/70 hover:bg-raised/70 animate-rise" style={{ animationDelay: `${120 + i * 50}ms` }}>
             {t.severity === 'alert' && !mark[t.id] && <span aria-hidden className="absolute left-[3px] top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-bad" />}
             {mark[t.id] ? <StatusMark state={mark[t.id]} size={18} label={mark[t.id] === 'ok' ? 'Fixed and checked' : mark[t.id] === 'work' ? 'Checking again' : 'Still there'} className="shrink-0" /> : <TaskIcon t={t} />}
             <HoverCard content={<Why t={t} />}>
@@ -546,7 +546,7 @@ function Waiting({ items, me, reload, calm }: { items: any[]; me: Me; reload: ()
   };
   if (!items.length && calm) return <AllClear key={cleared} />;
   return (
-    <section className={cx('rounded-[24px] border bg-surface p-4 shadow-soft transition-shadow', items.length ? 'border-blue/25 ring-4 ring-blue-soft' : 'border-line')}>
+    <section className={cx('rounded-card border bg-surface p-4 shadow-soft transition-shadow', items.length ? 'border-blue/25 ring-4 ring-blue-soft' : 'border-line')}>
       <div className="flex items-center gap-2.5">
         <IconCircle size={34} tone={items.length ? 'blue' : 'lime'}>{items.length ? <ShieldCheck size={16} /> : <Check size={16} strokeWidth={2.6} />}</IconCircle>
         <div className="min-w-0 flex-1">
@@ -558,7 +558,7 @@ function Waiting({ items, me, reload, calm }: { items: any[]; me: Me; reload: ()
       {items.length > 0 && (
         <ul className="mt-3 space-y-2">
           {items.slice(0, 4).map((a) => { const w = approvalWords(a); return (
-            <li key={a.id} className="rounded-[16px] bg-raised p-3 animate-rise">
+            <li key={a.id} className="rounded-tile bg-raised p-3 animate-rise">
               <p className="text-[13px] font-medium leading-snug" title={w.raw || undefined}>{w.title}</p>
               <p className="mt-0.5 truncate text-[11.5px] text-muted">{w.who} · {timeAgo(a.created_at)}{a.environment ? ` · ${a.environment}` : ''}</p>
               <ExplainBlock compact className="mt-2" e={{ ...explainOf(a, w, changeWords(a.tool, a.input)), what: '', advanced: undefined }} labels={APPROVAL_LABELS} />
@@ -581,7 +581,7 @@ function Waiting({ items, me, reload, calm }: { items: any[]; me: Me; reload: ()
 const BURST = ['#c6f432', '#1f5bff', '#8b5cf6', '#c6f432', '#26b5f0', '#1f5bff', '#d16bf5', '#c6f432'];
 function AllClear() {
   return (
-    <section className="relative overflow-hidden rounded-[24px] border border-line bg-surface p-4 shadow-soft animate-rise">
+    <section className="relative overflow-hidden rounded-card border border-line bg-surface p-4 shadow-soft animate-rise">
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-lime/25 blur-2xl dark:bg-lime/10" />
       <div className="relative flex items-center gap-3.5">
         <span className="relative grid size-16 shrink-0 place-items-center">
@@ -603,11 +603,11 @@ const lookWords = (n: number) => `${n} need${n === 1 ? 's' : ''} a look`;
 function GlanceCard({ g }: { g: Glance | null }) {
   if (!g) {
     return (
-      <section aria-busy="true" aria-label="Loading how things are" className="rounded-[24px] border border-line bg-surface p-2 shadow-soft">
+      <section aria-busy="true" aria-label="Loading how things are" className="rounded-card border border-line bg-surface p-2 shadow-soft">
         <Skeleton className="mx-2.5 mb-3 mt-3 h-3.5 w-20 rounded-full" />
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-3 px-2.5 py-2.5">
-            <Skeleton className="size-9 shrink-0 rounded-[12px]" />
+            <Skeleton className="size-9 shrink-0 rounded-control" />
             <div className="flex-1 space-y-1.5"><Skeleton className="h-3 w-16 rounded-full" /><Skeleton className="h-2.5 w-24 rounded-full" /></div>
             <Skeleton className="h-6 w-8 rounded-[8px]" />
           </div>
@@ -618,7 +618,7 @@ function GlanceCard({ g }: { g: Glance | null }) {
   const { apps, servers, domains } = g;
   const tone = (n: number, look: number): 'ok' | 'bad' | 'idle' => (look ? 'bad' : n ? 'ok' : 'idle');
   return (
-    <section className="rounded-[24px] border border-line bg-surface p-2 shadow-soft">
+    <section className="rounded-card border border-line bg-surface p-2 shadow-soft">
       <h2 className="px-2.5 pb-1 pt-2 text-[14.5px] font-medium tracking-[-0.01em]">At a glance</h2>
       <HealthRow href="/map?type=app" icon={<AppWindow size={16} />} label="Apps" n={apps.n} tone={tone(apps.n, apps.look)}
         word={apps.look ? lookWords(apps.look) : apps.n ? 'All good' : 'None yet'}
@@ -641,12 +641,12 @@ function GlanceCard({ g }: { g: Glance | null }) {
 function HealthRow({ href, icon, label, n, word, tone, extra, aria }: { href: string; icon: React.ReactNode; label: string; n: number; word: string | string[]; tone: 'ok' | 'bad' | 'warn' | 'idle'; extra?: React.ReactNode; aria?: string }) {
   const words = typeof word === 'string' ? [word] : word;
   return (
-    <A href={href} aria-label={`${label}: ${aria ?? n}, ${words.join(', ')}`} className="group flex items-center gap-3 rounded-[16px] px-2.5 py-2.5 transition hover:bg-raised">
-      <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised text-ink-2 transition group-hover:bg-surface">{icon}</span>
+    <A href={href} aria-label={`${label}: ${aria ?? n}, ${words.join(', ')}`} className="group flex items-center gap-3 rounded-tile px-2.5 py-2.5 transition hover:bg-raised">
+      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised text-ink-2 transition group-hover:bg-surface">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center text-[13px] font-medium text-ink">{label}{extra}</span>
         <span className="flex items-start gap-1.5 text-[11.5px] leading-snug text-muted">
-          <span className={cx('mt-[5px] size-1.5 shrink-0 rounded-full', tone === 'ok' ? 'bg-ok' : tone === 'bad' ? 'bg-bad' : tone === 'warn' ? 'bg-[#f59e0b]' : 'bg-faint/60')} />
+          <span className={cx('mt-[5px] size-1.5 shrink-0 rounded-full', tone === 'ok' ? 'bg-ok' : tone === 'bad' ? 'bg-bad' : tone === 'warn' ? 'bg-warn-solid' : 'bg-faint/60')} />
           <span className="min-w-0">{words.map((w, i) => <Fragment key={w}>{i > 0 && ' '}<span className="whitespace-nowrap">{w}{i < words.length - 1 && ' ·'}</span></Fragment>)}</span>
         </span>
       </span>

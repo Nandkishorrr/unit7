@@ -36,7 +36,7 @@ function App() {
       {q.get('only') !== 'chat' && <>
         <div className="grid gap-4 lg:grid-cols-[1fr_320px] [&>*]:min-w-0">
           <ReplayCard incidentId={ids.inc} serviceId={ids.inc ? undefined : ids.svc} />
-          <div className="space-y-3"><MorningBrief /><div className="rounded-[24px] border border-line bg-surface p-4 shadow-soft"><p className="mb-2 text-[13px] text-muted">An alert row</p><ReplayButton serviceId={ids.svc} at={new Date(Date.now() - 35 * 60_000).toISOString()} /></div></div>
+          <div className="space-y-3"><MorningBrief /><div className="rounded-card border border-line bg-surface p-4 shadow-soft"><p className="mb-2 text-[13px] text-muted">An alert row</p><ReplayButton serviceId={ids.svc} at={new Date(Date.now() - 35 * 60_000).toISOString()} /></div></div>
         </div>
         <Timeline serviceId={ids.svc} startHealthy title="What changed on this app" />
         <Timeline serverId={ids.srv} />

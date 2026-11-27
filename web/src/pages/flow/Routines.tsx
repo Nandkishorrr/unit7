@@ -98,7 +98,7 @@ function usePreview(input: Record<string, unknown> | null) {
 
 function PhoneSwitch({ on, set }: { on: boolean; set: (v: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[18px] border border-line bg-raised/50 px-4 py-3">
+    <div className="flex items-center justify-between gap-4 rounded-tile border border-line bg-raised/50 px-4 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <Smartphone size={17} aria-hidden className="shrink-0 text-muted" />
         <div className="min-w-0"><p className="text-[13.5px] font-medium">Tell me on my phone</p><p className="text-[12px] text-muted">It’s always in Activity. A run that fails always reaches your phone.</p></div>
@@ -114,7 +114,7 @@ function StepList({ steps, results }: { steps: { tool: string; title?: string }[
       {steps.map((s, i) => {
         const r = results?.[i];
         return (
-          <li key={i} className="flex items-start gap-3 rounded-[14px] bg-raised/60 px-3 py-2.5">
+          <li key={i} className="flex items-start gap-3 rounded-control bg-raised/60 px-3 py-2.5">
             <StepMark n={i + 1} status={r?.status} />
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-medium leading-snug">{toolWords(s.tool, s.title)}</p>
@@ -176,8 +176,8 @@ function SaveDialog({ open, onClose, conversationId, name: initialName, scope }:
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-muted"><ListChecks size={14} aria-hidden />What it does</p>
           {pv.plan?.steps ? <StepList steps={pv.plan.steps} />
-            : pv.error && !scheduleErr ? <p className="rounded-[14px] bg-warn/10 px-3 py-2.5 text-[13px] text-warn">{pv.error}</p>
-            : <div className="space-y-1.5">{[0, 1].map((i) => <Skeleton key={i} className="h-11 rounded-[14px]" />)}</div>}
+            : pv.error && !scheduleErr ? <p className="rounded-control bg-warn/10 px-3 py-2.5 text-[13px] text-warn">{pv.error}</p>
+            : <div className="space-y-1.5">{[0, 1].map((i) => <Skeleton key={i} className="h-11 rounded-control" />)}</div>}
           {!!pv.plan?.skipped?.length && (
             <details className="mt-2 text-[12.5px] text-muted">
               <summary className="cursor-pointer select-none">{pv.plan.skipped.length} step{pv.plan.skipped.length > 1 ? 's' : ''} left out</summary>
@@ -223,7 +223,7 @@ function NewDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
         <ScheduleField value={schedule} onChange={setSchedule} preview={pv.plan} error={pv.error} />
         <PhoneSwitch on={phone} set={setPhone} />
         {pv.plan && (
-          <p className={cx('flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[12.5px]', pv.plan.runsOn ? 'bg-blue-soft text-blue-text' : 'bg-warn/10 text-warn')}>
+          <p className={cx('flex items-start gap-2 rounded-control px-3 py-2.5 text-[12.5px]', pv.plan.runsOn ? 'bg-blue-soft text-blue-text' : 'bg-warn/10 text-warn')}>
             {pv.plan.runsOn ? <><AiSparkle size={14} still className="mt-px shrink-0" />Runs on {pv.plan.runsOn.replace(/^Your/, 'your')}. Only your own routines ever use it.</>
               : <><TriangleAlert size={14} className="mt-px shrink-0" />{pv.plan.noBrain}</>}
           </p>
@@ -270,17 +270,17 @@ function Details({ routine, onClose }: { routine: Routine | null; onClose: () =>
           <Fact label="Next">{r.paused ? 'Paused' : whenWords(r.next)}</Fact>
           <Fact label="Runs on">{r.kind === 'steps' ? 'Saved steps, no AI' : r.runsOn ?? 'No AI set up'}</Fact>
         </section>
-        {r.paused && r.pausedWhy && <p className="flex items-start gap-2 rounded-[14px] bg-warn/10 px-3 py-2.5 text-[13px] text-warn"><TriangleAlert size={15} className="mt-px shrink-0" />{r.pausedWhy}</p>}
+        {r.paused && r.pausedWhy && <p className="flex items-start gap-2 rounded-control bg-warn/10 px-3 py-2.5 text-[13px] text-warn"><TriangleAlert size={15} className="mt-px shrink-0" />{r.pausedWhy}</p>}
         <section>
           <h3 className="mb-2 text-[13px] font-semibold">What it does</h3>
-          {r.kind === 'steps' ? <StepList steps={r.steps} /> : <blockquote className="rounded-[14px] bg-raised/60 px-4 py-3 text-[14px] leading-relaxed">“{r.ask}”</blockquote>}
+          {r.kind === 'steps' ? <StepList steps={r.steps} /> : <blockquote className="rounded-control bg-raised/60 px-4 py-3 text-[14px] leading-relaxed">“{r.ask}”</blockquote>}
           {r.kind === 'ask' && r.askBy && r.askBy !== 'person' && <p className="mt-2 text-[12.5px] text-muted">{r.askBy === 'ai' ? 'Written by an AI' : 'Saved before Unit7 noted who wrote it'}: it runs as a suggestion, not as your own words.</p>}
           {!!r.scope.length && <p className="mt-2 text-[12.5px] text-muted">About {r.scope.map((s) => s.name).join(', ')}</p>}
         </section>
         {r.mine && (
           <section>
             {editing ? (
-              <div className="space-y-3 rounded-[18px] border border-line p-4">
+              <div className="space-y-3 rounded-tile border border-line p-4">
                 <ScheduleField value={schedule} onChange={setSchedule} preview={pv.plan} error={pv.error} />
                 <div className="flex justify-end gap-2"><Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button><Button variant="dark" size="sm" disabled={!pv.plan} onClick={saveSchedule}>Save</Button></div>
               </div>
@@ -289,14 +289,14 @@ function Details({ routine, onClose }: { routine: Routine | null; onClose: () =>
         )}
         <section>
           <h3 className="mb-2 text-[13px] font-semibold">Runs</h3>
-          {!runs ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-[16px]" />)}</div>
-            : !runs.length ? <p className="rounded-[16px] border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-muted">No runs yet. {r.paused ? '' : `The first is ${whenWords(r.next)}.`}</p>
+          {!runs ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-tile" />)}</div>
+            : !runs.length ? <p className="rounded-tile border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-muted">No runs yet. {r.paused ? '' : `The first is ${whenWords(r.next)}.`}</p>
             : (
               <ul className="space-y-2">
                 {runs.map((x) => {
                   const res = resultOf(x.status), on = openRun === x.id;
                   return (
-                    <li key={x.id} className="overflow-hidden rounded-[16px] border border-line">
+                    <li key={x.id} className="overflow-hidden rounded-tile border border-line">
                       <button type="button" onClick={() => setOpenRun(on ? null : x.id)} aria-expanded={on} className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-raised/60">
                         <Badge tone={res.tone === 'neutral' ? 'neutral' : res.tone}>{x.status === 'running' && <Loader2 size={12} className="animate-spin" />}{res.word}</Badge>
                         <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{x.summary ?? (x.status === 'running' ? 'Working on it…' : '')}</span>
@@ -321,7 +321,7 @@ function Details({ routine, onClose }: { routine: Routine | null; onClose: () =>
   );
 }
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="rounded-[18px] bg-raised/60 px-4 py-3"><p className="text-[12px] text-muted">{label}</p><p className="mt-0.5 text-[14px] font-medium leading-snug">{children}</p></div>
+  <div className="rounded-tile bg-raised/60 px-4 py-3"><p className="text-[12px] text-muted">{label}</p><p className="mt-0.5 text-[14px] font-medium leading-snug">{children}</p></div>
 );
 
 // --- the page --------------------------------------------------------------------------------------------------------
@@ -339,9 +339,9 @@ export function RoutinesPage() {
     <div>
       <PageHeader title="Routines" subtitle="What Unit7 does for you on a schedule, as you, with the same approvals as when you ask."
         actions={<AiButton onClick={() => setCreating(true)}>New routine</AiButton>} />
-      {error && <p className="mb-4 rounded-[16px] bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{error}</p>}
-      {noBrain && <p className="mb-4 flex items-start gap-2 rounded-[16px] bg-warn/10 px-4 py-3 text-[13px] text-warn"><TriangleAlert size={15} className="mt-px shrink-0" />{noBrain}</p>}
-      {!list ? <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[84px] rounded-[24px]" />)}</div>
+      {error && <p className="mb-4 rounded-tile bg-bad/10 px-4 py-3 text-[13.5px] text-bad">{error}</p>}
+      {noBrain && <p className="mb-4 flex items-start gap-2 rounded-tile bg-warn/10 px-4 py-3 text-[13px] text-warn"><TriangleAlert size={15} className="mt-px shrink-0" />{noBrain}</p>}
+      {!list ? <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[84px] rounded-card" />)}</div>
         : !list.length ? (
           <Empty art={<Illustration name="routines" size={104} />} title="No routines yet"
             body="After something works in the chat, press “Save as a routine” under it. Or tell Unit7 what to do every week, in your own words."
@@ -371,7 +371,7 @@ export function RoutinesPage() {
                 const res = r.running ? RESULT.running! : resultOf(r.lastStatus);
                 return (
                   <li key={r.id} className="animate-rise" style={{ animationDelay: `${60 + i * 40}ms` }}>
-                    <div className={cx('group flex flex-wrap items-center gap-3 rounded-[24px] border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong sm:flex-nowrap', r.paused && 'opacity-75')}>
+                    <div className={cx('group flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong sm:flex-nowrap', r.paused && 'opacity-75')}>
                       <button type="button" onClick={() => setShown(r.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left max-sm:basis-full" aria-label={`${r.name}: details and runs`}>
                         <IconCircle tone={r.kind === 'ask' ? 'soft' : 'neutral'} size={42}>{r.kind === 'ask' ? <AiSparkle size={18} still /> : <Repeat size={18} />}</IconCircle>
                         <span className="min-w-0">
@@ -380,7 +380,7 @@ export function RoutinesPage() {
                         </span>
                       </button>
                       <span className="flex items-center gap-1.5 text-[12.5px] font-medium" title={r.lastSummary ?? undefined}>
-                        {r.running ? <Loader2 size={13} className="animate-spin text-blue-text" aria-hidden /> : <span aria-hidden className={cx('size-2 rounded-full', res.tone === 'ok' ? 'bg-ok' : res.tone === 'warn' ? 'bg-[#f59e0b]' : res.tone === 'bad' ? 'bg-bad' : 'bg-faint/60')} />}
+                        {r.running ? <Loader2 size={13} className="animate-spin text-blue-text" aria-hidden /> : <span aria-hidden className={cx('size-2 rounded-full', res.tone === 'ok' ? 'bg-ok' : res.tone === 'warn' ? 'bg-warn-solid' : res.tone === 'bad' ? 'bg-bad' : 'bg-faint/60')} />}
                         <span className={cx(res.tone === 'bad' ? 'text-bad' : res.tone === 'warn' ? 'text-warn' : 'text-ink-2')}>{res.word}</span>
                         {r.last && <span className="font-normal text-faint">· {timeAgo(r.last)}</span>}
                       </span>

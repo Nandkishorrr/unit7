@@ -13,9 +13,9 @@ const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? String.fromCodePoint(.
 
 export function RegionStrip({ serviceId, className }: { serviceId: string; className?: string }) {
   const { data } = useTool<Regions>('fleet.regions', { serviceId });
-  if (!data) return <Skeleton className={cx('h-[92px] rounded-[20px]', className)} />;
+  if (!data) return <Skeleton className={cx('h-[92px] rounded-card', className)} />;
   return (
-    <section aria-label="Regions" className={cx('rounded-[20px] border border-line p-4', className)}>
+    <section aria-label="Regions" className={cx('rounded-card border border-line p-4', className)}>
       <div className="flex flex-wrap items-center gap-2">
         <Globe2 size={16} className="text-ink-2" aria-hidden />
         <h3 className="text-[14px] font-semibold text-ink">Where visitors come from</h3>
@@ -31,7 +31,7 @@ export function RegionStrip({ serviceId, className }: { serviceId: string; class
       </div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {data.regions.map((r) => (
-          <li key={r.region} className="min-w-0 rounded-[16px] bg-raised/70 px-3 py-2.5">
+          <li key={r.region} className="min-w-0 rounded-tile bg-raised/70 px-3 py-2.5">
             <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink"><MapPin size={13} className="shrink-0 text-muted" aria-hidden /><span className="truncate">{r.region === 'Not set' ? 'Region not set' : r.region}</span><span className="tabular ml-auto text-[12px] text-ink-2">{r.share}%</span></p>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${r.share}% of visitors`}><div className="h-full rounded-full bg-blue motion-safe:transition-[width] motion-safe:duration-700" style={{ width: `${r.share}%` }} /></div>
             <p className="mt-1.5 truncate text-[11.5px] text-muted">{r.servers.map((s) => (s.role === 'standby' ? `${s.name} (standby)` : s.name)).join(', ')} · answers in {ms(r.p95)}</p>

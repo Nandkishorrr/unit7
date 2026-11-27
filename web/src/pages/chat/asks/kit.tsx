@@ -24,7 +24,7 @@ export function AskFrame({ icon, tone = 'soft', title, note, titleId, children, 
   icon: ReactNode; tone?: 'soft' | 'bad' | 'lime' | 'dark'; title: string; note?: string; titleId: string; children?: ReactNode; footer?: ReactNode; className?: string;
 }) {
   return (
-    <section aria-labelledby={titleId} className={cx('@container animate-rise w-full min-w-0 rounded-[24px] border border-line bg-surface p-4 shadow-soft @md:p-5', className)}>
+    <section aria-labelledby={titleId} className={cx('@container animate-rise w-full min-w-0 rounded-card border border-line bg-surface p-4 shadow-soft @md:p-5', className)}>
       <header className="flex items-start gap-3">
         <IconCircle tone={tone} size={36}>{icon}</IconCircle>
         <div className="min-w-0 flex-1 pt-[7px]">

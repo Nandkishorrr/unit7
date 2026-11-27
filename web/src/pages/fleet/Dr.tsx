@@ -42,7 +42,7 @@ function Setup({ serviceId, name, onDone }: { serviceId: string; name: string; o
 export function StandbyPanel({ serviceId, name, className }: { serviceId: string; name: string; className?: string }) {
   const { data, reload } = useTool<Dr>('dr.status', { serviceId });
   const [busy, setBusy] = useState<string | null>(null);
-  if (!data) return <Skeleton className={cx('h-[120px] rounded-[24px]', className)} />;
+  if (!data) return <Skeleton className={cx('h-[120px] rounded-card', className)} />;
   const s = data.standby, p = data.promise;
   const run = async (key: string, tool: string, input: Record<string, unknown>, success: string) => { setBusy(key); await act(tool, { serviceId, ...input }, { success, undo: false }); setBusy(null); void reload(); };
   if (!s || s.status === 'failed') {
@@ -70,7 +70,7 @@ export function StandbyPanel({ serviceId, name, className }: { serviceId: string
           </Menu>
         ) : undefined} />
       {active ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[18px] bg-bad/8 px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-bad/8 px-4 py-3">
           <StatusMark state="bad" size={20} label="On the standby" />
           <p className="min-w-0 flex-1 text-[13.5px] text-ink"><span className="font-medium">Visitors are on the standby{ s.failoverAt ? ` since ${timeAgo(s.failoverAt)}` : ''}.</span> <span className="text-ink-2">Switch back once the main server is fine: what the standby collected goes back first, so the app is offline for the few minutes that takes.</span></p>
           <HoldButton icon={<Undo2 size={14} />} className="bg-ink text-bg" fillClassName="bg-white/25" loading={busy === 'back'} onConfirm={() => run('back', 'dr.failover', { back: true }, 'Visitors are back on the main server')}>Switch back</HoldButton>

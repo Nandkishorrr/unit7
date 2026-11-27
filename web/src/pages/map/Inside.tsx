@@ -56,7 +56,7 @@ function Step({ logo, icon, title, sub, mono, onClick, here, dashed }: { logo?: 
       <span className={cx('max-w-full truncate text-muted', mono ? 'font-mono text-[10.5px]' : 'text-[11px]')} title={sub}>{sub}</span>
     </>
   );
-  const cls = cx('flex min-w-[100px] max-w-[156px] flex-1 flex-col items-center rounded-[18px] border px-1.5 py-3 text-center', here ? 'border-ink/25 bg-surface shadow-soft' : dashed ? 'border-dashed border-line-strong' : 'border-line bg-surface');
+  const cls = cx('flex min-w-[100px] max-w-[156px] flex-1 flex-col items-center rounded-tile border px-1.5 py-3 text-center', here ? 'border-ink/25 bg-surface shadow-soft' : dashed ? 'border-dashed border-line-strong' : 'border-line bg-surface');
   return onClick ? <button type="button" onClick={onClick} title={title} className={cx(cls, 'transition hover:border-ink/30 hover:shadow-lift')}>{body}</button> : <div title={title} className={cls}>{body}</div>;
 }
 // a short arrow; a word on it only when it says something ("runs on", "uses"). faint: not checked (or a problem on it
@@ -162,7 +162,7 @@ export function IssueItem({ i, a, compact }: { i: Issue; a?: Asset; compact?: bo
   const tone = i.hidden ? 'bg-raised' : i.severity === 'critical' ? 'bg-bad/8' : i.severity === 'warning' ? 'bg-warn/8' : 'bg-raised';
   return (
     <Fold gone={gone}>
-      <div className={cx('flex gap-3 rounded-[18px]', compact ? 'p-3' : 'p-4', tone)}>
+      <div className={cx('flex gap-3 rounded-tile', compact ? 'p-3' : 'p-4', tone)}>
         {i.hidden ? <EyeOff size={17} className="mt-0.5 shrink-0 text-muted" /> : <AlertTriangle size={17} className={cx('mt-0.5 shrink-0', i.severity === 'critical' ? 'text-bad' : i.severity === 'warning' ? 'text-warn' : 'text-muted')} />}
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium">{issueLabel(i)}<BackBadge back={i.back} />
@@ -189,7 +189,7 @@ function Issues({ a }: { a: Asset }) {
       <h3 className="text-[13px] font-semibold">{issues.length ? 'Needs attention' : 'Suggested'}</h3>
       {issues.map((i) => <IssueItem key={i.key} i={i} a={a} />)}
       {sugg.map((s) => (
-        <div key={s.fromName + s.toName} className="flex gap-3 rounded-[18px] bg-blue-soft p-4">
+        <div key={s.fromName + s.toName} className="flex gap-3 rounded-tile bg-blue-soft p-4">
           <Link2 size={17} className="mt-0.5 shrink-0 text-blue-text" />
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-medium">Connect {s.fromName} to {s.toName}</p>
@@ -219,12 +219,12 @@ function Related({ a }: { a: Asset }) {
       {groups.map(([title, list]) => (
         <div key={title}>
           <h3 className="mb-1.5 text-[13px] font-semibold">{title} <span className="font-normal text-muted">{list.length}</span></h3>
-          <ul className="divide-y divide-line rounded-[18px] border border-line">
+          <ul className="divide-y divide-line rounded-tile border border-line">
             {list.map(({ e, x }) => {
               const live = liveOf(x);
               return (
                 <li key={x.id}>
-                  <button type="button" onClick={() => open(x.id)} className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition first:rounded-t-[18px] last:rounded-b-[18px] hover:bg-raised">
+                  <button type="button" onClick={() => open(x.id)} className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition first:rounded-t-tile last:rounded-b-tile hover:bg-raised">
                     <LogoTile a={x} size={30} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium">{label(x)}</span>
@@ -256,7 +256,7 @@ function Facts({ a }: { a: Asset }) {
   if (a.kind === 'domain') rows.push(['DNS', a.dns ? <span className="inline-flex items-center gap-1.5 text-[13px]"><BrandLogo id={a.dns} size={14} />{providerName(a.dns)}</span> : <span className="text-[13px] text-muted">Somewhere Unit7 can’t see. Connect that account to manage it here.</span>]);
   if (a.registrar) rows.push(['Registered', <span className="inline-flex items-center gap-1.5 text-[13px]"><BrandLogo id={a.registrar} size={14} />{providerName(a.registrar)}{a.expires && <span className="text-muted">until {new Date(a.expires).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</span>}</span>]);
   if (a.site) rows.push(['Site check', <span className="text-[13px]">{liveOf(a)?.text} <span className="text-muted">· {a.site.host}, checked from outside every 5 minutes</span></span>]);
-  if (a.errors) rows.push(['Errors today', <span className="text-[13px]"><b className="font-semibold text-bad">{a.errors.hits}</b> <span className="text-muted">({a.errors.kinds} kind{a.errors.kinds === 1 ? '' : 's'})</span><code className="mt-1 block break-words rounded-[10px] bg-raised px-2.5 py-1.5 font-mono text-[11.5px] text-ink-2">{a.errors.top}</code>
+  if (a.errors) rows.push(['Errors today', <span className="text-[13px]"><b className="font-semibold text-bad">{a.errors.hits}</b> <span className="text-muted">({a.errors.kinds} kind{a.errors.kinds === 1 ? '' : 's'})</span><code className="mt-1 block break-words rounded-control bg-raised px-2.5 py-1.5 font-mono text-[11.5px] text-ink-2">{a.errors.top}</code>
     {/* its way forward, like any problem: Unit7 finds the cause, or "This is fine" (Home's task for them hides with it) */}
     {ctx.human && (a.errors.hidden
       ? <Button className="mt-2" size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => void bringBack(`remote:${a.id}`).then(ctx.reload)}>Bring back</Button>
@@ -279,7 +279,7 @@ function Facts({ a }: { a: Asset }) {
   return (
     <section>
       <h3 className="mb-1.5 text-[13px] font-semibold">Details</h3>
-      <dl className="divide-y divide-line rounded-[18px] border border-line">
+      <dl className="divide-y divide-line rounded-tile border border-line">
         {rows.map(([k, val]) => <div key={k} className="flex gap-4 px-3.5 py-2.5"><dt className="w-[92px] shrink-0 pt-px text-[12.5px] text-muted">{k}</dt><dd className="min-w-0 flex-1">{val}</dd></div>)}
       </dl>
     </section>
@@ -294,12 +294,12 @@ function Parts({ a }: { a: Asset }) {
   return (
     <section>
       <h3 className="mb-1.5 text-[13px] font-semibold">What’s in it <span className="font-normal text-muted">{parts.length}</span></h3>
-      <ul className="divide-y divide-line rounded-[18px] border border-line">
+      <ul className="divide-y divide-line rounded-tile border border-line">
         {parts.map((x) => {
           const live = liveOf(x);
           return (
             <li key={x.id}>
-              <button type="button" onClick={() => open(x.id)} className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition first:rounded-t-[18px] last:rounded-b-[18px] hover:bg-raised">
+              <button type="button" onClick={() => open(x.id)} className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition first:rounded-t-tile last:rounded-b-tile hover:bg-raised">
                 <LogoTile a={x} size={30} />
                 <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium">{x.name}</span><span className="block truncate text-[12px] text-muted">{x.product?.name ?? KIND_NAME[x.kind]}</span></span>
                 {live && <Dot tone={live.tone} />}
@@ -320,7 +320,7 @@ function AddDomain({ a, onDone }: { a: Asset; onDone: () => void }) {
   const ok = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(host.trim().toLowerCase());
   const [busy, setBusy] = useState(false);
   return (
-    <form className="flex flex-wrap gap-2 rounded-[18px] bg-raised p-3" onSubmit={async (e) => {
+    <form className="flex flex-wrap gap-2 rounded-tile bg-raised p-3" onSubmit={async (e) => {
       e.preventDefault(); if (!ok) return;
       setBusy(true);
       const r = await act('domain.point', pointInput(host.trim().toLowerCase(), a), { success: `${host.trim()} now points at ${label(a)}` });
@@ -373,7 +373,7 @@ function Body({ a, onClose }: { a: Asset; onClose: () => void }) {
       <MoveToClientDialog item={{ key: a.id, name: ctx.label(a) }} open={moving} onClose={() => setMoving(false)} onMoved={ctx.reload} />
       {a.kind !== 'project' && a.kind !== 'volume' && a.kind !== 'job' && <Chain a={a} />}
       {unusedSub && ctx.human && (
-        <section className="flex flex-wrap items-center gap-3 rounded-[20px] bg-blue-soft px-4 py-3.5">
+        <section className="flex flex-wrap items-center gap-3 rounded-card bg-blue-soft px-4 py-3.5">
           <Sparkles size={17} className="shrink-0 text-blue-text" />
           <p className="min-w-0 flex-1 text-[13.5px] text-ink-2">Nothing uses this one yet. Point it at an app, and Unit7 sets up its DNS and HTTPS.</p>
           <Button size="sm" variant="primary" onClick={() => ctx.connect({ root: g!.root, subs: [a] })}>Connect it</Button>

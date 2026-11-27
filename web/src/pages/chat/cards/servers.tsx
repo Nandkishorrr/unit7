@@ -20,7 +20,7 @@ const osName = (os?: string) => (os ? os.replace(/ LTS$/, '').replace(/^(\w+ \d+
 export function Gauges({ cpu, mem, disk }: { cpu: number | null; mem: number | null; disk: number | null }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
-  if (cpu == null && mem == null && disk == null) return <p className="rounded-[14px] bg-raised px-3 py-2 text-[12.5px] text-muted">No numbers yet. They show up after the first check.</p>;
+  if (cpu == null && mem == null && disk == null) return <p className="rounded-control bg-raised px-3 py-2 text-[12.5px] text-muted">No numbers yet. They show up after the first check.</p>;
   return (
     <div className="grid grid-cols-3 gap-3">
       {([['CPU', cpu], ['Memory', mem], ['Disk', disk]] as const).map(([label, v]) => (
@@ -43,7 +43,7 @@ function ServerRow({ s, apps }: { s: any; apps: number }) {
   const [tone, word] = HEALTH[s.status] ?? ['idle', s.status];
   const os = osName(f?.os ?? s.os);
   return (
-    <li className="rounded-[18px] border border-line bg-surface px-3 py-3 transition hover:border-line-strong">
+    <li className="rounded-tile border border-line bg-surface px-3 py-3 transition hover:border-line-strong">
       <div className="flex items-center gap-3">
         <LogoTile id={prov} size={36}>{!prov && <Server size={17} className="text-muted" />}</LogoTile>
         <div className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function ServerList({ servers }: { servers: any[] }) {
   const w = useWorld();
   const rows = servers.map((s: any) => ({ ...s, facts: s.facts ?? w.server(s.id)?.facts }));
   const apps = (s: any) => w.svcs.filter((x) => x.server_id === s.id).length || (s.services?.length ?? 0);
-  if (!rows.length) return <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No servers yet. Connect Hostinger and pick a VPS, or add any Linux server.</p>;
+  if (!rows.length) return <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No servers yet. Connect Hostinger and pick a VPS, or add any Linux server.</p>;
   return <Fold items={rows} className="space-y-2">{(s) => <ServerRow key={s.id} s={s} apps={apps(s)} />}</Fold>;
 }
 
@@ -117,7 +117,7 @@ export function FactsCard({ input, output: f }: { input: any; output: any }) {
     <Frame icon={<Server size={16} />} title={f.name ?? 'Server'} sub={f.host} href={input?.serverId && `/servers/${input.serverId}`} hrefLabel="Open the server">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 @lg:grid-cols-3">
         {facts.filter(([, v]) => v).map(([k, v]) => (
-          <div key={k} className="min-w-0 rounded-[14px] bg-raised/70 px-3 py-2">
+          <div key={k} className="min-w-0 rounded-control bg-raised/70 px-3 py-2">
             <dt className="text-[11.5px] text-muted">{k}</dt>
             <dd className="truncate text-[13px] font-medium" title={v}>{v}</dd>
           </div>
@@ -167,7 +167,7 @@ export function VpsCard({ output }: { output: any }) {
   };
   return (
     <Frame icon={<BrandLogo id="hostinger" size={18} />} title="Your Hostinger servers" count={vps.length} href="/servers" hrefLabel="Open servers">
-      {!vps.length ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No VPS in this Hostinger account yet.</p> : (
+      {!vps.length ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No VPS in this Hostinger account yet.</p> : (
         <Fold items={vps} className="divide-y divide-line">
           {(v) => {
             const used = (w.graph?.servers ?? []).find((s: any) => s.host === v.ip);

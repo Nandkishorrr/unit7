@@ -37,14 +37,14 @@ const ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 export const SEV: Record<Severity, { label: string; dot: string; ring: string }> = {
   critical: { label: 'Critical', dot: 'bg-bad', ring: 'border-bad/30 bg-bad/[0.04]' },
   high: { label: 'High', dot: 'bg-[#f97316]', ring: 'border-[#f97316]/30' },
-  medium: { label: 'Medium', dot: 'bg-[#f59e0b]', ring: 'border-line' },
+  medium: { label: 'Medium', dot: 'bg-warn-solid', ring: 'border-line' },
   low: { label: 'Low', dot: 'bg-blue', ring: 'border-line' },
   info: { label: 'Good to know', dot: 'bg-faint/60', ring: 'border-line' },
 };
 const isTool = (f?: Fix): f is Act & { change: string; safe?: boolean; undo?: Act; byHand?: string[]; typeName?: string; alt?: AltFix[] } => !!f && 'tool' in f;
 // word, gauge colour, headline colour, score pill (AA contrast in both themes)
 const verdict = (s: number, critical = 0) => (critical ? ['Fix these now', '#ef4444', 'text-bad', 'bg-bad-solid text-white'] : s >= 90 ? ['Looking good', '#16a34a', 'text-ok', 'bg-ok-solid text-white'] : s >= 70 ? ['A few things to fix', 'var(--blue)', 'text-blue-text', 'bg-blue text-white']
-  : s >= 40 ? ['Needs attention', '#f59e0b', 'text-warn', 'bg-[#f59e0b] text-[#1f1300]'] : ['Fix these now', '#ef4444', 'text-bad', 'bg-bad-solid text-white']) as [string, string, string, string];
+  : s >= 40 ? ['Needs attention', '#f59e0b', 'text-warn', 'bg-warn-solid text-warn-ink'] : ['Fix these now', '#ef4444', 'text-bad', 'bg-bad-solid text-white']) as [string, string, string, string];
 const who = (by: string) => (/warden/i.test(by) ? 'Warden' : tidy(by));
 
 // --- loading, running (with live steps) ----------------------------------------------------------------
@@ -168,7 +168,7 @@ function FixArea({ f, st, setSt, handInAdvanced }: { f: Finding; st?: FixState; 
     <div className="mt-3">
       <Button size="sm" variant="soft" aria-expanded={open} icon={<ChevronRight size={13} className={cx('transition-transform', open && 'rotate-90')} />} onClick={() => setOpen(!open)}>{open ? 'Hide the steps' : 'Show me how'}</Button>
       {open && (
-        <div className="mt-2.5 rounded-[16px] bg-raised px-4 py-3 animate-pop">
+        <div className="mt-2.5 rounded-tile bg-raised px-4 py-3 animate-pop">
           <ol className="list-decimal space-y-1.5 pl-4 text-[13px] text-ink-2">{fix.manual.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
           {fix.href && <A href={fix.href} className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-blue-text hover:underline">{fix.label && fix.label !== 'Show me how' ? fix.label : 'Take me there'}<ArrowUpRight size={12} /></A>}
         </div>
@@ -180,7 +180,7 @@ function FixArea({ f, st, setSt, handInAdvanced }: { f: Finding; st?: FixState; 
 export const ByHand = ({ steps, open }: { steps: string[]; open?: boolean }) => (
   <details className="group mt-2 text-[12.5px]" open={open}>
     <summary className="inline-flex cursor-pointer list-none items-center gap-1 font-medium text-muted hover:text-ink"><ChevronRight size={12} className="transition-transform group-open:rotate-90" />Do it by hand instead</summary>
-    <ol className="mt-1.5 list-decimal space-y-1 rounded-[14px] bg-surface py-2.5 pl-8 pr-3 text-ink-2">{steps.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
+    <ol className="mt-1.5 list-decimal space-y-1 rounded-control bg-surface py-2.5 pl-8 pr-3 text-ink-2">{steps.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
   </details>
 );
 
@@ -215,7 +215,7 @@ function ToolFix({ fix, st, setSt, strong, onDone, quiet }: { fix: ToolFixT; st?
       {fix.byHand?.length ? (
         <details className="group mt-2 text-[12.5px]">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 font-medium text-muted hover:text-ink"><ChevronRight size={12} className="transition-transform group-open:rotate-90" />Do it by hand instead</summary>
-          <ol className="mt-1.5 list-decimal space-y-1 rounded-[14px] bg-raised py-2.5 pl-8 pr-3 text-ink-2">{fix.byHand.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
+          <ol className="mt-1.5 list-decimal space-y-1 rounded-control bg-raised py-2.5 pl-8 pr-3 text-ink-2">{fix.byHand.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>
         </details>
       ) : null}
     </div>
@@ -243,7 +243,7 @@ function FindingRow({ f, isNew, st, setSt, onHide }: { f: Finding; isNew: boolea
     } catch (e) { setSt({ s: 'no', text: (e as Error).message }); }
   };
   return (
-    <li className={cx('rounded-[20px] border p-4 transition-colors md:p-5', fixed ? 'border-ok/30 bg-ok/[0.04]' : SEV[f.severity].ring)}>
+    <li className={cx('rounded-card border p-4 transition-colors md:p-5', fixed ? 'border-ok/30 bg-ok/[0.04]' : SEV[f.severity].ring)}>
       <div className="flex items-start gap-3">
         <span className={cx('mt-[7px] size-2.5 shrink-0 rounded-full', fixed ? 'bg-ok' : SEV[f.severity].dot)} aria-hidden />
         <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ function FindingRow({ f, isNew, st, setSt, onHide }: { f: Finding; isNew: boolea
           </p>
           {f.explain ? <ExplainBlock e={f.explain} className="mt-2">{handSteps(f.fix)?.length ? <ByHand steps={handSteps(f.fix)!} /> : null}</ExplainBlock> : <>
             <p className="mt-0.5 text-[13px] text-ink-2">{tidy(f.detail)}</p>
-            {f.evidence && <p className="mt-2 break-words rounded-[12px] bg-raised px-3 py-2 font-mono text-[11.5px] leading-relaxed text-muted">{tidy(f.evidence)}</p>}
+            {f.evidence && <p className="mt-2 break-words rounded-control bg-raised px-3 py-2 font-mono text-[11.5px] leading-relaxed text-muted">{tidy(f.evidence)}</p>}
           </>}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
             {f.about && Icon && (f.about.kind === 'server' && f.about.id
@@ -298,14 +298,14 @@ export function Findings({ report, firstRun, compact }: { report: Report; firstR
   return (
     <div>
       {(safe.length > 0 || bulk) && (
-        <div className={cx('mb-4 flex flex-wrap items-center gap-3 rounded-[18px] bg-blue-soft px-4 py-3', compact && 'mb-3')}>
+        <div className={cx('mb-4 flex flex-wrap items-center gap-3 rounded-tile bg-blue-soft px-4 py-3', compact && 'mb-3')}>
           <Wand2 size={16} className="shrink-0 text-blue-text" />
           <p className="min-w-0 flex-1 basis-[200px] text-[13px] text-ink">{bulk ? `Fixing ${Math.min(bulk.done + 1, bulk.of)} of ${bulk.of}…` : `${safe.length} fix${safe.length === 1 ? ' is' : 'es are'} safe to do now: small and easy to undo.`}</p>
           <Button size="sm" variant="primary" loading={!!bulk} onClick={fixAll}>Fix all safe ones</Button>
         </div>
       )}
       {!real.length ? (
-        <div className="flex items-center gap-3 rounded-[18px] bg-ok/[0.07] px-4 py-4"><StatusMark state="ok" size={36} solid label="All good" /><p className="text-[13.5px] text-ink">Nothing to fix. {compact ? 'This server looks well guarded.' : 'Everything Unit7 can see looks well guarded.'}</p></div>
+        <div className="flex items-center gap-3 rounded-tile bg-ok/[0.07] px-4 py-4"><StatusMark state="ok" size={36} solid label="All good" /><p className="text-[13.5px] text-ink">Nothing to fix. {compact ? 'This server looks well guarded.' : 'Everything Unit7 can see looks well guarded.'}</p></div>
       ) : ORDER.filter((s) => s !== 'info').map((sev) => {
         const items = real.filter((f) => f.severity === sev);
         if (!items.length) return null;
@@ -317,7 +317,7 @@ export function Findings({ report, firstRun, compact }: { report: Report; firstR
         );
       })}
       {info.length > 0 && (
-        <details className="group mt-4 rounded-[18px] border border-line px-4 py-3">
+        <details className="group mt-4 rounded-tile border border-line px-4 py-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium text-ink-2"><ChevronRight size={14} className="transition-transform group-open:rotate-90" />Good to know · {info.length}<span className="font-normal text-muted">fine, but worth knowing</span></summary>
           <ul className="mt-3 space-y-2.5">{info.map(row)}</ul>
         </details>
@@ -374,7 +374,7 @@ export function SecurityTab({ canChange }: { canChange: boolean }) {
   const r = data?.latest ?? null;
   if (!data) return sec.failed
     ? <Card className="flex flex-wrap items-center gap-4 p-5 lg:col-span-2"><p className="min-w-0 grow basis-[220px] text-[14px]">Couldn’t load the security reports. {tidy(sec.failed)}</p><Button variant="soft" onClick={sec.load}>Try again</Button></Card>
-    : <><Skeleton className="h-[230px] rounded-[24px] lg:col-span-2" /><Skeleton className="h-[320px] rounded-[24px] lg:col-span-2" /></>;
+    : <><Skeleton className="h-[230px] rounded-card lg:col-span-2" /><Skeleton className="h-[320px] rounded-card lg:col-span-2" /></>;
   const [word, color, text] = verdict(r?.score ?? 100, r?.counts.critical);
   return (
     <>
@@ -425,7 +425,7 @@ export function SecurityTab({ canChange }: { canChange: boolean }) {
 
       <Card className="p-5 md:p-6">
         <CardHeader icon={<History size={19} />} title="Past checks" sub={data.history.length ? `The last ${data.history.length}` : 'None yet'} />
-        {!data.history.length ? <p className="mt-4 rounded-[16px] bg-raised px-4 py-5 text-[13px] text-muted">Your first check shows up here, then every one after it.</p> : (
+        {!data.history.length ? <p className="mt-4 rounded-tile bg-raised px-4 py-5 text-[13px] text-muted">Your first check shows up here, then every one after it.</p> : (
           <ul className="mt-3 divide-y divide-line">
             {data.history.map((h) => {
               const pill = verdict(h.score, h.counts.critical)[3];

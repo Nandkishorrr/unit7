@@ -47,18 +47,18 @@ export function ProductsPage() {
         <PageHeader title="Products" subtitle="A site, its database, its domain and its repo are often one product across several accounts. Grouped, they share one name and one health everywhere."
           actions={<ClientFilter />} />
       </div>
-      {!data ? <Skeleton className="h-[180px] rounded-[24px]" /> : (
+      {!data ? <Skeleton className="h-[180px] rounded-card" /> : (
         <div className="space-y-8">
           {data.suggestions.length > 0 && <GroupSuggestions list={data.suggestions} onReview={setReview} onDone={done} />}
           <section className="space-y-3.5">
             <h2 className="text-[15.5px] font-semibold tracking-[-0.015em]">Your products</h2>
             {!groups.length ? (
-              filter.active && data.groups.length ? <p className="rounded-[20px] border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">None of your products are {filter.client ? `${filter.client.name}’s` : 'your own'}. <button type="button" className="font-medium text-blue-text hover:underline" onClick={() => filter.pick(null)}>Show every client’s</button></p> :
+              filter.active && data.groups.length ? <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-[13.5px] text-muted">None of your products are {filter.client ? `${filter.client.name}’s` : 'your own'}. <button type="button" className="font-medium text-blue-text hover:underline" onClick={() => filter.pick(null)}>Show every client’s</button></p> :
               <Empty art={<Illustration name="apps" size={100} />} title="No products yet" body={data.suggestions.length ? 'Look at what Unit7 found above, and group what belongs together.' : 'When Unit7 sees things across your accounts that belong together (a setting pointing at a database, a domain pointing at a site), it suggests them here.'} />
             ) : (
               <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 min-[105rem]:grid-cols-4">
                 {groups.map((g) => (
-                  <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="lift flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5 text-left shadow-soft transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-soft">
+                  <button key={g.id} type="button" onClick={() => setOpen(g.id)} className="lift flex flex-col gap-4 rounded-card border border-line bg-surface p-5 text-left shadow-soft transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-soft">
                     <div className="flex items-start gap-3">
                       <span className="grid size-11 shrink-0 place-items-center rounded-[30%] bg-blue-soft text-blue-text"><Layers size={20} aria-hidden /></span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-[15.5px] font-semibold tracking-[-0.015em]">{g.name}</span><span className="block text-[12.5px] text-muted">{plural(g.members.length, 'thing')}{g.auto ? ' · grouped by Unit7' : ''}</span></span>
@@ -103,7 +103,7 @@ function SuggestionCard({ s, onReview, onDone }: { s: GroupSuggestion; onReview:
   };
   const no = async () => { setBusy('no'); if (await act('group.dismiss', { id: s.id }, { success: 'Unit7 won’t suggest that again', undo: false })) onDone?.(); setBusy(null); };
   return (
-    <article className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+    <article className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
       <div className="flex items-start gap-3">
         <Stack ids={s.items.map((i) => i.logo)} size={20} />
         <Badge tone={sure.tone} className="ml-auto">{sure.word}</Badge>
@@ -146,7 +146,7 @@ export function GroupReview({ suggestion: s, data, onClose, onDone }: { suggesti
       <div className="space-y-5">
         <fieldset>
           <legend className="mb-2 text-[13px] font-medium text-ink-2">What belongs (untick what doesn’t)</legend>
-          <ul className="divide-y divide-line rounded-[20px] border border-line">{s.items.map((i) => (
+          <ul className="divide-y divide-line rounded-card border border-line">{s.items.map((i) => (
             <li key={i.key}>
               <label className="flex cursor-pointer items-start gap-3 px-4 py-3 transition hover:bg-raised/60">
                 <input type="checkbox" aria-label={i.name} checked={keep.has(i.key)} onChange={() => toggle(i.key)} className="mt-1 size-4 shrink-0 accent-[var(--blue)]" />
@@ -159,7 +159,7 @@ export function GroupReview({ suggestion: s, data, onClose, onDone }: { suggesti
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Put them in">
-            <select value={into} onChange={(e) => setInto(e.target.value)} className="h-10 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus:border-blue focus:ring-4 focus:ring-blue-soft">
+            <select value={into} onChange={(e) => setInto(e.target.value)} className="h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus:border-blue focus:ring-4 focus:ring-blue-soft">
               <option value="new">A new product</option>
               {!!data?.groups.length && <optgroup label="A product you have">{data.groups.map((g) => <option key={g.id} value={`grp:${g.id}`}>{g.name}</option>)}</optgroup>}
               {!!data?.projects.length && <optgroup label="With a Unit7 project">{data.projects.map((p) => <option key={p.id} value={`prj:${p.id}`}>{p.name}</option>)}</optgroup>}
@@ -209,7 +209,7 @@ export function ProductModal({ product: p, onClose, onChanged }: { product?: Pro
                 </span>
               </div>
             )}
-            <ul className="divide-y divide-line rounded-[20px] border border-line">{p.members.map((m) => (
+            <ul className="divide-y divide-line rounded-card border border-line">{p.members.map((m) => (
               <li key={m.key} className="flex items-start gap-3 px-4 py-3">
                 <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-raised"><Logo id={m.logo} size={17} /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{m.name}</span><span className="block text-[12px] text-muted">{where(m.kind, m.provider, m.logo)}</span>{m.reason && <span className="mt-0.5 block text-[12.5px] text-ink-2">{m.reason}</span>}</span>

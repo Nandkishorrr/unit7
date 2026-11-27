@@ -122,7 +122,7 @@ export function Connections({ me }: { me: Me }) {
           <Button variant="soft" size="sm" icon={<Network size={14} />} onClick={() => navigate('/map')}>How it’s wired</Button>
         </>} />
       {justConnected && (
-        <div role="status" className="animate-rise -mt-6 flex items-center gap-3 rounded-[20px] bg-ok/10 px-4 py-3 text-[14px]">
+        <div role="status" className="animate-rise -mt-6 flex items-center gap-3 rounded-card bg-ok/10 px-4 py-3 text-[14px]">
           <StatusMark state="ok" size={28} solid />
           <span className="flex-1"><b>{justConnected}</b> is connected. You can close this tab.</span>
           <Button size="sm" variant="ghost" onClick={() => setJustConnected(null)}>Dismiss</Button>
@@ -145,7 +145,7 @@ export function Connections({ me }: { me: Me }) {
       </div>
 
       {words && list.data && !matches && (
-        <div className="animate-rise flex flex-wrap items-center gap-4 rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+        <div className="animate-rise flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
           <IconCircle><Search size={18} /></IconCircle>
           <p className="min-w-0 grow basis-[220px] text-[14px]">Nothing here matches “{find.trim()}”. <span className="text-muted">Ask on Home: Unit7 may still reach it through your AI or a server.</span></p>
           <Button variant="soft" onClick={() => setFind('')}>Show everything</Button>
@@ -168,8 +168,8 @@ export function Connections({ me }: { me: Me }) {
         );
       })}
 
-      {!words && <details className="group rounded-[24px] border border-line bg-surface shadow-soft">
-        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[24px] p-5 text-[14px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
+      {!words && <details className="group rounded-card border border-line bg-surface shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-5 text-[14px] font-medium text-ink-2 transition hover:text-ink [&::-webkit-details-marker]:hidden">
           <IconCircle size={36}><Lock size={16} /></IconCircle>
           <span className="flex-1">Stored secrets <span className="font-normal text-muted">· advanced</span></span>
           <ChevronRight size={16} className="text-muted transition-transform group-open:rotate-90" />
@@ -213,14 +213,14 @@ function TilesSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading connections">
       <Skeleton className="h-6 w-48" />
-      <div className={GRID}>{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-[112px] rounded-[22px]" />)}</div>
+      <div className={GRID}>{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-[112px] rounded-card" />)}</div>
     </div>
   );
 }
 
 function LoadError({ reload }: { reload: () => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+    <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
       <IconCircle tone="bad"><CircleAlert size={20} /></IconCircle>
       <p className="min-w-0 grow basis-[220px] text-[14px]">Couldn’t load your connections. <span className="text-muted">Is Unit7 still running?</span></p>
       <Button variant="soft" onClick={reload}>Try again</Button>
@@ -232,7 +232,7 @@ function LoadError({ reload }: { reload: () => void }) {
 function Logo({ id, name, small }: { id: string; name: string; small?: boolean }) {
   const ids = LOGOS[id] ?? [id];
   return (
-    <span className={cx('relative grid shrink-0 place-items-center bg-raised', small ? 'size-9 rounded-full' : 'size-12 rounded-[16px]')}>
+    <span className={cx('relative grid shrink-0 place-items-center bg-raised', small ? 'size-9 rounded-full' : 'size-12 rounded-tile')}>
       {ids.length === 1 ? <BrandLogo id={id} size={small ? 18 : 24} title={name} />
         : <span className="flex -space-x-1.5" role="img" aria-label={name}>{ids.map((x) => <span key={x} className={cx('grid place-items-center rounded-full bg-surface ring-2 ring-raised', small ? 'size-[18px]' : 'size-[22px]')}><BrandLogo id={x} size={small ? 11 : 14} /></span>)}</span>}
     </span>
@@ -258,7 +258,7 @@ function Face({ logo, mark, name, sub, subTone, hint, label, onOpen, side, brand
 }) {
   return (
     <div style={brand ? { ['--brand' as string]: brand } : undefined}
-      className={cx('ctile relative flex min-h-[112px] flex-col justify-between gap-3 rounded-[22px] border border-line bg-surface p-4 shadow-soft', onOpen && 'lift', pop && 'ctile-pop')}>
+      className={cx('ctile relative flex min-h-[112px] flex-col justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-soft', onOpen && 'lift', pop && 'ctile-pop')}>
       <div className="flex items-start justify-between gap-2">
         <span className="relative shrink-0">
           {logo}
@@ -268,7 +268,7 @@ function Face({ logo, mark, name, sub, subTone, hint, label, onOpen, side, brand
       </div>
       <div className="min-w-0">
         {onOpen
-          ? <button type="button" onClick={onOpen} aria-label={label} className="block max-w-full truncate text-left text-[14.5px] font-semibold tracking-[-0.01em] text-ink outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{name}</button>
+          ? <button type="button" onClick={onOpen} aria-label={label} className="block max-w-full truncate text-left text-[14.5px] font-semibold tracking-[-0.01em] text-ink outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{name}</button>
           : <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">{name}</p>}
         {/* one line high, the same as the accounts' initials, so names line up across a row */}
         {sub && (typeof sub === 'string' ? <p className={cx('mt-0.5 truncate text-[12.5px] leading-[22px]', subTone ?? 'text-muted')}>{sub}</p> : sub)}
@@ -398,7 +398,7 @@ function Accounts({ c, human, reload, onAdd, onClose }: { c: Conn; human: boolea
         {accounts.map((a) => {
           const bad = a.status === 'failing';
           return (
-            <li key={a.id} className="animate-rise flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] bg-raised p-3">
+            <li key={a.id} className="animate-rise flex flex-wrap items-center gap-x-3 gap-y-2 rounded-tile bg-raised p-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface"><BrandLogo id={(LOGOS[c.id] ?? [c.id])[0]!} size={18} /></span>
               <span className="min-w-0 flex-1 basis-[150px]">
                 <span className="block truncate text-[14px] font-medium" title={a.name}>{short(a.name, c.name)}</span>
@@ -453,7 +453,7 @@ function AccountThings({ a, human, things }: { a: Account; human: boolean; thing
         <ChevronRight size={14} className={cx('transition-transform', open && 'rotate-90')} />{mine.length} project{mine.length === 1 ? '' : 's'} in it
       </button>
       {open && (
-        <ul className="animate-rise mt-1 divide-y divide-line rounded-[14px] bg-surface">
+        <ul className="animate-rise mt-1 divide-y divide-line rounded-control bg-surface">
           {mine.map((x) => (
             <li key={x.id} className="flex items-center gap-2.5 py-1.5 pl-3 pr-1.5">
               <BrandLogo id={logoOf(x)} size={15} />
@@ -496,7 +496,7 @@ function Connect({ c, human, onBack, onDone }: { c: Conn; human: boolean; onBack
     </div>
   );
   else if (pending?.finishUrl) body = (
-    <div className="space-y-3 rounded-[20px] bg-raised p-4">
+    <div className="space-y-3 rounded-card bg-raised p-4">
       <p className="text-[14px] font-medium">One step left: pick which repos Unit7 may deploy.</p>
       <a href={pending.finishUrl} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-blue px-4.5 text-[13.5px] font-medium text-white transition hover:brightness-110">Finish on GitHub <ExternalLink size={13} /></a>
       <Waiting what="GitHub" />
@@ -588,7 +588,7 @@ function TokenPaste({ c, onConnected, other }: { c: Conn; onConnected: (accountI
           <Step n={2} />
           <div className="min-w-0 flex-1 space-y-2.5">
             <p className="text-[14px] font-medium">Paste it here</p>
-            <div className={cx('flex items-center gap-2 rounded-[18px] border-2 bg-surface p-1.5 pl-3.5 transition focus-within:border-solid focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft',
+            <div className={cx('flex items-center gap-2 rounded-tile border-2 bg-surface p-1.5 pl-3.5 transition focus-within:border-solid focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft',
               note?.bad ? 'border-solid border-bad/60' : 'border-dashed border-line-strong')}>
               {busy ? <Loader2 size={16} className="shrink-0 animate-spin text-blue-text" /> : <Lock size={16} className="shrink-0 text-muted" aria-hidden />}
               <label className="min-w-0 flex-1">
@@ -609,7 +609,7 @@ function TokenPaste({ c, onConnected, other }: { c: Conn; onConnected: (accountI
               </label>
             )}
             {note && (
-              <p role={note.bad ? 'alert' : 'status'} className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[14px] px-3.5 py-2.5 text-[13px]', note.bad ? 'bg-bad/10 text-ink' : 'bg-raised text-ink-2')}>
+              <p role={note.bad ? 'alert' : 'status'} className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control px-3.5 py-2.5 text-[13px]', note.bad ? 'bg-bad/10 text-ink' : 'bg-raised text-ink-2')}>
                 {note.bad && <CircleAlert size={15} className="shrink-0 text-bad" aria-hidden />}<span className="min-w-0 flex-1">{note.text}</span>
                 {note.anyway && <button type="button" onClick={() => take(value, true)} className="shrink-0 rounded-full font-medium text-blue-text hover:underline">Use it anyway</button>}
               </p>
@@ -641,7 +641,7 @@ function SignIn({ c, other }: { c: Conn; other?: ReactNode }) {
   return (
     <div className="space-y-4">
       {state === 'waiting' ? (
-        <div role="status" className="animate-pop flex items-center gap-3.5 rounded-[20px] bg-blue-soft p-4">
+        <div role="status" className="animate-pop flex items-center gap-3.5 rounded-card bg-blue-soft p-4">
           <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface"><Loader2 size={20} className="animate-spin text-blue-text" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[14px] font-medium">Waiting for {c.name}…</span>
@@ -654,7 +654,7 @@ function SignIn({ c, other }: { c: Conn; other?: ReactNode }) {
         </div>
       ) : (
         <>
-          {typeof state === 'object' && <p role="alert" className="flex items-start gap-2 rounded-[14px] bg-bad/10 px-3.5 py-2.5 text-[13px]"><CircleAlert size={15} className="mt-0.5 shrink-0 text-bad" />That sign-in didn’t finish: {state.err}</p>}
+          {typeof state === 'object' && <p role="alert" className="flex items-start gap-2 rounded-control bg-bad/10 px-3.5 py-2.5 text-[13px]"><CircleAlert size={15} className="mt-0.5 shrink-0 text-bad" />That sign-in didn’t finish: {state.err}</p>}
           <p className="text-[13.5px] text-ink-2">{how} This window updates by itself.</p>
           <Button variant="primary" size="lg" icon={<ArrowUpRight size={17} />} onClick={go}>{typeof state === 'object' ? 'Try again' : c.method === 'github-app' ? 'Continue on GitHub' : `Sign in with ${c.name}`}</Button>
         </>
@@ -674,7 +674,7 @@ function CliOneClick({ c, onConnected, other }: { c: Conn; onConnected: (account
   };
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-[20px] bg-raised p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-card bg-raised p-4">
         <IconCircle size={40}><Terminal size={18} /></IconCircle>
         <p className="min-w-0 flex-1 basis-[180px] text-[13.5px]"><b className="font-medium">Signed in on this Mac.</b> <span className="text-muted">Unit7 uses your {c.cliName ?? 'CLI'} sign-in. No browser needed.</span></p>
         <Button variant="primary" loading={busy} onClick={go}>Connect</Button>
@@ -715,7 +715,7 @@ function SignInPicker({ c, onConnected, onKey }: { c: Conn; onConnected: (accoun
   };
   const keyLink = <button type="button" onClick={onKey} className="rounded-full text-[13px] font-medium text-blue-text hover:underline">{google ? 'Use a service-account key instead' : 'Use a key instead'}</button>;
   if (failed) return <div className="space-y-3"><p className="text-[13.5px] text-muted">Couldn’t read the sign-ins on this Mac.</p><div className="flex flex-wrap items-center gap-3"><Button size="sm" variant="soft" onClick={() => void load()}>Try again</Button>{keyLink}</div></div>;
-  if (!data) return <div className="space-y-2" aria-busy="true"><Skeleton className="h-[60px] rounded-[18px]" /><Skeleton className="h-[60px] rounded-[18px]" /></div>;
+  if (!data) return <div className="space-y-2" aria-busy="true"><Skeleton className="h-[60px] rounded-tile" /><Skeleton className="h-[60px] rounded-tile" /></div>;
   return (
     <div className="space-y-4">
       {data.signIns.length ? (
@@ -723,7 +723,7 @@ function SignInPicker({ c, onConnected, onKey }: { c: Conn; onConnected: (accoun
           <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-faint">Signed in on this Mac</p>
           <ul className="space-y-2">
             {data.signIns.map((s) => (
-              <li key={s.who} className="flex items-center gap-3 rounded-[18px] bg-raised p-3">
+              <li key={s.who} className="flex items-center gap-3 rounded-tile bg-raised p-3">
                 <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-[14px] font-semibold uppercase text-ink-2">{s.who[0]}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-medium" title={s.who}>{s.who}</span>
@@ -736,10 +736,10 @@ function SignInPicker({ c, onConnected, onKey }: { c: Conn; onConnected: (accoun
           </ul>
         </div>
       ) : <p className="text-[13.5px] text-ink-2">Nothing is signed in to {c.name} on this Mac yet.</p>}
-      {note && <p role="alert" className="flex items-start gap-2 rounded-[14px] bg-raised px-3.5 py-2.5 text-[13px] text-ink-2"><CircleAlert size={15} className="mt-0.5 shrink-0 text-warn" />{note}</p>}
+      {note && <p role="alert" className="flex items-start gap-2 rounded-control bg-raised px-3.5 py-2.5 text-[13px] text-ink-2"><CircleAlert size={15} className="mt-0.5 shrink-0 text-warn" />{note}</p>}
       {data.login === 'browser' ? (
         busy === 'login'
-          ? <div role="status" className="animate-pop flex items-center gap-3 rounded-[18px] bg-blue-soft p-3.5 text-[13.5px]"><Loader2 size={17} className="shrink-0 animate-spin text-blue-text" /><span><b className="font-medium">Finish signing in in your browser.</b> <span className="text-muted">This updates by itself.</span></span></div>
+          ? <div role="status" className="animate-pop flex items-center gap-3 rounded-tile bg-blue-soft p-3.5 text-[13.5px]"><Loader2 size={17} className="shrink-0 animate-spin text-blue-text" /><span><b className="font-medium">Finish signing in in your browser.</b> <span className="text-muted">This updates by itself.</span></span></div>
           : <Button variant="soft" icon={<Plus size={15} />} disabled={!!busy} onClick={login}>Sign in with {data.signIns.length ? 'another' : 'a'} {kind}</Button>
       ) : data.login && (
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted">
@@ -796,7 +796,7 @@ function QrCode({ value, label, size = 152, className }: { value: string; label:
   const m = useMemo(() => qr(value), [value]);
   const n = m.length + 8;
   const d = m.flatMap((row, y) => row.map((on, x) => (on ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('');
-  return <svg role="img" aria-label={label} viewBox={`0 0 ${n} ${n}`} width={size} height={size} shapeRendering="crispEdges" className={cx('shrink-0 rounded-[14px] bg-white ring-1 ring-line', className)}><path d={d} fill="#0b0d12" /></svg>;
+  return <svg role="img" aria-label={label} viewBox={`0 0 ${n} ${n}`} width={size} height={size} shapeRendering="crispEdges" className={cx('shrink-0 rounded-control bg-white ring-1 ring-line', className)}><path d={d} fill="#0b0d12" /></svg>;
 }
 
 // Phone alerts, in the pop-up: 1 get the ntfy app, 2 subscribe to your private topic, 3 a test that has to arrive.
@@ -860,7 +860,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
     const failing = al.state === 'failing';
     return (
       <div className="space-y-4">
-        <div className={cx('animate-rise flex flex-wrap items-center gap-3 rounded-[20px] p-4', failing ? 'bg-bad/10' : 'bg-raised')}>
+        <div className={cx('animate-rise flex flex-wrap items-center gap-3 rounded-card p-4', failing ? 'bg-bad/10' : 'bg-raised')}>
           <StatusMark state={failing ? 'bad' : 'ok'} size={36} label={failing ? 'Not reaching your phone' : 'Connected'} />
           <div className="min-w-0 flex-1 basis-[180px]">
             <p className="text-[15px] font-semibold">{failing ? 'Not reaching your phone' : 'Your phone gets alerts'}</p>
@@ -869,7 +869,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
           {failing && <Button variant="primary" icon={<RefreshCw size={14} />} onClick={() => { setPhase('idle'); setStep(3); }}>Fix it</Button>}
         </div>
         {!failing && <Button variant="secondary" icon={<Send size={14} />} onClick={() => { setPhase('idle'); setStep(3); }}>Send a test</Button>}
-        <div className="rounded-[20px] border border-line px-4">
+        <div className="rounded-card border border-line px-4">
           <SwitchRow title="Approve from your phone" body={!al.proof ? 'Turns on once your phone answers a test.' : al.state === 'failing' ? 'Alerts aren’t reaching your phone right now, so these buttons aren’t either.' : '“Waiting for your OK” alerts get Approve and Not now buttons (Android). Nothing on this computer is opened to the internet.'}
             checked={!!a?.phoneApprovals} disabled={!al.proof}
             onChange={async (on) => { if (await act('alerts.phone_approvals', { on }, { success: on ? 'You can approve from your phone now' : 'Phone approvals are off' })) reload(); }} />
@@ -906,7 +906,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
             </div>
             {pickOs}
           </div>
-          <div className="flex items-center gap-5 rounded-[20px] bg-raised p-4">
+          <div className="flex items-center gap-5 rounded-card bg-raised p-4">
             <QrCode value={STORES[os].url} label={`QR code: ntfy on ${STORES[os].store}`} className="max-sm:hidden" />
             <div className="min-w-0 space-y-3">
               <p className="text-[13.5px] text-ink-2"><span className="max-sm:hidden">Point your phone’s camera at the code, or open the store on your phone.</span><span className="sm:hidden">Install it from {STORES[os].store}.</span></p>
@@ -928,8 +928,8 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
             </div>
             {pickOs}
           </div>
-          {!topic ? <Skeleton className="h-[184px] rounded-[20px]" /> : (
-            <div className="flex items-center gap-5 rounded-[20px] bg-raised p-4">
+          {!topic ? <Skeleton className="h-[184px] rounded-card" /> : (
+            <div className="flex items-center gap-5 rounded-card bg-raised p-4">
               <QrCode value={os === 'android' ? deep : topic} label={os === 'android' ? 'QR code: subscribe in ntfy' : 'QR code: your private topic'} className="max-sm:hidden" />
               {os === 'android' ? (
                 <div className="min-w-0 space-y-3">
@@ -940,7 +940,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
               ) : (
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <p className="text-[13.5px] text-ink-2">In ntfy, tap <b>+</b>, paste this name, then tap <b>Subscribe</b>:</p>
-                  <div className="flex items-center gap-1 rounded-[14px] bg-surface py-1 pl-3 pr-1 ring-1 ring-line"><code className="min-w-0 flex-1 break-all font-mono text-[13px] text-ink">{name}</code><CopyButton text={name} /></div>
+                  <div className="flex items-center gap-1 rounded-control bg-surface py-1 pl-3 pr-1 ring-1 ring-line"><code className="min-w-0 flex-1 break-all font-mono text-[13px] text-ink">{name}</code><CopyButton text={name} /></div>
                   <p className="text-[12px] text-faint"><span className="max-sm:hidden">Copied on a Mac, it pastes on your iPhone too. </span><a href={topic} target="_blank" rel="noopener" className="font-medium text-blue-text hover:underline">Open it in the browser</a></p>
                 </div>
               )}
@@ -955,7 +955,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
 
       {step === 3 && (
         <div key="s3" className="animate-rise space-y-4">
-          <div role="status" className={cx('flex flex-col items-center gap-2.5 rounded-[20px] px-4 py-6 text-center', phase === 'error' ? 'bg-bad/10' : 'bg-raised')}>
+          <div role="status" className={cx('flex flex-col items-center gap-2.5 rounded-card px-4 py-6 text-center', phase === 'error' ? 'bg-bad/10' : 'bg-raised')}>
             {phase === 'error' ? <StatusMark state="bad" size={44} label="The test didn’t go out" />
               : <span className="relative grid size-16 place-items-center">
                   {phase === 'sent' && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-blue/15 [animation-duration:2.2s] motion-reduce:hidden" />}
@@ -970,7 +970,7 @@ function PhoneAlerts({ c, human, reload, onClose }: { c: Conn; human: boolean; r
             <Button variant="primary" icon={<Check size={15} />} loading={busy} disabled={phase !== 'sent'} onClick={gotIt}>I got it</Button>
             <Button variant="secondary" icon={<Send size={14} />} loading={phase === 'sending'} onClick={send}>Send again</Button>
           </div>
-          <details className="group rounded-[18px] border border-line">
+          <details className="group rounded-tile border border-line">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[13.5px] font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
               <ChevronRight size={15} className="text-muted transition-transform group-open:rotate-90" />Didn’t arrive? Here’s what to check
             </summary>
@@ -1053,9 +1053,9 @@ function YourAI({ human }: { human: boolean }) {
         <h2 id="ai-h" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.025em]"><Sparkles size={16} className="text-blue" />Your AI</h2>
         <p className="mt-0.5 text-[13px] text-muted">The AI you already use drives Unit7: deploys, fixes, watches.</p>
       </div>
-      {!res.data ? <div className={GRID}><Skeleton className="h-[112px] rounded-[22px]" /><Skeleton className="h-[112px] rounded-[22px]" /></div>
+      {!res.data ? <div className={GRID}><Skeleton className="h-[112px] rounded-card" /><Skeleton className="h-[112px] rounded-card" /></div>
         : !res.data.local ? (
-          <div className="flex flex-wrap items-center gap-4 rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+          <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-soft">
             <IconCircle><Terminal size={19} /></IconCircle>
             <p className="min-w-0 flex-1 text-[13.5px] text-muted">{tidy(res.data.hint ?? '').replace(/`/g, '')}</p>
             <span className="flex items-center gap-1 rounded-full bg-raised py-1 pl-3.5 pr-1 font-mono text-[12.5px]">unit7 connect<CopyButton text="unit7 connect" /></span>
@@ -1083,12 +1083,12 @@ function YourAI({ human }: { human: boolean }) {
       <Modal open={!!open} onClose={() => setOpen(null)} size="sm" title={open && <span className="flex items-center gap-3"><Logo id={open.id} name={open.name} />{open.name}</span>}>
         {open && (
           <div className="space-y-5">
-            <div className="rounded-[20px] bg-raised p-4 text-[14px]">
+            <div className="rounded-card bg-raised p-4 text-[14px]">
               <p className="flex items-center gap-2 font-medium"><StatusMark state="ok" size={18} />{open.name} can use Unit7</p>
               <p className="mt-1 text-[13px] text-muted">{open.id === 'claude-code' ? 'In Claude Code, type /unit7 and what you want. Or just ask and mention Unit7.' : `Just ask ${open.name} and mention Unit7.`}</p>
             </div>
             {open.id === 'claude-code' && (watching ? (
-              <div className="rounded-[20px] border border-line p-4 text-[13px]">
+              <div className="rounded-card border border-line p-4 text-[13px]">
                 <p className="font-medium text-ink">Listening for the ask box</p>
                 <p className="mt-1 text-muted">What you type on Home goes to Claude Code. Stop it in Claude Code any time.</p>
               </div>
@@ -1118,7 +1118,7 @@ function BackupTiles({ human }: { human: boolean }) {
   const load = async () => { try { const r = await runTool('backup.storage'); if (r.status === 'ok') setSt(r.output); else setFailed(true); } catch { setFailed(true); } };
   useEffect(() => { void load(); }, []);
   if (failed && !st) return <p className="col-span-2 text-[13px] text-muted">Couldn’t read where backups go. <button type="button" className="font-medium text-blue-text hover:underline" onClick={() => { setFailed(false); void load(); }}>Try again</button></p>;
-  if (!st) return <>{FOLDERS.map((f) => <Skeleton key={f.id} className="h-[112px] rounded-[22px]" />)}</>;
+  if (!st) return <>{FOLDERS.map((f) => <Skeleton key={f.id} className="h-[112px] rounded-card" />)}</>;
   const use = async (path?: string, name?: string) => {
     setBusy(path ?? 'stop');
     if (await act('backup.folder_set', path ? { path } : {}, { success: path ? `Backups also go to ${name}` : 'Stopped copying to the synced folder' })) await load();
@@ -1204,10 +1204,10 @@ function CloudBill({ a, many, provider = '' }: { a: Account; many: boolean; prov
     return () => { live = false; };
   }, [a.id, n]);
   if (err) return <p className="text-[13px] text-muted">{many ? `${a.name}: the` : 'The'} bill couldn’t be read: {tidy(err)}</p>;
-  if (!bill) return <Skeleton className="h-[132px] rounded-[20px]" />;
+  if (!bill) return <Skeleton className="h-[132px] rounded-card" />;
   const none = bill.budgets && !bill.budgets.length;
   return (
-    <section aria-label={`What ${a.name} costs`} className="animate-rise space-y-3 rounded-[20px] border border-line p-4">
+    <section aria-label={`What ${a.name} costs`} className="animate-rise space-y-3 rounded-card border border-line p-4">
       <SpikeBanner accountId={a.id} />
       <div className="flex flex-wrap items-center gap-3">
         <IconCircle size={36} tone="soft"><Wallet size={17} /></IconCircle>
@@ -1219,7 +1219,7 @@ function CloudBill({ a, many, provider = '' }: { a: Account; many: boolean; prov
         <a href={bill.manageUrl} target="_blank" rel="noopener" className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-raised px-3 text-[12.5px] font-medium text-ink transition hover:bg-sunken">Open billing <ExternalLink size={12} /></a>
       </div>
       {none ? (
-        <div className="flex flex-wrap items-start gap-2 rounded-[14px] bg-warn/12 px-3 py-2.5 text-[13px] text-ink"><BellOff size={15} className="mt-0.5 shrink-0 text-warn" aria-hidden />
+        <div className="flex flex-wrap items-start gap-2 rounded-control bg-warn/12 px-3 py-2.5 text-[13px] text-ink"><BellOff size={15} className="mt-0.5 shrink-0 text-warn" aria-hidden />
           <span className="min-w-0 flex-1 basis-[200px]"><b className="font-semibold">No spending alert yet.</b> Nothing warns you before a bill runs away. Add a budget with an alert at 50%, 90% and 100%.</span>
           <span className="shrink-0 self-center"><BudgetAlertButton account={{ id: a.id, name: a.name, provider }} currency={bill.spend?.currency} spent={bill.spend?.amount} onDone={() => reload((x) => x + 1)} /></span></div>
       ) : bill.budgets ? (
@@ -1285,8 +1285,8 @@ function FoundForYou({ conns, human, onConnect }: { conns: Conn[]; human: boolea
         {shown.map((s) => {
           const c = conns.find((x) => x.id === s.provider);
           return (
-            <div key={`${s.provider}${s.href ?? ''}`} className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-3 pr-3 shadow-soft">
-              <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-raised"><BrandLogo id={s.provider} size={20} /></span>
+            <div key={`${s.provider}${s.href ?? ''}`} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 pr-3 shadow-soft">
+              <span className="grid size-10 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={s.provider} size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13.5px] font-medium text-ink">{s.why}</span>
                 {s.examples?.length ? <span className="block truncate text-[12px] text-muted">{s.examples.join(', ')}</span> : null}
@@ -1304,7 +1304,7 @@ function FoundForYou({ conns, human, onConnect }: { conns: Conn[]; human: boolea
 // nothing connected yet: the 3D puzzle and one line on what connecting does; the tiles below are the way in
 function NothingConnected() {
   return (
-    <section aria-label="Nothing connected yet" className="illo-host animate-rise flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-line-strong bg-surface/60 p-5 text-center sm:flex-row sm:text-left">
+    <section aria-label="Nothing connected yet" className="illo-host animate-rise flex flex-col items-center gap-4 rounded-card border border-dashed border-line-strong bg-surface/60 p-5 text-center sm:flex-row sm:text-left">
       <Illustration name="connections" size={92} />
       <div className="min-w-0">
         <p className="text-[16px] font-semibold tracking-[-0.015em]">Nothing connected yet</p>
@@ -1320,7 +1320,7 @@ export function ConnectInline({ provider, onDone }: { provider?: string; onDone:
   const list = useApi<Conn[]>('/api/connections', { live: (e) => e.type.startsWith('account.') });
   const me = useApi<Me>('/api/me', { live: false });
   const c = list.data?.find((x) => x.id === provider);
-  if (!list.data || !me.data) return <Skeleton className="h-28 rounded-[18px]" />;
+  if (!list.data || !me.data) return <Skeleton className="h-28 rounded-tile" />;
   const human = me.data.role !== 'agent';
   if (!c) return (
     <p className="flex flex-wrap items-center gap-2 text-[13.5px] text-ink-2">Pick the service in Connections.

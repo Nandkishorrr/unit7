@@ -36,7 +36,7 @@ export function AppAccess({ serverId, parts, human = true, className, empty = nu
   const { apps, err, reload } = useServerApps(serverId);
   const mine = (apps ?? []).filter((a) => !parts || parts.includes(a.part));
   if (err) return <p role="alert" className="text-[12.5px] text-bad">{err}</p>;
-  if (!apps) return <div aria-hidden className="skeleton h-16 rounded-[18px]" />;
+  if (!apps) return <div aria-hidden className="skeleton h-16 rounded-tile" />;
   if (!mine.length) return <>{empty}</>;
   return (
     <section aria-labelledby={`access-${serverId}`} className={cx('min-w-0', className)}>
@@ -45,7 +45,7 @@ export function AppAccess({ serverId, parts, human = true, className, empty = nu
         <h3 id={`access-${serverId}`} className="flex-1 text-[14px] font-semibold">Access</h3>
         <span className="text-[12px] text-muted tabular">{mine.filter((a) => a.access === 'connected').length} of {mine.length} connected</span>
       </div>
-      <ul className="stagger divide-y divide-line rounded-[18px] border border-line">
+      <ul className="stagger divide-y divide-line rounded-tile border border-line">
         {mine.map((a) => <AppRow key={a.part} serverId={serverId} a={a} human={human} onChanged={reload} />)}
       </ul>
     </section>
@@ -79,7 +79,7 @@ function AppRow({ serverId, a, human, onChanged }: { serverId: string; a: Server
   return (
     <li className="px-3.5 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="relative grid size-10 shrink-0 place-items-center rounded-[13px] bg-raised">
+        <span className="relative grid size-10 shrink-0 place-items-center rounded-control bg-raised">
           <BrandLogo id={a.app} size={20} />
           {on && <span className="absolute -bottom-1.5 -right-1.5 grid place-items-center rounded-full bg-surface p-[2px]"><StatusMark state="ok" size={16} label="Connected" /></span>}
         </span>
@@ -122,7 +122,7 @@ function PasteKey({ serverId, a, steps, open, why, onDone, onCancel }: { serverI
     setToken(''); toast('ok', `${a.name} is connected`, 'Its key is in the vault.'); onDone();
   };
   return (
-    <form className="animate-rise mt-3 space-y-3 rounded-[16px] bg-raised px-4 py-3.5" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void save(); }}>
+    <form className="animate-rise mt-3 space-y-3 rounded-tile bg-raised px-4 py-3.5" onSubmit={(e) => { e.preventDefault(); if (token.trim().length >= 8) void save(); }}>
       {why && <p className="text-[12.5px] text-ink-2">{tidy(why)}</p>}
       <ol className="list-decimal space-y-1 pl-5 text-[12.5px] text-ink-2">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
       {open && <a href={open} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[12.5px] font-medium transition hover:bg-raised">Open {a.name}<ArrowUpRight size={12} /></a>}
@@ -157,7 +157,7 @@ function Keys({ serverId, a, human, busy, onDisconnect }: { serverId: string; a:
     <div className="animate-rise mt-3 space-y-2">
       <ul className="space-y-1.5">
         {list.map((k) => (
-          <li key={k.name} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[14px] bg-raised px-3 py-2">
+          <li key={k.name} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-control bg-raised px-3 py-2">
             <KeyRound size={13} className="shrink-0 text-muted" />
             <span className="min-w-0 flex-1 basis-[200px]">
               <span className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium">{k.label}{k.madeByUnit7 && <Badge tone="info" className="h-5 px-2 text-[11px]">Made by Unit7</Badge>}{k.public && <Badge className="h-5 bg-surface px-2 text-[11px]">Public</Badge>}</span>
@@ -208,13 +208,13 @@ function WireModal({ open, onClose, serverId, a }: { open: boolean; onClose: () 
       ) : (
         <div className="space-y-3">
           <p className="text-[13px] text-ink-2">Unit7 puts {a.name}’s address and keys straight into the app’s settings and keeps them in sync. Nothing to copy, nothing in a chat.</p>
-          {!things ? <div className="space-y-2" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="skeleton block h-11 rounded-[14px]" />)}</div>
-            : !things.length ? <p className="rounded-[14px] bg-raised px-4 py-3 text-[13px] text-muted">No apps yet. Add one, or connect Vercel or another host, and it shows here.</p>
+          {!things ? <div className="space-y-2" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="skeleton block h-11 rounded-control" />)}</div>
+            : !things.length ? <p className="rounded-control bg-raised px-4 py-3 text-[13px] text-muted">No apps yet. Add one, or connect Vercel or another host, and it shows here.</p>
             : (
               <ul className="space-y-1.5">
                 {sorted.map((t) => (
                   <li key={`${t.provider}:${JSON.stringify(t.end)}`}>
-                    <button type="button" disabled={!!busy} onClick={() => void go(t)} className="flex w-full items-center gap-3 rounded-[16px] border border-line bg-surface px-3.5 py-2.5 text-left transition hover:border-ink/30 hover:bg-raised disabled:opacity-60">
+                    <button type="button" disabled={!!busy} onClick={() => void go(t)} className="flex w-full items-center gap-3 rounded-tile border border-line bg-surface px-3.5 py-2.5 text-left transition hover:border-ink/30 hover:bg-raised disabled:opacity-60">
                       <BrandLogo id={t.provider} size={18} />
                       <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{label(t)}</span>
                       <span className="hidden shrink-0 text-[12px] text-muted sm:inline">{t.provider === 'unit7' ? 'On Unit7' : `On ${providerName(t.provider)}`}</span>

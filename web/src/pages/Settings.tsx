@@ -92,7 +92,7 @@ function ProfileTab({ me }: { me: Me }) {
         <div role="radiogroup" aria-label="Theme" className="mt-5 grid grid-cols-3 gap-2">
           {([['light', 'Light', Sun], ['dark', 'Dark', Moon], ['system', 'Match my computer', Monitor]] as const).map(([v, label, I]) => (
             <button key={v} type="button" role="radio" aria-checked={t === v} onClick={() => setT(v)}
-              className={cx('flex h-12 items-center justify-center gap-2 rounded-[16px] border text-[13.5px] font-medium transition',
+              className={cx('flex h-12 items-center justify-center gap-2 rounded-tile border text-[13.5px] font-medium transition',
                 t === v ? 'border-ink bg-ink text-bg' : 'border-line-strong bg-surface text-ink-2 hover:bg-raised')}>
               <I size={16} /><span className="truncate">{label}</span>
             </button>
@@ -180,7 +180,7 @@ function TeamTab({ me }: { me: Me }) {
         {link ? (
           <div className="space-y-4">
             <p className="text-[13.5px] text-muted">Send this link to {f.email}. It works once, for 7 days.</p>
-            <div className="flex items-center gap-2 rounded-[14px] bg-raised p-3"><Mono className="flex-1 break-all">{link}</Mono><CopyButton text={link} /></div>
+            <div className="flex items-center gap-2 rounded-control bg-raised p-3"><Mono className="flex-1 break-all">{link}</Mono><CopyButton text={link} /></div>
             {said.length > 0 && <ul className="space-y-1 text-[13px] text-ink-2">{said.map((l) => <li key={l}>{l}</li>)}</ul>}
             <div className="flex justify-end"><Button variant="primary" onClick={() => setInviting(false)}>Done</Button></div>
           </div>
@@ -240,7 +240,7 @@ function SignInTab({ me, reloadMe }: { me: Me; reloadMe: () => void }) {
       <Card className="p-5 md:p-6 lg:col-span-2">
         <CardHeader tone="grad" icon={<Fingerprint size={20} />} title="Passkeys" sub="Touch ID, Face ID or a security key." />
         {me.passkeys.length === 0 ? (
-          <p className="mt-5 rounded-[18px] bg-raised px-4 py-5 text-[13.5px] text-muted">No passkeys yet. A passkey can’t be phished, and it’s faster than a password.</p>
+          <p className="mt-5 rounded-tile bg-raised px-4 py-5 text-[13.5px] text-muted">No passkeys yet. A passkey can’t be phished, and it’s faster than a password.</p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {me.passkeys.map((p) => (
@@ -296,7 +296,7 @@ function AiAppsTab() {
       <Card className="p-5 md:p-6">
         <CardHeader tone="grad" icon={<KeyRound size={20} />} title="App keys" sub="Never more than your own role." />
         {!tokens.data ? <Skeleton className="mt-5 h-16" /> : !tokens.data.length ? (
-          <p className="mt-5 rounded-[18px] bg-raised px-4 py-5 text-[13.5px] text-muted">No keys yet. Every action an app takes with a key is recorded under the key’s name.</p>
+          <p className="mt-5 rounded-tile bg-raised px-4 py-5 text-[13.5px] text-muted">No keys yet. Every action an app takes with a key is recorded under the key’s name.</p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {tokens.data.map((t) => (
@@ -316,15 +316,15 @@ function AiAppsTab() {
       <Card className="min-w-0 p-5 md:p-6">
         <CardHeader tone="grad" icon={<Terminal size={20} />} title="Connect an AI app by hand" sub="For any app that speaks MCP." />
         <p className="mt-4 text-[13.5px] text-muted">Make a key with the <b>AI app</b> role, then add this to the app’s settings:</p>
-        <div className="relative mt-2"><pre className="overflow-auto rounded-[16px] bg-raised p-4 font-mono text-[12px] text-ink-2">{mcp}</pre><CopyButton text={mcp} className="absolute right-2 top-2" /></div>
+        <div className="relative mt-2"><pre className="overflow-auto rounded-tile bg-raised p-4 font-mono text-[12px] text-ink-2">{mcp}</pre><CopyButton text={mcp} className="absolute right-2 top-2" /></div>
         <p className="mt-3 text-[13px] text-muted">In Claude Code, one line does it:</p>
-        <div className="mt-1.5 flex items-start gap-1 rounded-[16px] bg-raised py-2 pl-4 pr-1.5"><Mono className="min-w-0 flex-1 break-all py-1 text-ink">{`claude mcp add --transport http unit7 ${origin}/mcp --header "Authorization: Bearer <your key>"`}</Mono><CopyButton text={`claude mcp add --transport http unit7 ${origin}/mcp --header "Authorization: Bearer <your key>"`} /></div>
+        <div className="mt-1.5 flex items-start gap-1 rounded-tile bg-raised py-2 pl-4 pr-1.5"><Mono className="min-w-0 flex-1 break-all py-1 text-ink">{`claude mcp add --transport http unit7 ${origin}/mcp --header "Authorization: Bearer <your key>"`}</Mono><CopyButton text={`claude mcp add --transport http unit7 ${origin}/mcp --header "Authorization: Bearer <your key>"`} /></div>
       </Card>
       <Dialog open={creating} onClose={() => setCreating(false)} title={created ? 'Copy your key now' : 'New app key'}>
         {created ? (
           <div className="space-y-4">
             <p className="text-[13.5px] text-muted">This is the only time it’s shown. Unit7 keeps only a fingerprint of it.</p>
-            <div className="flex items-center gap-2 rounded-[14px] bg-raised p-3"><Mono className="flex-1 break-all text-ink">{created}</Mono><CopyButton text={created} /></div>
+            <div className="flex items-center gap-2 rounded-control bg-raised p-3"><Mono className="flex-1 break-all text-ink">{created}</Mono><CopyButton text={created} /></div>
             <div className="flex justify-end"><Button variant="primary" icon={<Check size={15} />} onClick={() => setCreating(false)}>I’ve saved it</Button></div>
           </div>
         ) : (
@@ -360,14 +360,14 @@ function BackupsTab({ me }: { me: Me }) {
   const owner = me.role === 'owner' || me.role === 'admin';
   if (!st) return failed
     ? <Card className="flex flex-wrap items-center gap-4 p-5 lg:col-span-2"><p className="min-w-0 grow basis-[220px] text-[14px]">Couldn’t read where backups go.</p><Button variant="soft" onClick={load}>Try again</Button></Card>
-    : <><Skeleton className="h-48 rounded-[24px]" /><Skeleton className="h-40 rounded-[24px]" /></>;
+    : <><Skeleton className="h-48 rounded-card" /><Skeleton className="h-40 rounded-card" /></>;
   return (
     <>
       <Card className="p-5 md:p-6 lg:col-span-2">
         <CardHeader tone="grad" icon={<DatabaseBackup size={20} />} title="Copies off the server" sub="Locked before they leave Unit7, so a lost server never loses its data." />
         <div className="mt-5 grid grid-cols-3 gap-3">
           {([['This computer', `${st.thisComputer.copies}`, `${st.thisComputer.megabytes} MB`], ['Synced folder', st.syncedFolder ? '1' : '0', st.syncedFolder?.name ?? 'None yet'], ['Bucket', st.bucket ? '1' : '0', st.bucket?.name ?? 'None yet']] as const).map(([k, n, sub]) => (
-            <div key={k} className="rounded-[18px] bg-raised p-4">
+            <div key={k} className="rounded-tile bg-raised p-4">
               <p className="text-[12.5px] text-muted">{k}</p>
               <p className="mt-1 text-[26px] font-semibold leading-none tracking-[-0.04em] tabular">{k === 'This computer' ? n : sub === 'None yet' ? '–' : <StatusMark state="ok" size={26} label="In use" />}</p>
               <p className="mt-1.5 truncate text-[12px] text-muted" title={k === 'This computer' ? st.thisComputer.folder : sub}>{k === 'This computer' ? `copies · ${sub}` : sub}</p>
@@ -397,7 +397,7 @@ function BackupsTab({ me }: { me: Me }) {
                   </li>
                 ))}
               </ul>
-            ) : <p className="rounded-[18px] bg-raised px-4 py-5 text-[13.5px] text-muted">None found. Install Google Drive for desktop, iCloud Drive, Dropbox or OneDrive, then come back.</p>}
+            ) : <p className="rounded-tile bg-raised px-4 py-5 text-[13.5px] text-muted">None found. Install Google Drive for desktop, iCloud Drive, Dropbox or OneDrive, then come back.</p>}
             {st.syncedFolder && <Button size="sm" variant="ghost" className="mt-2" onClick={async () => { if (await act('backup.folder_set', {}, { success: 'Stopped copying to the synced folder' })) void load(); }}>Stop using {st.syncedFolder.name}</Button>}
           </div>
         </Card>
@@ -427,7 +427,7 @@ function BackupsTab({ me }: { me: Me }) {
         <Card className="p-5 md:p-6">
           <CardHeader tone="grad" icon={<KeyRound size={20} />} title="Recovery key" sub="Opens your copies if this computer is lost." />
           <p className="mt-4 text-[13.5px] text-muted">Save it in your password manager. With it, <Mono className="rounded-md bg-raised px-1.5 py-0.5 text-ink">unit7 backup decrypt</Mono> opens any copy.</p>
-          {key ? <div className="mt-3 flex items-center gap-2 rounded-[14px] bg-raised p-3"><Mono className="flex-1 break-all text-ink">{key}</Mono><CopyButton text={key} /></div>
+          {key ? <div className="mt-3 flex items-center gap-2 rounded-control bg-raised p-3"><Mono className="flex-1 break-all text-ink">{key}</Mono><CopyButton text={key} /></div>
             : <Button className="mt-4" variant="dark" onClick={async () => { const r = await act('backup.recovery_key', {}); if (r) setKey(r.output.recoveryKey); }}>Show the recovery key</Button>}
         </Card>
       )}
@@ -471,7 +471,7 @@ function DangerTab({ me }: { me: Me }) {
     setBusy(null);
     tokens.reload();
   };
-  const danger = 'rounded-[24px] border border-bad/25 bg-surface p-5 shadow-soft md:p-6';
+  const danger = 'rounded-card border border-bad/25 bg-surface p-5 shadow-soft md:p-6';
   const SOFT_BAD = '!bg-bad/10 !text-bad';
   return (
     <>

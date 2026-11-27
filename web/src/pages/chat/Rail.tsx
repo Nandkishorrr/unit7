@@ -39,7 +39,7 @@ export function RailList({ current, onOpen }: { current: string | null; onOpen: 
     const row = { head: g !== group ? (group = g) : null, c, more: [] as Conv[] };
     seen.set(key, row); rows.push(row);
   }
-  const item = (on: boolean) => cx('flex w-full items-center gap-2 rounded-[12px] px-3 py-2 text-left text-[13px] transition', on ? 'bg-surface font-medium text-ink shadow-soft ring-1 ring-line' : 'text-ink-2 hover:bg-surface/70 hover:text-ink');
+  const item = (on: boolean) => cx('flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-[13px] transition', on ? 'bg-surface font-medium text-ink shadow-soft ring-1 ring-line' : 'text-ink-2 hover:bg-surface/70 hover:text-ink');
   return (
     <nav aria-label="Past conversations" className="space-y-0.5">
       {rows.map(({ head, c, more }) => {

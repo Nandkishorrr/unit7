@@ -34,7 +34,7 @@ export function JobsPage() {
     <div>
       <PageHeader title="Jobs" subtitle="The things people ask for most. Most need no AI." />
       <div className="mt-5 space-y-4">{JOBS.map((g) => <Card key={g.group} className="px-5 py-2"><h2 className="pt-2 text-[15px] font-semibold tracking-[-0.015em]">{g.group}</h2><ul className="divide-y divide-line">{g.jobs.map((j) => <Row key={j.id} j={j} show={(title, text) => setOut({ title, text })} />)}</ul></Card>)}</div>
-      {out && <Modal open onClose={() => setOut(undefined)} title={out.title} size="lg"><pre className="max-h-[440px] overflow-auto whitespace-pre-wrap rounded-[14px] bg-sunken px-3.5 py-3 text-[12px] leading-[1.5] text-ink-2">{out.text}</pre></Modal>}
+      {out && <Modal open onClose={() => setOut(undefined)} title={out.title} size="lg"><pre className="max-h-[440px] overflow-auto whitespace-pre-wrap rounded-control bg-sunken px-3.5 py-3 text-[12px] leading-[1.5] text-ink-2">{out.text}</pre></Modal>}
     </div>
   );
 }

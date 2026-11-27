@@ -120,7 +120,7 @@ function Row({ it, tone }: { it: Item; tone: 'bad' | 'ok' | 'plain' }) {
 function Column({ title, icon, tone, items, empty }: { title: string; icon: ReactNode; tone: 'bad' | 'ok' | 'plain'; items: Item[]; empty: string }) {
   const hot = tone === 'bad' && items.length > 0;
   return (
-    <section className={cx('min-w-0 rounded-[20px] border p-4', hot ? 'border-bad/25 bg-bad/[0.04]' : tone === 'ok' ? 'border-ok/20 bg-ok/[0.04]' : 'border-line bg-raised/50')}>
+    <section className={cx('min-w-0 rounded-card border p-4', hot ? 'border-bad/25 bg-bad/[0.04]' : tone === 'ok' ? 'border-ok/20 bg-ok/[0.04]' : 'border-line bg-raised/50')}>
       <h3 className={cx('mb-1.5 flex items-center gap-2 text-[12.5px] font-semibold', hot ? 'text-bad' : tone === 'ok' ? 'text-ok' : 'text-ink-2')}>{icon}{title}<span className="tabular ml-auto font-medium text-muted">{items.length || ''}</span></h3>
       {items.length ? <ul className="divide-y divide-line">{items.map((it, i) => <Row key={`${it.name}-${i}`} it={it} tone={tone} />)}</ul> : <p className="py-1.5 text-[13px] text-muted">{empty}</p>}
     </section>
@@ -146,7 +146,7 @@ function Facts({ f, production, use }: { f: Impact['facts']; production: Impact[
 function Head({ item, i }: { item: LifecycleItem; i?: Impact }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-raised"><Logo id={i?.provider ?? item.provider ?? 'unit7'} size={24} /></span>
+      <span className="grid size-12 shrink-0 place-items-center rounded-tile bg-raised"><Logo id={i?.provider ?? item.provider ?? 'unit7'} size={24} /></span>
       <div className="min-w-0">
         <p className="truncate text-[16px] font-semibold tracking-[-0.02em]">{item.name}</p>
         <p className="truncate text-[12.5px] text-muted">{i ? placeWords(i.providerName, i.account) : providerName(item.provider ?? 'unit7')}</p>
@@ -175,13 +175,13 @@ export function ArchiveDialog({ item, open, onClose, onDone }: { item: Lifecycle
     <Modal open={open} onClose={onClose} title={`Archive ${item.name}?`} size={stops.length ? 'md' : 'sm'}>
       <div className="space-y-4">
         <Head item={item} i={data} />
-        <div className="flex gap-3 rounded-[18px] bg-raised p-4">
+        <div className="flex gap-3 rounded-tile bg-raised p-4">
           <Archive size={18} className="mt-0.5 shrink-0 text-blue-text" aria-hidden />
           <p className="text-[13.5px] leading-relaxed text-ink-2"><span className="font-semibold text-ink">Archived:</span> Unit7 won’t watch, alert on or change it. It keeps running where it is, and you can bring it back any time.</p>
         </div>
         {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
         {stops.length > 0 && (
-          <div className="rounded-[18px] border border-line p-4">
+          <div className="rounded-tile border border-line p-4">
             <p className="flex items-center gap-2 text-[13px] font-semibold"><PowerOff size={15} aria-hidden />Or archive and stop it</p>
             <p className="mt-1 text-[12.5px] text-muted">Nothing is deleted. {stops.length === 1 ? `${stops[0]!.label.replace(/^(Stop|Pause) /, '')} goes offline` : `${stops.length} parts go offline`} until you start {stops.length === 1 ? 'it' : 'them'} again.</p>
             <ul className="mt-2 flex flex-wrap gap-1.5">{stops.map((s) => <li key={s.label} className="rounded-full bg-raised px-2.5 py-1 text-[12px] font-medium text-ink-2">{s.label}</li>)}</ul>
@@ -270,7 +270,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
       <div className="space-y-4">
         <Head item={item} i={i} />
         {!i && !error && <div className="space-y-3" aria-busy="true" aria-label="Reading what it affects"><span className="skeleton block h-7 w-2/3" /><div className="grid gap-3 sm:grid-cols-3"><span className="skeleton block h-36" /><span className="skeleton block h-36" /><span className="skeleton block h-36" /></div></div>}
-        {error && <p role="alert" className="rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{error}</p>}
+        {error && <p role="alert" className="rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{error}</p>}
         {i && (
           <>
             <Facts f={i.facts} production={i.production} use={i.use} />
@@ -281,7 +281,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
             </div>
             {!allowed ? (
               <div className="space-y-3">
-                <p className="rounded-[18px] bg-raised px-4 py-3 text-[13.5px] text-ink-2">{i.can.why}</p>
+                <p className="rounded-tile bg-raised px-4 py-3 text-[13.5px] text-ink-2">{i.can.why}</p>
                 <div className="flex flex-wrap justify-end gap-2">
                   {i.url && /^https?:/.test(i.url) && <Button variant="secondary" onClick={() => window.open(i.url, '_blank', 'noopener')}>Open in {i.providerName}</Button>}
                   {!i.archived && <Button variant="primary" icon={<Archive size={14} />} onClick={archiveInstead}>Archive it instead</Button>}
@@ -291,14 +291,14 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
             ) : (
               <form onSubmit={(e) => e.preventDefault()} className="space-y-4 border-t border-line pt-4">
                 {archiveFirst && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-blue/25 bg-blue-soft/40 p-4">
+                  <div className="flex flex-wrap items-center gap-3 rounded-tile border border-blue/25 bg-blue-soft/40 p-4">
                     <Archive size={18} className="shrink-0 text-blue-text" aria-hidden />
                     <p className="min-w-0 flex-1 text-[13px] text-ink-2"><span className="font-semibold text-ink">Archive instead (recommended):</span> {i.recommend!.why}. It keeps running; Unit7 stops watching it.</p>
                     <Button type="button" size="sm" variant="primary" icon={<Archive size={13} />} onClick={archiveInstead}>Archive instead</Button>
                   </div>
                 )}
                 {seq.length > 0 && (
-                  <ol aria-label="How it goes" className="space-y-2 rounded-[18px] border border-line p-4">
+                  <ol aria-label="How it goes" className="space-y-2 rounded-tile border border-line p-4">
                     {[{ t: 'Stop production first', d: seq.map((s) => s.label.replace(/^(Stop|Pause) /, '')).join(', ') + (seq.length === 1 ? ' goes offline' : ' go offline') },
                       { t: 'Delete everything', d: i.can.how ?? 'Unit7 removes what’s listed above' }].map((x, n) => (
                       <li key={x.t} className="flex items-start gap-3">
@@ -311,7 +311,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
                   </ol>
                 )}
                 {i.data.length > 0 && (
-                  <div className={cx('rounded-[18px] border p-4', must ? 'border-bad/30 bg-bad/[0.04]' : 'border-line')}>
+                  <div className={cx('rounded-tile border p-4', must ? 'border-bad/30 bg-bad/[0.04]' : 'border-line')}>
                     <p className="flex items-center gap-2 text-[13px] font-semibold"><Database size={15} aria-hidden />Its data</p>
                     <ul className="mt-1.5 space-y-1">
                       {i.data.map((d, n) => (
@@ -332,7 +332,7 @@ export function DeleteDialog({ item, open, onClose, onDeleted, onArchived }: { i
                   <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={i.name} autoComplete="off" spellCheck={false} aria-describedby="lifecycle-how" />
                 </label>
                 <p id="lifecycle-how" className="text-[12.5px] text-muted">{seq.length ? 'Production goes offline first, then everything listed goes.' : `${i.can.how}.`} This can’t be undone from Unit7.</p>
-                {state.error && <p role="alert" className="flex gap-2 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{state.error}</p>}
+                {state.error && <p role="alert" className="flex gap-2 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{state.error}</p>}
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   {i.can.pause && <Button type="button" variant="secondary" icon={<PauseCircle size={14} />} onClick={async () => { if (await act('asset.pause', { key: item.key }, { success: `Paused ${item.name}`, undo: false })) onClose(); }}>Pause it instead</Button>}
                   {!i.archived && !archiveFirst && <Button type="button" variant="ghost" onClick={archiveInstead}>Archive instead</Button>}

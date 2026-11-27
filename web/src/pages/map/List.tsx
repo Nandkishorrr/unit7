@@ -56,9 +56,9 @@ export function ListView({ show, q, focus }: { show: Set<string>; q: string; foc
         const open = !shut.has(s.id);
         const apps = s.rows.filter((r) => r.kind === 'thing' && r.a.kind !== 'database').length, dbs = s.rows.filter((r) => r.kind === 'thing' && r.a.kind === 'database').length, doms = s.rows.filter((r) => r.kind === 'domain').length;
         return (
-          <section key={s.id} className="rounded-[22px] border border-line bg-surface shadow-soft" style={{ animation: `rise .45s var(--ease-out-soft) ${Math.min(i, 8) * 40}ms backwards` }}>
+          <section key={s.id} className="rounded-card border border-line bg-surface shadow-soft" style={{ animation: `rise .45s var(--ease-out-soft) ${Math.min(i, 8) * 40}ms backwards` }}>
             <button type="button" aria-expanded={open} onClick={() => setShut((x) => { const n = new Set(x); if (open) n.add(s.id); else n.delete(s.id); return n; })}
-              className={cx('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-raised/50', open ? 'rounded-t-[22px]' : 'rounded-[22px]')}>
+              className={cx('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-raised/50', open ? 'rounded-t-card' : 'rounded-card')}>
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised"><BrandLogo id={s.logo} size={17} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold tracking-[-0.015em]">{s.title}</span>
@@ -79,7 +79,7 @@ export function ListView({ show, q, focus }: { show: Set<string>; q: string; foc
   );
 }
 
-const TONE = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', idle: 'bg-line-strong' } as const;
+const TONE = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', idle: 'bg-line-strong' } as const;
 function Status({ tone, text }: { tone: keyof typeof TONE; text: string }) {
   return <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-2"><span className={cx('size-2 shrink-0 rounded-full', TONE[tone])} /><span className="truncate">{text}</span></span>;
 }
@@ -111,11 +111,11 @@ function RowView({ r, focus }: { r: Row; focus?: string | null }) {
     ctx.human && !!a && pointable(a) && { label: 'Add a domain', icon: <Plus size={16} />, run: () => openIt(a.id) },
   ];
   return (
-    <li id={a ? `row-${a.id}` : undefined} className={cx('last:rounded-b-[22px] [&:last-child>div:last-child]:rounded-b-[22px]', hit && 'bg-blue-soft/60')}>
+    <li id={a ? `row-${a.id}` : undefined} className={cx('last:rounded-b-card [&:last-child>div:last-child]:rounded-b-card', hit && 'bg-blue-soft/60')}>
       <div className="flex min-h-[52px] items-center gap-3 px-3 py-1.5 sm:px-4">
         <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <ChevronRight size={15} className={cx('shrink-0 text-faint transition-transform duration-200', open && 'rotate-90')} />
-          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-raised"><BrandLogo id={logo} size={16} /></span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={logo} size={16} /></span>
           <span className="min-w-0 flex-1 sm:flex-[1.3]">
             <span className="block truncate text-[13.5px] font-medium">{name}{g && g.subs.length > 0 && <span className="ml-1.5 text-[12px] font-normal text-muted">+{g.subs.length}</span>}</span>
             <span className="block truncate text-[12px] text-muted sm:hidden">{status}</span>

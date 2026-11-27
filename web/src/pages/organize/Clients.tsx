@@ -32,7 +32,7 @@ export function ClientsPage() {
       <PageHeader title="Clients" subtitle="Who you build for. Each client’s products, how they’re doing, and what they cost this month."
         actions={<Button variant="primary" icon={<Plus size={16} />} onClick={() => setAdding(true)}>Add a client</Button>} />
       {!list ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading clients">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[188px] rounded-[24px]" />)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading clients">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[188px] rounded-card" />)}</div>
       ) : !list.clients.length ? (
         <Empty art={<Illustration name="clients" size={108} />} title="No clients yet"
           body="Add the businesses you build for. Give each one its products and projects, and you can see what it costs, filter every page to it, and share a status page with it."
@@ -59,13 +59,13 @@ export function ClientsPage() {
 }
 
 const Stat = ({ k, v, children }: { k: string; v?: string; children?: ReactNode }) => (
-  <div className="min-w-0 rounded-[14px] bg-raised/70 px-3 py-2"><dt className="truncate text-[11.5px] text-muted">{k}</dt><dd className="tabular mt-0.5 truncate text-[14px] font-semibold text-ink">{children ?? v}</dd></div>
+  <div className="min-w-0 rounded-control bg-raised/70 px-3 py-2"><dt className="truncate text-[11.5px] text-muted">{k}</dt><dd className="tabular mt-0.5 truncate text-[14px] font-semibold text-ink">{children ?? v}</dd></div>
 );
 
 function ClientCard({ c, onOpen }: { c: Client; onOpen: () => void }) {
   const logos = [...new Set(c.members.flatMap((m) => m.logos))];
   return (
-    <button type="button" onClick={onOpen} className="lift group flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5 text-left shadow-soft transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-soft">
+    <button type="button" onClick={onOpen} className="lift group flex flex-col gap-4 rounded-card border border-line bg-surface p-5 text-left shadow-soft transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-soft">
       <div className="flex items-center gap-3">
         <ClientAvatar c={c} />
         <div className="min-w-0 flex-1">
@@ -131,7 +131,7 @@ export function ClientForm({ open, onClose, onSaved, client }: { open: boolean; 
             ))}</div>
           </fieldset>
         )}
-        {problem && <p role="alert" className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2">{problem}</p>}
+        {problem && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2">{problem}</p>}
         <div className="flex justify-end gap-2 pt-1"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={busy} disabled={!name.trim()}>{client ? 'Save' : 'Add client'}</Button></div>
       </form>
     </Modal>
@@ -166,8 +166,8 @@ export function ClientModal({ client, month, onClose }: { client?: Client; month
             <section>
               <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-[14px] font-semibold">What’s theirs</h3><Button size="sm" variant="soft" icon={<Plus size={13} />} onClick={() => setAdding(true)}>Add</Button></div>
               {c.members.length ? (
-                <ul className="divide-y divide-line rounded-[20px] border border-line">{c.members.map((m) => <MemberRow key={m.key} m={m} client={c} />)}</ul>
-              ) : <p className="rounded-[20px] border border-dashed border-line-strong px-4 py-5 text-center text-[13px] text-muted">Nothing yet. Add a product or project, or use “Move to client…” on the Map or a project.</p>}
+                <ul className="divide-y divide-line rounded-card border border-line">{c.members.map((m) => <MemberRow key={m.key} m={m} client={c} />)}</ul>
+              ) : <p className="rounded-card border border-dashed border-line-strong px-4 py-5 text-center text-[13px] text-muted">Nothing yet. Add a product or project, or use “Move to client…” on the Map or a project.</p>}
             </section>
             <ClientCosts client={c} month={month} />
             <StatusPageSection client={c} />
@@ -207,10 +207,10 @@ function ClientCosts({ client, month }: { client: Client; month?: string }) {
         <h3 className="text-[14px] font-semibold">{label}</h3>
         {c && c.lines.length > 0 && <CopyCsv csv={c.csv} />}
       </div>
-      {!c ? <Skeleton className="h-20 rounded-[20px]" /> : !c.lines.length ? (
-        <p className="rounded-[20px] bg-raised/70 px-4 py-4 text-[13px] text-muted">No costs tied to {client.name} yet. Set a server’s monthly price and its share shows here; provider costs show after the next budget check.</p>
+      {!c ? <Skeleton className="h-20 rounded-card" /> : !c.lines.length ? (
+        <p className="rounded-card bg-raised/70 px-4 py-4 text-[13px] text-muted">No costs tied to {client.name} yet. Set a server’s monthly price and its share shows here; provider costs show after the next budget check.</p>
       ) : (
-        <div className="overflow-hidden rounded-[20px] border border-line">
+        <div className="overflow-hidden rounded-card border border-line">
           <ul className="divide-y divide-line">{c.lines.map((l, i) => (
             <li key={i} className="flex items-baseline gap-3 px-4 py-2.5 text-[13px]">
               <span className="min-w-0 flex-1"><span className="font-medium text-ink">{l.product}</span>{l.item !== l.product && <span className="text-muted"> · {l.item}</span>}<span className="block text-[12px] text-muted">{l.source}</span></span>
@@ -251,21 +251,21 @@ function StatusPageSection({ client }: { client: Client }) {
   };
   const valid = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain.trim());
   return (
-    <section className="rounded-[20px] border border-line p-4">
+    <section className="rounded-card border border-line p-4">
       <div className="mb-1 flex items-center gap-2"><Link2 size={16} className="text-blue-text" aria-hidden /><h3 className="text-[14px] font-semibold">Status page</h3>{v?.on && <Badge tone="ok" className="ml-auto">On</Badge>}</div>
       <p className="mb-3 text-[12.5px] text-muted">A page you can send {client.name}: each app’s name, up or down, uptime over 30 days and its last problem. Never addresses, servers, settings or logs.</p>
-      {!v ? <Skeleton className="h-16 rounded-[16px]" /> : v.on ? (
+      {!v ? <Skeleton className="h-16 rounded-tile" /> : v.on ? (
         <div className="space-y-3">
           {v.url && (
-            <div className="flex items-center gap-1 rounded-[14px] bg-raised px-3 py-2">
+            <div className="flex items-center gap-1 rounded-control bg-raised px-3 py-2">
               <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-ink" title={v.url}>{v.url}</span>
               <CopyButton text={v.url} />
               <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label="Open the status page" className="grid size-7 place-items-center rounded-full text-muted transition hover:bg-surface hover:text-ink"><ExternalLink size={13} /></a>
             </div>
           )}
           <p className="text-[12.5px] text-muted">On {v.server ?? 'your server'} at {v.domain}{v.updatedAt ? ` · updated ${timeAgo(v.updatedAt)}` : ''}{v.shows ? ` · shows ${v.shows.length ? v.shows.join(', ') : 'nothing yet'}` : ''}</p>
-          {v.next && <p className="rounded-[14px] bg-blue-soft px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.next}</p>}
-          {v.problem && <p role="alert" className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.problem}</p>}
+          {v.next && <p className="rounded-control bg-blue-soft px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.next}</p>}
+          {v.problem && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.problem}</p>}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" icon={<RefreshCw size={13} />} loading={busy === 'rotate'}
               onClick={async () => { if (await confirmDialog({ title: 'Make a new link?', body: `The link ${client.name} has now stops working at once. Send them the new one.`, confirm: 'Make a new link' })) void run('rotate', { rotate: true }, 'New link made. The old one no longer works.'); }}>New link</Button>
@@ -275,12 +275,12 @@ function StatusPageSection({ client }: { client: Client }) {
         </div>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (valid && serverId) void run('on', { enabled: true, serverId, domain: domain.trim().toLowerCase() }, `${client.name}’s status page is on`); }}>
-          {v.problem && <p role="alert" className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.problem}</p>}
+          {v.problem && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">{v.problem}</p>}
           {servers.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="On which server">
                 <span className="relative block">
-                  <select value={serverId} onChange={(e) => setServerId(e.target.value)} className="h-10 w-full appearance-none rounded-[14px] border border-line-strong bg-surface pl-3.5 pr-9 text-[14px] text-ink outline-none focus:border-blue focus:ring-4 focus:ring-blue-soft">
+                  <select value={serverId} onChange={(e) => setServerId(e.target.value)} className="h-10 w-full appearance-none rounded-control border border-line-strong bg-surface pl-3.5 pr-9 text-[14px] text-ink outline-none focus:border-blue focus:ring-4 focus:ring-blue-soft">
                     {servers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                   <ChevronDown size={15} aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -310,12 +310,12 @@ function AddToClient({ open, client, onClose }: { open: boolean; client: Client;
   ] : [];
   return (
     <Modal open={open} onClose={onClose} title={`Add to ${client.name}`} size="sm">
-      {!data ? <Skeleton className="h-24 rounded-[16px]" /> : !options.length ? (
+      {!data ? <Skeleton className="h-24 rounded-tile" /> : !options.length ? (
         <p className="text-[13px] text-muted">Everything is already {client.name}’s, or there’s nothing to give yet. Things on the Map have “Move to client…” in their menu.</p>
       ) : (
         <ul className="-mx-2 space-y-0.5">{options.map((o) => (
           <li key={o.key}>
-            <button type="button" className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none"
+            <button type="button" className="flex w-full items-center gap-3 rounded-tile px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none"
               onClick={async () => { if (await act('client.assign', { clientId: client.id, key: o.key }, { success: `${o.name} is ${client.name}’s now` })) { void reloadClients(); onClose(); } }}>
               <Logos ids={o.logos} />
               <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{o.name}</span><span className="block text-[12px] text-muted">{o.kind}{o.from ? ` · now ${o.from}’s` : ''}</span></span>
@@ -345,14 +345,14 @@ export function MoveToClientDialog({ item, open, onClose, onMoved }: { item: { k
         <ul className="-mx-2 space-y-0.5">
           {(list?.clients ?? []).map((c) => (
             <li key={c.id}><button type="button" onClick={() => move(c.id, c.name)} aria-current={current?.id === c.id || undefined}
-              className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
+              className="flex w-full items-center gap-3 rounded-tile px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
               <ClientAvatar c={c} size={32} /><span className="min-w-0 flex-1 truncate text-[14px] font-medium">{c.name}</span>{current?.id === c.id && <Check size={16} className="text-blue-text" aria-label="Now" />}
             </button></li>
           ))}
-          <li><button type="button" onClick={() => move(null, '')} className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
+          <li><button type="button" onClick={() => move(null, '')} className="flex w-full items-center gap-3 rounded-tile px-3 py-2.5 text-left transition hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
             <span className="grid size-8 place-items-center rounded-[30%] bg-raised text-muted"><Users size={15} aria-hidden /></span><span className="flex-1 text-[14px] font-medium">Your own</span>{!current && <Check size={16} className="text-blue-text" aria-label="Now" />}
           </button></li>
-          <li><button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left text-muted transition hover:bg-raised hover:text-ink focus-visible:bg-raised focus-visible:outline-none">
+          <li><button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-3 rounded-tile px-3 py-2.5 text-left text-muted transition hover:bg-raised hover:text-ink focus-visible:bg-raised focus-visible:outline-none">
             <span className="grid size-8 place-items-center rounded-[30%] border border-dashed border-line-strong"><Plus size={15} aria-hidden /></span><span className="text-[14px] font-medium">New client…</span>
           </button></li>
         </ul>

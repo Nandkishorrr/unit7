@@ -23,7 +23,7 @@ function PlanPicker({ label, options, on, onPick }: { label: string; options: { 
   return (
     <div role="radiogroup" aria-label={label} className="grid gap-2 sm:grid-cols-2">
       {options.map((x) => (
-        <button key={x.id} type="button" role="radio" aria-checked={x.id === on} onClick={() => onPick(x.id)} className={cx('flex flex-col gap-0.5 rounded-[18px] border p-3 text-left transition', x.id === on ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
+        <button key={x.id} type="button" role="radio" aria-checked={x.id === on} onClick={() => onPick(x.id)} className={cx('flex flex-col gap-0.5 rounded-tile border p-3 text-left transition', x.id === on ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
           <span className="text-[13.5px] font-medium text-ink">{x.label}</span>
           {x.detail && <span className="text-[12px] text-muted">{x.detail}</span>}
           {x.price && <span className="text-[12px] text-muted">{x.price}</span>}
@@ -57,7 +57,7 @@ export function AddDialog({ what, add, app, onClose, onDone }: { what: keyof Add
   };
   return (
     <Dialog open onClose={onClose} title={cron ? `Add a cron job for ${app}` : `Add a database for ${app}`} wide>
-      {error ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p> : !data ? <Skeleton className="h-[120px] rounded-[18px]" /> : (
+      {error ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p> : !data ? <Skeleton className="h-[120px] rounded-tile" /> : (
         <div className="space-y-3">
           <PlanPicker label={railway ? 'Kind of database' : 'Plan'} options={railway ? options.map(({ id, label }) => ({ id, label })) : options} on={p?.id} onPick={setPicked} />
           {railway && <p className="text-[12.5px] text-muted">{data.railway.price}</p>}
@@ -97,7 +97,7 @@ export function NewDatabaseDialog({ accountId, onClose, onDone }: { accountId: s
   };
   return (
     <Dialog open onClose={onClose} title="New PlanetScale database" wide>
-      {error ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p> : !data ? <Skeleton className="h-[120px] rounded-[18px]" /> : (
+      {error ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p> : !data ? <Skeleton className="h-[120px] rounded-tile" /> : (
         <div className="space-y-3">
           {orgs.length > 1 && <Field label="Organisation"><Select className="w-full" value={org} onChange={setOrg} options={[...(org ? [] : [{ value: '', label: 'Pick the one that pays' }]), ...orgs.map((o) => ({ value: o, label: o }))]} /></Field>}
           <Field label="Kind"><Select className="w-full" value={engine} onChange={setEngine} options={ENGINES} /></Field>
@@ -105,7 +105,7 @@ export function NewDatabaseDialog({ accountId, onClose, onDone }: { accountId: s
             <PlanPicker label="Size" options={options} on={p?.id} onPick={setPicked} />
             <p className="text-[12.5px] text-muted">PlanetScale has no free plan, so this adds to your bill from the start. The rate is its own number: <a className="underline" href="https://planetscale.com/pricing" target="_blank" rel="noreferrer">planetscale.com/pricing</a> says what it comes to a month.</p>
             <Field label="Name" hint="Small letters, digits and dashes."><Input value={name} autoComplete="off" onChange={(e) => setName(e.target.value.toLowerCase())} /></Field>
-          </> : (org || orgs.length < 2) && <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">PlanetScale didn’t give a rate for any size here, so Unit7 can’t show a price. Create it at app.planetscale.com, and it shows on the map after the next sync.</p>}
+          </> : (org || orgs.length < 2) && <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">PlanetScale didn’t give a rate for any size here, so Unit7 can’t show a price. Create it at app.planetscale.com, and it shows on the map after the next sync.</p>}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
             <HoldButton size="md" loading={busy} disabled={!p || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(name)} icon={<Plus size={14} />} onConfirm={() => void go()}>Create it</HoldButton>

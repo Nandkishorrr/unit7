@@ -34,7 +34,7 @@ function Panel({ icon, title, sub, badge, children }: { icon: ReactNode; title: 
   return (
     <Card className="min-w-0 p-5 md:p-6">
       <div className="mb-4 flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-raised text-ink">{icon}</span>
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-raised text-ink">{icon}</span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">{title}</h2>
           {sub && <p className="mt-0.5 break-words text-[13px] text-muted">{sub}</p>}
@@ -48,13 +48,13 @@ function Panel({ icon, title, sub, badge, children }: { icon: ReactNode; title: 
 
 function SaidBox({ said }: { said: Said }) {
   return (
-    <div role="status" className="mt-3 space-y-2 rounded-[16px] bg-raised/70 px-4 py-3 text-[13px] text-ink-2">
+    <div role="status" className="mt-3 space-y-2 rounded-tile bg-raised/70 px-4 py-3 text-[13px] text-ink-2">
       {said.why && <p className={WRAP}>{tidy(said.why)}</p>}
       {!!said.addThese?.length && (
         <ul className="space-y-1.5">
           {said.addThese.map((r) => {
             const line = `${r.priority !== undefined ? `${r.priority} ` : ''}${r.value}`;
-            return <li key={`${r.type}${r.name}${r.value}`} className="flex min-w-0 items-start gap-2 rounded-[12px] bg-surface px-3 py-2"><span className="min-w-0 flex-1 break-all"><span className="font-medium text-ink">{r.type} {r.name}</span><br /><Mono>{line}</Mono></span><CopyButton text={line} /></li>;
+            return <li key={`${r.type}${r.name}${r.value}`} className="flex min-w-0 items-start gap-2 rounded-control bg-surface px-3 py-2"><span className="min-w-0 flex-1 break-all"><span className="font-medium text-ink">{r.type} {r.name}</span><br /><Mono>{line}</Mono></span><CopyButton text={line} /></li>;
           })}
         </ul>
       )}
@@ -213,7 +213,7 @@ function OneDomain({ domain, human }: { domain: string; human: boolean }) {
       <PageHeader title={<span className={WRAP}>{domain}</span>} subtitle={data?.verdict ?? 'Reading its DNS and your connected accounts…'}
         actions={<Button variant="secondary" icon={<RefreshCw size={15} />} loading={checking} onClick={() => void check()}>Check it</Button>} />
       {at && <p className="-mt-5 text-[12.5px] text-muted" role="status">Checked at {at}.</p>}
-      {!data && !error && <div className="space-y-5"><Skeleton className="h-64 rounded-[24px]" /><Skeleton className="h-48 rounded-[24px]" /></div>}
+      {!data && !error && <div className="space-y-5"><Skeleton className="h-64 rounded-card" /><Skeleton className="h-48 rounded-card" /></div>}
       {!data && error && <Card className="p-5"><ErrorLine text={error} title="Email" /><Button className="mt-3" variant="secondary" onClick={() => void reload()}>Try again</Button></Card>}
       {data && <><Sending c={data} human={human} reload={() => void reload()} /><Forwarding c={data} human={human} reload={() => void reload()} /></>}
       {data?.forwarding.state === 'on' && <p className="px-1 text-[12.5px] text-muted">To test a forward, send from another address: mail you send yourself can look lost, because some inboxes hide their own.</p>}
@@ -232,14 +232,14 @@ function Pick() {
     <div className="w-full max-w-[880px] space-y-5 pb-16">
       <PageHeader title="Email" subtitle="Can a domain send email, and where does its hello@ go? Pick one to check it or add a forward." />
       <Card className="p-2">
-        {!data && !error && <Skeleton className="m-2 h-24 rounded-[18px]" />}
+        {!data && !error && <Skeleton className="m-2 h-24 rounded-tile" />}
         {error && <div className="p-3"><ErrorLine text={error} title="Domains" /></div>}
         {data && !groups.length && <p className="px-3 py-6 text-center text-[13.5px] text-muted">No domains yet. Connect the account that holds them in Connections, or type one below.</p>}
         {groups.length > 0 && (
           <ul>{groups.map((g) => (
             <li key={g.root}>
-              <A href={`/email/${g.root}`} className="flex min-h-12 items-center gap-3 rounded-[16px] px-3 py-2 transition hover:bg-raised">
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised">{g.dns ? <BrandLogo id={g.dns} size={17} /> : <Globe size={16} className="text-muted" />}</span>
+              <A href={`/email/${g.root}`} className="flex min-h-12 items-center gap-3 rounded-tile px-3 py-2 transition hover:bg-raised">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-control bg-raised">{g.dns ? <BrandLogo id={g.dns} size={17} /> : <Globe size={16} className="text-muted" />}</span>
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{g.root}</span>
                 <ArrowRight size={15} aria-hidden className="shrink-0 text-faint" />
               </A>

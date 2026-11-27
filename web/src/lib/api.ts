@@ -87,33 +87,63 @@ export function startLive() {
   source.onopen = () => { connected = true; connListeners.forEach((l) => l()); };
   source.onerror = () => { connected = false; connListeners.forEach((l) => l()); };
   source.onmessage = (m) => {
-    const e = JSON.parse(m.data) as LiveEvent;
-    listeners.forEach((l) => l(e));
+    let e: LiveEvent;
+    try { e = JSON.parse(m.data) as LiveEvent; } catch { return; } // a broken line on the stream is skipped, not a crash
+    listeners.forEach((l) => { try { l(e); } catch (err) { console.error('live listener', err); } }); // one page's bug doesn't stop the others hearing
   };
 }
 export function stopLive() { source?.close(); source = undefined; connected = false; }
 export const onLive = (l: Listener) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const useConnected = () => useSyncExternalStore((cb) => { connListeners.add(cb); return () => connListeners.delete(cb); }, () => connected);
 
+// --- loads that failed with nothing to show -----------------------------------------------------------------------
+// A page that's waiting for its data draws a skeleton. If the load fails, that skeleton would sit there for ever and
+// say nothing. So every load that fails while it has nothing to show is listed here, and the shell says so above the
+// page, in the server's own words, with one "Try again" that retries them all (App.tsx LoadFailures). A load that
+// already has data keeps showing it: a failed refresh isn't worth a banner.
+export interface LoadFailure { message: string; retry: () => unknown; signedOut?: boolean }
+const failures = new Map<object, LoadFailure>();
+let failureList: LoadFailure[] = [];
+const failureSubs = new Set<() => void>();
+export function reportLoad(key: object, f?: LoadFailure) {
+  if (f ? failures.get(key)?.message === f.message : !failures.has(key)) return;
+  if (f) failures.set(key, f); else failures.delete(key);
+  failureList = [...failures.values()];
+  failureSubs.forEach((s) => s());
+}
+export const useLoadFailures = () => useSyncExternalStore((cb) => { failureSubs.add(cb); return () => failureSubs.delete(cb); }, () => failureList);
+
 // --- data hook: fetch, then refetch when something changes (debounced on live events) ---
-export function useApi<T = any>(path: string | null, o: { live?: boolean | ((e: LiveEvent) => boolean) } = { live: true }) {
-  const [state, setState] = useState<{ data?: T; error?: ApiError; loading: boolean }>({ loading: !!path });
+// quiet: a failed load isn't listed above the page (the caller shows it itself, or it's expected, like "who am I?" before sign-in)
+export function useApi<T = any>(path: string | null, o: { live?: boolean | ((e: LiveEvent) => boolean); quiet?: boolean } = { live: true }) {
+  const [state, setState] = useState<{ data?: T; error?: ApiError; loading: boolean; of?: string }>({ loading: !!path });
   const pathRef = useRef(path);
   pathRef.current = path;
+  const key = useRef({}).current;
+  const has = useRef(false);
   const load = useCallback(async () => {
     const p = pathRef.current;
     if (!p) return;
     try {
       const data = await api<T>(p);
-      if (pathRef.current === p) setState({ data, loading: false });
+      if (pathRef.current !== p) return;
+      has.current = true;
+      reportLoad(key);
+      setState({ data, loading: false, of: p });
     } catch (e) {
-      if (pathRef.current === p) setState((s) => ({ ...s, error: e as ApiError, loading: false }));
+      if (pathRef.current !== p) return;
+      if (!has.current && !o.quiet) reportLoad(key, { message: (e as ApiError).message, retry: load, signedOut: (e as ApiError).status === 401 });
+      setState((s) => ({ ...s, error: e as ApiError, loading: false }));
     }
   }, []);
   useEffect(() => {
-    setState((s) => ({ data: s.data, loading: true }));
+    // another thing's data is never shown under this address: what was loaded for the old path is dropped
+    has.current = false;
+    reportLoad(key);
+    setState((s) => (s.of === path ? { ...s, loading: true } : { loading: !!path }));
     void load();
   }, [path, load]);
+  useEffect(() => () => reportLoad(key), []);
   useEffect(() => {
     if (!o.live) return;
     let t: ReturnType<typeof setTimeout> | undefined;

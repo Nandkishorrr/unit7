@@ -61,7 +61,7 @@ export function BackupsCard({ list }: { list: any[] }) {
   const total = list.reduce((n, b) => n + (b.size ?? 0), 0);
   return (
     <Frame icon={<DatabaseBackup size={16} />} tone="soft" title="Backups" count={list.length || undefined} sub={list.length ? `${bytes(total)} in all · newest ${timeAgo(list[0].created_at)}` : undefined} href="/settings?tab=backups" hrefLabel="Backup settings">
-      {!list.length ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No backups yet. Unit7 backs up every database daily once one exists.</p> : (
+      {!list.length ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No backups yet. Unit7 backs up every database daily once one exists.</p> : (
         <div className="space-y-3">
           {groups.map(([id, rows]) => {
             const s = w.svc(id);
@@ -134,7 +134,7 @@ export function TablesCard({ input, output }: { input: any; output: any }) {
     <Frame icon={<Database size={16} />} title={s ? `Inside ${s.name}` : 'Inside the database'} count={t?.rows.length} sub={`${providerName(engineLogo(output.engine))} · ${output.database ?? 'app'}`} href={s?.href} hrefLabel="Open the database">
       {t && rows ? (
         <>
-          <div className="overflow-x-auto rounded-[16px] border border-line">
+          <div className="overflow-x-auto rounded-tile border border-line">
             <table className="w-full text-[12.5px]">
               <thead className="bg-raised/70 text-muted"><tr>{t.head.map((h) => <th key={h} className="px-3 py-2 text-left font-medium capitalize">{h.replace(/_/g, ' ')}</th>)}</tr></thead>
               <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line">{r.map((c, j) => <td key={j} className={cx('px-3 py-1.5', j === 0 ? 'font-mono' : 'tabular text-ink-2')}>{/^\d{4,}$/.test(c) ? Number(c).toLocaleString() : c}</td>)}</tr>)}</tbody>
@@ -142,7 +142,7 @@ export function TablesCard({ input, output }: { input: any; output: any }) {
           </div>
           {t.rows.length > 6 && <button type="button" onClick={() => setAll((a) => !a)} className="mt-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium text-blue-text hover:bg-blue-soft">{all ? 'Show fewer' : `Show all ${t.rows.length}`}</button>}
         </>
-      ) : <pre className="max-h-[260px] overflow-auto rounded-[16px] bg-raised p-3 font-mono text-[12px] text-ink-2">{String(output.result ?? '').trim() || 'Empty.'}</pre>}
+      ) : <pre className="max-h-[260px] overflow-auto rounded-tile bg-raised p-3 font-mono text-[12px] text-ink-2">{String(output.result ?? '').trim() || 'Empty.'}</pre>}
     </Frame>
   );
 }
@@ -166,9 +166,9 @@ export function ErrorsCard({ list }: { list: any[] }) {
                 <p className="mb-1 text-[12.5px] font-medium text-ink-2">{s ? <button type="button" onClick={() => navigate(s.href)} className="hover:underline">{w.svcLabel(s)}</button> : errs[0].service}</p>
                 <Fold items={errs} className="space-y-2">
                   {(e) => (
-                    <li key={e.id} className="rounded-[18px] border border-line px-3 py-2.5">
+                    <li key={e.id} className="rounded-tile border border-line px-3 py-2.5">
                       <div className="flex items-start gap-3">
-                        <span className="tabular grid h-9 min-w-9 shrink-0 place-items-center rounded-[12px] bg-bad/10 px-1.5 text-[13px] font-semibold text-bad"><CountUp value={e.total} format={(n) => `${Math.round(n)}×`} /></span>
+                        <span className="tabular grid h-9 min-w-9 shrink-0 place-items-center rounded-control bg-bad/10 px-1.5 text-[13px] font-semibold text-bad"><CountUp value={e.total} format={(n) => `${Math.round(n)}×`} /></span>
                         <div className="min-w-0 flex-1">
                           <p className="text-[13px] font-medium [overflow-wrap:anywhere]"><span className="text-bad">{e.kind}</span> {e.message}</p>
                           <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12px] text-muted">
@@ -200,7 +200,7 @@ export function ErrorLinesCard({ title, rows }: { title: string; rows: { app: st
     <Frame icon={<Bug size={16} />} tone="warn" title={title} count={rows.length}>
       <Fold items={rows} className="space-y-2">
         {(r, i) => (
-          <li key={i} className="rounded-[18px] border border-line px-3 py-2.5">
+          <li key={i} className="rounded-tile border border-line px-3 py-2.5">
             <p className="text-[12.5px] font-medium text-ink-2">{r.app} <span className="tabular font-normal text-muted">· {r.n}×</span></p>
             <code className="mt-0.5 block break-words font-mono text-[12px] text-ink-2">{r.text}</code>
           </li>
@@ -232,7 +232,7 @@ export function ApprovalsCard({ list }: { list: any[] }) {
             const x = { ...a, ...full.data?.find((f) => f.id === a.id) };
             const words = approvalWords(x);
             return (
-              <li key={a.id} className="rounded-[18px] border border-blue/20 bg-blue-soft/40 px-3 py-2.5">
+              <li key={a.id} className="rounded-tile border border-blue/20 bg-blue-soft/40 px-3 py-2.5">
                 <p className="text-[13.5px] font-semibold">{words.title}</p>
                 <p className="mt-0.5 text-[12.5px] text-muted">{x.actor ? `${words.who} asked · ` : ''}{timeAgo(a.created_at)} · {words.why}</p>
                 {done[a.id] ? <Outcome tone={done[a.id]!.tone} step={done[a.id]!.step}>{done[a.id]!.text}</Outcome> : (
@@ -260,7 +260,7 @@ export function EventsCard({ list }: { list: any[] }) {
   }
   return (
     <Frame icon={<Activity size={16} />} title="What happened" count={rows.length} href="/activity" hrefLabel="Open activity">
-      {!rows.length ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">All quiet.</p> : (
+      {!rows.length ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">All quiet.</p> : (
         <Fold items={rows} className="divide-y divide-line">
           {(e, i) => {
             const w = e.said;
@@ -315,7 +315,7 @@ export function BudgetCard({ output: b }: { output: any }) {
         <p><span className="block text-[12px] text-muted">By month end</span><span className="text-[17px] font-semibold text-ink-2"><CountUp value={b.forecast} format={money} /></span></p>
         {b.budget && <p><span className="block text-[12px] text-muted">Budget</span><span className="text-[17px] font-semibold text-ink-2">{money(b.budget)}</span></p>}
       </div>
-      {pct != null && <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunken"><span className={cx('block h-full rounded-full transition-[width] duration-700', b.level === 'over' ? 'bg-bad-solid' : b.level === 'warning' ? 'bg-[#f59e0b]' : 'bg-blue')} style={{ width: `${pct}%` }} /></div>}
+      {pct != null && <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunken"><span className={cx('block h-full rounded-full transition-[width] duration-700', b.level === 'over' ? 'bg-bad-solid' : b.level === 'warning' ? 'bg-warn-solid' : 'bg-blue')} style={{ width: `${pct}%` }} /></div>}
       {b.costs?.length > 0 && (
         <Fold items={[...b.costs].sort((x: any, y: any) => y.amount - x.amount)} className="mt-3 divide-y divide-line">
           {(c, i) => (
@@ -353,7 +353,7 @@ export function SyncCard({ state, output }: { state: 'running' | 'ok'; output?: 
         <>
           <div className="grid grid-cols-2 gap-2 @md:grid-cols-4">
             {([['Apps', c.apps], ['Domains', c.domains], ['Servers', c.servers], ['Databases', c.databases]] as const).map(([k, n]) => (
-              <div key={k} className="rounded-[16px] bg-raised/70 px-3 py-2.5">
+              <div key={k} className="rounded-tile bg-raised/70 px-3 py-2.5">
                 <p className="text-[22px] font-semibold leading-none tracking-[-0.03em]"><CountUp value={n ?? 0} /></p>
                 <p className="mt-1 text-[12px] text-muted">{k}</p>
               </div>
@@ -406,7 +406,7 @@ export function MapCard({ input, question }: { input: any; question?: string }) 
   return (
     <Frame icon={<Network size={16} />} tone="soft" title="Your setup" href={issues ? '/map?status=attention' : '/map'} hrefLabel="Open the map"
       sub={w.map ? `${issues ? `${plural(issues, 'thing')} to look at · ` : ''}synced ${timeAgo(w.map.syncedAt)}` : undefined}>
-      {!w.ready ? <Skeleton className="h-40" /> : w.error && !v ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">{tidy(w.error)}</p> : (
+      {!w.ready ? <Skeleton className="h-40" /> : w.error && !v ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">{tidy(w.error)}</p> : (
         <>
           <Tabs value={at} onChange={setTab} tabs={TAB.filter(([k]) => counts[k] > 0 || k === at).map(([k, label]) => ({ value: k, label: <>{label}<span className={cx('tabular text-[12px]', at === k ? 'text-bg/70' : 'text-faint')}>{counts[k]}</span></> }))} />
           <div key={at} className="mt-3 animate-rise">

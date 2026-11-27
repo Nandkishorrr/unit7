@@ -93,7 +93,7 @@ export function HelpPage() {
           <h2 id="ways-h" className="text-[18px] font-semibold tracking-[-0.025em]">Ways to ask</h2>
           <p className="mt-0.5 text-[13.5px] text-muted">From your AI, or from a terminal. Copy any line.</p>
         </div>
-        {!help.data ? <Skeleton className="h-64 rounded-[24px]" /> : !sections.length ? (
+        {!help.data ? <Skeleton className="h-64 rounded-card" /> : !sections.length ? (
           <p className="px-1 text-[13.5px] text-muted">Nothing here mentions “{q.trim()}”.</p>
         ) : (
           <div className="stagger grid gap-4 lg:grid-cols-2">
@@ -132,7 +132,7 @@ function TalkBox() {
   const [text, setText] = useState('');
   const send = (e: FormEvent) => { e.preventDefault(); if (text.trim()) askOnHome(text.trim()); };
   return (
-    <section aria-label="Talk to Unit7" className="animate-rise relative overflow-hidden rounded-[28px] border border-line bg-surface p-5 shadow-soft md:p-8">
+    <section aria-label="Talk to Unit7" className="animate-rise relative overflow-hidden rounded-panel border border-line bg-surface p-5 shadow-soft md:p-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-90 dark:opacity-40"
         style={{ background: 'radial-gradient(40% 70% at 0% 0%, rgb(31 91 255 / 0.18), transparent 70%), radial-gradient(35% 60% at 100% 0%, rgb(255 160 200 / 0.22), transparent 70%), radial-gradient(40% 70% at 100% 100%, rgb(198 244 50 / 0.26), transparent 70%)' }} />
       <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
@@ -140,7 +140,7 @@ function TalkBox() {
           <p className="flex items-center gap-2 text-[18px] font-semibold tracking-[-0.025em]"><AiSparkle size={20} />Talk to Unit7</p>
           <p className="mt-1 text-[13.5px] text-muted">Ask anything about your apps, or tell it what to do. It answers on Home.</p>
         </div>
-        <form onSubmit={send} className="flex min-w-0 flex-1 items-center gap-2 rounded-[22px] border border-line-strong bg-surface p-2 pl-5 shadow-soft transition focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
+        <form onSubmit={send} className="flex min-w-0 flex-1 items-center gap-2 rounded-card border border-line-strong bg-surface p-2 pl-5 shadow-soft transition focus-within:border-blue focus-within:ring-4 focus-within:ring-blue-soft">
           <label htmlFor="help-ask" className="sr-only">Ask Unit7</label>
           <input id="help-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Why is my site slow?" autoComplete="off"
             className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint focus-visible:outline-none" />

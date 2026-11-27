@@ -63,8 +63,8 @@ export function CleanUp({ open, onClose, onChanged }: { open: boolean; onClose: 
     <>
       <Modal open={open && !deleting} onClose={onClose} title="Clean up" size="lg">
         <p className="-mt-1 mb-4 text-[13.5px] text-muted">These look like things nobody uses any more. If one is in use (an API other servers call, a worker), say so and Unit7 won’t suggest it again. Otherwise archive it (Unit7 stops watching it, it keeps running) or delete it, one at a time.</p>
-        {error && <p role="alert" className="rounded-[16px] bg-bad/8 px-4 py-3 text-[13px]">{error}</p>}
-        {!items && !error && <div className="space-y-2" aria-busy="true" aria-label="Looking for unused things">{[0, 1, 2].map((n) => <span key={n} className="skeleton block h-[72px] rounded-[18px]" />)}</div>}
+        {error && <p role="alert" className="rounded-tile bg-bad/8 px-4 py-3 text-[13px]">{error}</p>}
+        {!items && !error && <div className="space-y-2" aria-busy="true" aria-label="Looking for unused things">{[0, 1, 2].map((n) => <span key={n} className="skeleton block h-[72px] rounded-tile" />)}</div>}
         {items?.length === 0 && (
           <div className="illo-host flex flex-col items-center py-8 text-center">
             <Illustration name="cleanup" size={104} className="animate-pop" />
@@ -77,7 +77,7 @@ export function CleanUp({ open, onClose, onChanged }: { open: boolean; onClose: 
             {items.map((c) => {
               const k = kept.get(c.key);
               return (
-                <li key={c.key} className={cx('flex flex-wrap items-center gap-3 rounded-[18px] border p-3 transition-[opacity,transform,background-color,border-color] duration-200', k ? 'border-ok/25 bg-ok/[0.06]' : 'border-line', leaving.has(c.key) && 'translate-x-4 opacity-0')}>
+                <li key={c.key} className={cx('flex flex-wrap items-center gap-3 rounded-tile border p-3 transition-[opacity,transform,background-color,border-color] duration-200', k ? 'border-ok/25 bg-ok/[0.06]' : 'border-line', leaving.has(c.key) && 'translate-x-4 opacity-0')}>
                   {k ? (
                     <div role="status" className="flex w-full min-w-0 animate-[fade_0.25s_ease-out] items-center gap-3">
                       <StatusMark state="ok" size={32} solid label="Kept" />
@@ -86,7 +86,7 @@ export function CleanUp({ open, onClose, onChanged }: { open: boolean; onClose: 
                     </div>
                   ) : (
                     <>
-                      <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-raised"><BrandLogo id={c.provider} size={20} /></span>
+                      <span className="grid size-10 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={c.provider} size={20} /></span>
                       <span className="min-w-0 flex-1 basis-[12rem]">
                         <span className="block truncate text-[14px] font-semibold">{c.name}</span>
                         <span className="block truncate text-[12px] text-muted">{c.provider === 'unmanaged' ? `Running on its own${c.account ? ` on ${c.account}` : ''}` : placeWords(providerName(c.provider), c.account)}</span>
@@ -119,7 +119,7 @@ export function CleanUp({ open, onClose, onChanged }: { open: boolean; onClose: 
         )}
         {/* what looks quiet by visitors alone but is in use: left out, and why (an API other servers call…) */}
         {items && left.length > 0 && (
-          <details className="group mt-4 rounded-[18px] border border-dashed border-line-strong px-4 py-3">
+          <details className="group mt-4 rounded-tile border border-dashed border-line-strong px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-blue [&::-webkit-details-marker]:hidden">
               <ChevronRight size={15} className="shrink-0 text-muted transition-transform group-open:rotate-90" aria-hidden />
               <CircleCheck size={15} className="shrink-0 text-ok" aria-hidden />

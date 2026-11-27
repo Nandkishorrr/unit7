@@ -353,8 +353,8 @@ export const Canvas = forwardRef<CanvasHandle, { show: Set<string>; intro?: bool
           <div key={it.n.id} data-node={it.n.id} onPointerEnter={enter(it.n.id)} onPointerLeave={leave}
             className={cx('map-move absolute', it.n.kind === 'cluster' ? (fan === it.n.id ? 'z-30' : 'z-[3]') : 'z-[2]', dim(it.n.id) && fan !== it.n.id && 'opacity-25')}
             style={{ left: it.n.x, top: it.n.y, width: it.n.w, height: it.n.h }}>
-            {focus === it.n.id && <><span aria-hidden className={cx('pointer-events-none absolute -inset-1.5 ring-2 ring-blue/50', it.n.kind === 'domain' || it.n.kind === 'cluster' ? 'rounded-full' : it.n.kind === 'db' ? 'rounded-[26px]' : 'rounded-[18px]')} />
-              <span aria-hidden className={cx('pointer-events-none absolute -inset-1.5 ring-4 ring-blue/40', it.n.kind === 'domain' || it.n.kind === 'cluster' ? 'rounded-full' : 'rounded-[18px]')} style={{ animation: 'map-ping 1.4s ease-out 3' }} /></>}
+            {focus === it.n.id && <><span aria-hidden className={cx('pointer-events-none absolute -inset-1.5 ring-2 ring-blue/50', it.n.kind === 'domain' || it.n.kind === 'cluster' ? 'rounded-full' : it.n.kind === 'db' ? 'rounded-card' : 'rounded-tile')} />
+              <span aria-hidden className={cx('pointer-events-none absolute -inset-1.5 ring-4 ring-blue/40', it.n.kind === 'domain' || it.n.kind === 'cluster' ? 'rounded-full' : 'rounded-tile')} style={{ animation: 'map-ping 1.4s ease-out 3' }} /></>}
             <Enter intro={intro} delay={it.n.col * 140 + Math.min(i, 14) * 18}>
               {it.n.kind === 'domain' ? <DomainPill n={it.n} onArrow={(t) => { const c = Lref.current, b = c.box.get(c.rep(c.nodeOf.get(t) ?? t)); touched.current = true; setFocus(it.n.id); if (b) camera.show(b, Math.max(0.9, camera.cam.current.k)); }} />
                 : it.n.kind === 'cluster' ? <Cluster n={it.n} open={fan === it.n.id} human={human} onOpen={(on, ms) => fanTo(on ? it.n.id : null, ms)} startDrag={startDrag} suppress={suppress} />
@@ -447,9 +447,9 @@ function Minimap({ L, bounds, camera, onMove }: { L: MapLayout; bounds: Box; cam
     svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   };
   return (
-    <div data-bar="" className="absolute bottom-[60px] left-3 z-20 hidden rounded-[16px] border border-line bg-surface/90 p-1.5 shadow-soft backdrop-blur md:block" style={{ animation: 'fade .3s ease-out' }}>
+    <div data-bar="" className="absolute bottom-[60px] left-3 z-20 hidden rounded-tile border border-line bg-surface/90 p-1.5 shadow-soft backdrop-blur md:block" style={{ animation: 'fade .3s ease-out' }}>
       <svg role="img" aria-label="Mini map of the whole canvas. Click or drag in it to move there." width={fit.w} height={fit.h} viewBox={`0 0 ${fit.w} ${fit.h}`} onPointerDown={down}
-        className="block cursor-pointer touch-none overflow-hidden rounded-[10px]">
+        className="block cursor-pointer touch-none overflow-hidden rounded-control">
         {shapes}
         <rect ref={rect} rx={3} fill="color-mix(in srgb, var(--blue) 10%, transparent)" stroke="var(--blue)" strokeWidth={1.5} className="cursor-grab" />
       </svg>
@@ -476,7 +476,7 @@ const countsWords = (f: MFrame) => [f.counts.projects > 1 && plural(f.counts.pro
 function FrameView({ f, intro, delay, dim, onEnter, onLeave, onToggle }: { f: MFrame; intro: boolean; delay: number; dim: boolean; onEnter: () => void; onLeave: () => void; onToggle: (open: boolean) => void }) {
   const { v, open, label } = useMap();
   const logo = <BrandLogo id={f.logo === 'elsewhere' || f.logo === 'test' ? 'domain' : f.logo} size={f.kind === 'band' ? 14 : 17} />;
-  const warn = f.attention > 0 && <span title={`${plural(f.attention, 'thing')} to look at`} className="size-2 shrink-0 rounded-full bg-[#f59e0b] ring-4 ring-[#f59e0b]/15" />;
+  const warn = f.attention > 0 && <span title={`${plural(f.attention, 'thing')} to look at`} className="size-2 shrink-0 rounded-full bg-warn-solid ring-4 ring-warn-solid/15" />;
   const style: CSSProperties = { left: f.x, top: f.y, width: f.w, height: f.h };
   if (!f.open) {
     const members = f.members.map((id) => v.byId.get(id) ?? v.groups.find((g) => `root:${g.root}` === id)?.subs[0]).filter((a): a is Asset => !!a);
@@ -489,7 +489,7 @@ function FrameView({ f, intro, delay, dim, onEnter, onLeave, onToggle }: { f: MF
             <p className="mt-2.5 text-[12px] text-muted">Click to open it</p></div>}>
             <button type="button" onClick={() => onToggle(true)} aria-expanded={false} aria-label={`${f.title}${f.sub ? `, ${f.sub}` : ''}: ${countsWords(f)}. Open`}
               className={cx('flex h-full w-full items-center gap-3 border bg-surface px-3.5 text-left shadow-soft transition hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-lift',
-                f.kind === 'band' ? 'rounded-[18px] border-dashed border-line-strong' : 'rounded-[24px] border-line')}>
+                f.kind === 'band' ? 'rounded-tile border-dashed border-line-strong' : 'rounded-card border-line')}>
               <span className={cx('grid shrink-0 place-items-center rounded-full bg-raised', f.kind === 'band' ? 'size-8' : 'size-10')}>{logo}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold tracking-[-0.01em]">{f.title}{f.sub && f.asset?.kind !== 'server' && <span className="font-normal text-muted"> · {f.sub}</span>}</span>
@@ -513,7 +513,7 @@ function FrameView({ f, intro, delay, dim, onEnter, onLeave, onToggle }: { f: MF
     </span>
   );
   return (
-    <div className={cx('map-move absolute', f.kind === 'band' ? 'z-0 rounded-[18px] border border-dashed border-line-strong bg-surface/50' : 'z-0 rounded-[26px] border border-line bg-raised/55')} style={style}>
+    <div className={cx('map-move absolute', f.kind === 'band' ? 'z-0 rounded-tile border border-dashed border-line-strong bg-surface/50' : 'z-0 rounded-card border border-line bg-raised/55')} style={style}>
       <div className="h-full w-full" style={{ animation: intro ? `fade .5s ease-out ${delay}ms both` : undefined }}>
         <header className={cx('flex items-center gap-2', head)}>
           {server ? (
@@ -538,7 +538,7 @@ function FrameView({ f, intro, delay, dim, onEnter, onLeave, onToggle }: { f: MF
 }
 
 // --- nodes ---------------------------------------------------------------------------------------------------------------
-const dotTone = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', idle: 'bg-transparent ring-1 ring-inset ring-line-strong' } as const;
+const dotTone = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', idle: 'bg-transparent ring-1 ring-inset ring-line-strong' } as const;
 function StatusDot({ tone, label }: { tone: keyof typeof dotTone; label: string }) {
   return <span role="img" aria-label={label} title={label} className={cx('size-2 shrink-0 rounded-full', dotTone[tone])} />;
 }
@@ -653,7 +653,7 @@ function Cluster({ n, open, human, onOpen, startDrag, suppress }: { n: MNode; op
                     title={human ? 'Drag onto an app, or click to pick one' : d.name}
                     className={cx('flex h-7 min-w-0 flex-1 cursor-grab items-center gap-1.5 rounded-full border bg-surface pl-2.5 pr-2 text-left text-[12.5px] font-medium shadow-soft transition hover:border-blue/50 hover:shadow-lift active:cursor-grabbing',
                       risk === 'takeover' ? 'border-bad/40' : 'border-line')}>
-                    {risk && <span className={cx('size-1.5 shrink-0 rounded-full', risk === 'takeover' ? 'bg-bad' : 'bg-[#f59e0b]')} />}
+                    {risk && <span className={cx('size-1.5 shrink-0 rounded-full', risk === 'takeover' ? 'bg-bad' : 'bg-warn-solid')} />}
                     <span className="truncate">{short(d, g.root)}</span><span className="truncate font-normal text-faint">.{g.root}</span>
                   </button>
                   {human && risk && (
@@ -685,9 +685,9 @@ function AppNode({ a, drop, over, faded }: { a: Asset; drop: boolean; over: bool
   return (
     <HoverCard content={<AppHover a={a} />}>
       <button type="button" data-drop={drop ? a.id : undefined} onClick={() => open(a.id)} aria-label={`${label(a)}: ${words}`}
-        className={cx('flex h-full w-full items-center gap-2.5 rounded-[14px] border bg-surface pl-1.5 pr-3 text-left shadow-soft transition hover:border-ink/20 hover:shadow-lift',
+        className={cx('flex h-full w-full items-center gap-2.5 rounded-control border bg-surface pl-1.5 pr-3 text-left shadow-soft transition hover:border-ink/20 hover:shadow-lift',
           over ? 'border-blue ring-4 ring-blue-soft' : drop ? 'border-dashed border-blue/60' : 'border-line', faded && 'opacity-40')}>
-        <span className="grid size-7 shrink-0 place-items-center rounded-[10px] bg-raised"><BrandLogo id={logoOf(a)} size={15} /></span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={logoOf(a)} size={15} /></span>
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium tracking-[-0.01em]">{label(a)}</span>
         <StatusDot tone={tone} label={words} />
       </button>

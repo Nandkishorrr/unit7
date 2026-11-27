@@ -69,8 +69,8 @@ function BusyHours({ value, quiet, onSaved }: { value?: { from: string; to: stri
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
       <div className="min-w-0 flex-1 basis-[260px]"><p className="text-[14px] font-medium text-ink">Busy hours</p><p className="text-[13px] text-muted">Nothing heavy runs in these hours.{quiet?.known ? ` Your quietest hour is around ${String(quiet.hour).padStart(2, '0')}:00 UTC.` : ''}</p></div>
-      <label className="text-[13px] text-ink-2">From <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="ml-1 rounded-[10px] border border-line bg-surface px-2 py-1 text-[13px]" /></label>
-      <label className="text-[13px] text-ink-2">to <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="ml-1 rounded-[10px] border border-line bg-surface px-2 py-1 text-[13px]" /></label>
+      <label className="text-[13px] text-ink-2">From <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="ml-1 rounded-control border border-line bg-surface px-2 py-1 text-[13px]" /></label>
+      <label className="text-[13px] text-ink-2">to <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="ml-1 rounded-control border border-line bg-surface px-2 py-1 text-[13px]" /></label>
       <Button size="sm" variant="secondary" onClick={() => save(true)}>Save</Button>
       {value && <Button size="sm" variant="ghost" onClick={() => save(false)}>Remove</Button>}
     </div>
@@ -94,8 +94,8 @@ export function ProtectPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-4">{(['proven', 'protected', 'weak', 'unprotected'] as Level[]).map((l) => (
             <Card key={l} className="p-4"><p className="tabular text-[26px] font-semibold tracking-[-0.03em] text-ink">{d.counts[l]}</p><p className="mt-0.5"><ProtectionBadge level={l} /></p><p className="mt-1.5 text-[12.5px] text-muted">{d.words[l]}</p></Card>
           ))}</div>
-          {(d.paused || d.observe) && <p className="mt-3 rounded-[12px] bg-raised px-3 py-2 text-[13px] text-ink-2">{d.paused ? 'Autopilot is paused, so the Safety Net is resting.' : 'Autonomy is set to Observe, so the Safety Net only watches.'}</p>}
-          {!d.copiesGo.folder && <p className="mt-3 rounded-[12px] bg-raised px-3 py-2 text-[13px] text-ink-2">Copies go to this computer for now.{d.copiesGo.blocked.length ? ` ${d.copiesGo.blocked[0]} was found but Unit7 can’t reach it yet.` : ''} Add a safer place in Settings → Backups.</p>}
+          {(d.paused || d.observe) && <p className="mt-3 rounded-control bg-raised px-3 py-2 text-[13px] text-ink-2">{d.paused ? 'Autopilot is paused, so the Safety Net is resting.' : 'Autonomy is set to Observe, so the Safety Net only watches.'}</p>}
+          {!d.copiesGo.folder && <p className="mt-3 rounded-control bg-raised px-3 py-2 text-[13px] text-ink-2">Copies go to this computer for now.{d.copiesGo.blocked.length ? ` ${d.copiesGo.blocked[0]} was found but Unit7 can’t reach it yet.` : ''} Add a safer place in Settings → Backups.</p>}
           <Card className="mt-5 px-5"><h2 className="pt-4 text-[15px] font-semibold tracking-[-0.015em]">Important</h2>
             {important.length ? <ul className="divide-y divide-line">{important.map((g) => <Row key={g.key} g={g} reload={s.reload} />)}</ul> : <p className="pb-4 pt-1 text-[13.5px] text-muted">Nothing important found yet. Connect a server and Unit7 works this out by itself.</p>}
           </Card>

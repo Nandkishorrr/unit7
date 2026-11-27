@@ -25,7 +25,7 @@ export function scrollInside(el: HTMLElement | null, block: 'start' | 'center', 
 }
 
 type Key = 'issues' | 'accounts' | 'domains' | 'apps' | 'databases' | 'services' | 'servers';
-const DOT: Record<Tone, string> = { ok: 'bg-ok', warn: 'bg-[#f59e0b]', bad: 'bg-bad', idle: 'bg-transparent ring-1 ring-inset ring-line-strong' };
+const DOT: Record<Tone, string> = { ok: 'bg-ok', warn: 'bg-warn-solid', bad: 'bg-bad', idle: 'bg-transparent ring-1 ring-inset ring-line-strong' };
 const TONE_WORD: Record<Tone, string> = { ok: 'Works', warn: 'Needs a look', bad: 'Needs fixing', idle: 'Not linked yet' };
 const GRID = { domains: '270px', apps: '340px', databases: '250px', services: '300px' } as const; // the narrowest a card gets before the row wraps
 
@@ -102,7 +102,7 @@ export function Overview({ show, q, focus, filtered, provider, onProvider }: {
           <Section {...head('accounts', 'Accounts', <KeyRound size={15} />, 0, 'account')} i={0}>
             <ul className="flex flex-wrap gap-x-2 gap-y-3">
               {s.accounts.map((p) => <li key={p.provider}><ProviderCircle p={p} active={provider === p.provider} onOpen={() => setPop(p)} /></li>)}
-              <li><A href="/connections" className="flex w-[76px] flex-col items-center gap-1.5 rounded-[16px] py-1 text-muted transition hover:text-ink">
+              <li><A href="/connections" className="flex w-[76px] flex-col items-center gap-1.5 rounded-tile py-1 text-muted transition hover:text-ink">
                 <span className="grid size-12 place-items-center rounded-full border border-dashed border-line-strong"><Plus size={18} /></span><span className="text-[11.5px]">Add one</span></A></li>
             </ul>
           </Section>
@@ -149,7 +149,7 @@ function Jump({ n }: { n: Record<Key, { total: number; need: number }> }) {
             <a href={`#ov-${k}`} onClick={(e) => { e.preventDefault(); scrollInside(document.getElementById(`ov-${k}`), 'start', 64); }}
               className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-[13px] text-ink-2 transition hover:bg-raised hover:text-ink">
               <span className="tabular text-[15px] font-semibold tracking-[-0.02em] text-ink">{n[k].total}</span>{t}
-              {n[k].need > 0 && <span title={`${n[k].need} to look at`} className="size-1.5 rounded-full bg-[#f59e0b]" />}
+              {n[k].need > 0 && <span title={`${n[k].need} to look at`} className="size-1.5 rounded-full bg-warn-solid" />}
             </a>
           </li>
         ))}
@@ -164,13 +164,13 @@ function Section({ k, title, icon, total, need, hidden, unit, open, onToggle, i,
       <header className="mb-3 flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-ink-2">{icon}</span>
         <h2 id={`ov-${k}-h`} className="text-[16px] font-semibold tracking-[-0.02em]">{title} <span className="tabular font-normal text-muted">{total}</span></h2>
-        {need > 0 && <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-warn/10 px-2.5 text-[12px] font-medium text-warn"><span className="size-1.5 rounded-full bg-[#f59e0b]" />{need} {k === 'accounts' ? 'can’t be read' : `need${need === 1 ? 's' : ''} a look`}</span>}
+        {need > 0 && <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-warn/10 px-2.5 text-[12px] font-medium text-warn"><span className="size-1.5 rounded-full bg-warn-solid" />{need} {k === 'accounts' ? 'can’t be read' : `need${need === 1 ? 's' : ''} a look`}</span>}
         {open && <button type="button" aria-expanded onClick={onToggle} className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-medium text-muted transition hover:bg-raised hover:text-ink">Show less<ChevronUp size={14} /></button>}
       </header>
       {children}
       {hidden > 0 && (
         <button type="button" aria-expanded={false} onClick={onToggle}
-          className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-line-strong text-[13px] font-medium text-ink-2 transition hover:border-ink/30 hover:bg-raised hover:text-ink">
+          className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-control border border-dashed border-line-strong text-[13px] font-medium text-ink-2 transition hover:border-ink/30 hover:bg-raised hover:text-ink">
           Show all {plural(total, unit)}<span className="text-muted">· {hidden} more</span><ChevronDown size={15} />
         </button>
       )}
@@ -181,16 +181,16 @@ function Section({ k, title, icon, total, need, hidden, unit, open, onToggle, i,
 const Grid = ({ min, children, top }: { min: string; children: ReactNode; top?: boolean }) => <div className={cx('grid gap-2.5', top && 'items-start')} style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${min}), 1fr))` }}>{children}</div>;
 const Status = ({ tone, text }: { tone: Tone; text: string }) => <span className="inline-flex min-w-0 items-center gap-1.5"><span aria-hidden className={cx('size-2 shrink-0 rounded-full', DOT[tone])} /><span className="truncate">{text}</span></span>;
 const ring = (lit: boolean) => lit && 'ring-2 ring-blue/50 ring-offset-2 ring-offset-surface';
-const TILE = 'relative rounded-[20px] border border-line bg-surface shadow-soft transition hover:border-ink/20 hover:shadow-lift';
+const TILE = 'relative rounded-card border border-line bg-surface shadow-soft transition hover:border-ink/20 hover:shadow-lift';
 // a whole card that opens on click, with other buttons inside it still their own (the stretched-button pattern)
-const STRETCH = 'text-left after:absolute after:inset-0 after:rounded-[20px] after:content-[""] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-blue/50';
+const STRETCH = 'text-left after:absolute after:inset-0 after:rounded-card after:content-[""] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-blue/50';
 
 // --- accounts -------------------------------------------------------------------------------------------------------
 function ProviderCircle({ p, active, onOpen }: { p: ProviderAccounts; active: boolean; onOpen: () => void }) {
   const name = providerName(p.provider);
   return (
     <button type="button" onClick={onOpen} aria-label={`${name}: ${plural(p.accounts.length, 'account')}${p.bad ? `, ${p.bad} can’t be read` : ''}`}
-      className="group/acc flex w-[76px] flex-col items-center gap-1.5 rounded-[16px] py-1 text-center">
+      className="group/acc flex w-[76px] flex-col items-center gap-1.5 rounded-tile py-1 text-center">
       <span className={cx('relative grid size-12 place-items-center rounded-full bg-raised transition group-hover/acc:-translate-y-0.5 group-hover/acc:shadow-lift', active && 'bg-ink ring-2 ring-blue/50', p.bad > 0 && !active && 'ring-2 ring-bad/45')}>
         <span className={cx('grid size-9 place-items-center rounded-full', active && 'bg-white')}><BrandLogo id={p.provider} size={20} /></span>
         <span className={cx('tabular absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10.5px] font-semibold leading-none text-white ring-2 ring-surface', p.bad ? 'bg-bad-solid' : 'bg-ok-solid')}>{p.accounts.length}</span>
@@ -207,7 +207,7 @@ function AccountsPop({ p, active, onClose, onProvider }: { p: ProviderAccounts |
     <Modal open={!!p} onClose={onClose} title={title} size="sm">
       {p && (
         <div className="space-y-5">
-          <ul className="divide-y divide-line rounded-[18px] border border-line">
+          <ul className="divide-y divide-line rounded-tile border border-line">
             {p.accounts.map((a) => {
               const issues = v.acctIssues.get(a.id) ?? [];
               return (
@@ -272,7 +272,7 @@ function Subs({ c }: { c: DomainCard }) {
             const t = targetsOf(v, d)[0], risk = abandoned(v, d);
             return (
               <li key={d.id}>
-                <button type="button" onClick={() => open(d.id)} className="flex w-full min-w-0 items-center gap-2 rounded-[10px] px-1.5 py-1 text-left text-[12.5px] hover:bg-raised">
+                <button type="button" onClick={() => open(d.id)} className="flex w-full min-w-0 items-center gap-2 rounded-control px-1.5 py-1 text-left text-[12.5px] hover:bg-raised">
                   <span className="min-w-0 max-w-[45%] truncate font-medium">{short(d, c.root)}</span>
                   <ArrowRight size={11} aria-hidden className="shrink-0 text-faint" />
                   {t ? <span className="flex min-w-0 items-center gap-1 truncate text-ink-2"><BrandLogo id={logoOf(t.asset)} size={11} /><span className="truncate">{label(t.asset)}</span></span>
@@ -301,22 +301,22 @@ function BucketCard({ b, shown, more, onMore, row }: { b: Bucket; shown: Asset[]
   const kind = b.kind === 'product' ? 'Product' : b.kind === 'project' ? (b.logo === 'unit7' ? 'Unit7 project' : `${b.logo === 'unmanaged' ? 'Server' : OWNER_NAME[b.logo] ?? 'Server'} project`) : b.kind === 'host' ? 'Not in a project' : '';
   const line = [kind, b.kind === 'project' && b.sub, plural(b.items.length, b.kind === 'tools' || b.kind === 'data' || b.kind === 'jobs' ? 'thing' : 'app')].filter(Boolean).join(' · ');
   return (
-    <article className="flex flex-col rounded-[22px] border border-line bg-surface p-1.5 shadow-soft">
+    <article className="flex flex-col rounded-card border border-line bg-surface p-1.5 shadow-soft">
       <header className="flex min-h-11 items-center gap-2.5 px-2.5 pt-1">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised">{BUCKET_ICON[b.kind] ?? <BrandLogo id={b.kind === 'project' ? ownerLogo(b.logo) ?? 'docker' : b.logo} size={16} />}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold tracking-[-0.015em]">{title}</span>
           <span className="block truncate text-[11.5px] text-muted">{line}</span>
         </span>
-        {b.need > 0 && <span title={`${b.need} to look at`} className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-warn/10 px-2 text-[11.5px] font-medium text-warn"><span className="size-1.5 rounded-full bg-[#f59e0b]" />{b.need}</span>}
+        {b.need > 0 && <span title={`${b.need} to look at`} className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-warn/10 px-2 text-[11.5px] font-medium text-warn"><span className="size-1.5 rounded-full bg-warn-solid" />{b.need}</span>}
       </header>
       <ul className="mt-1 space-y-0.5">{shown.map(row)}</ul>
-      {more > 0 && <button type="button" onClick={onMore} className="mx-1 mb-0.5 mt-0.5 h-8 rounded-[12px] px-2.5 text-left text-[12.5px] font-medium text-muted transition hover:bg-raised hover:text-ink">+{more} more</button>}
+      {more > 0 && <button type="button" onClick={onMore} className="mx-1 mb-0.5 mt-0.5 h-8 rounded-control px-2.5 text-left text-[12.5px] font-medium text-muted transition hover:bg-raised hover:text-ink">+{more} more</button>}
     </article>
   );
 }
 
-const rowCls = (lit: boolean) => cx('flex min-h-12 w-full items-center gap-3 rounded-[14px] px-2.5 py-1.5 text-left transition hover:bg-raised focus-visible:bg-raised', lit && 'bg-blue-soft');
+const rowCls = (lit: boolean) => cx('flex min-h-12 w-full items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition hover:bg-raised focus-visible:bg-raised', lit && 'bg-blue-soft');
 function appTone(v: Derived, a: Asset): { tone: Tone; text: string } {
   const live = liveOf(a), issues = v.issuesOf(a.id);
   const tone: Tone = issues.some((i) => i.severity === 'critical') || live?.tone === 'bad' ? 'bad' : issues.length || v.attention(a) || live?.tone === 'warn' ? 'warn' : live ? 'ok' : 'idle';
@@ -334,7 +334,7 @@ function AppRow({ a, lit }: { a: Asset; lit: boolean }) {
   return (
     <li id={`ov-${a.id}`}>
       <button type="button" onClick={() => open(a.id)} className={rowCls(lit)}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-raised"><BrandLogo id={logoOf(a)} size={16} /></span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={logoOf(a)} size={16} /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13.5px] font-medium tracking-[-0.01em]">{label(a)}</span>
           <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted"><Status tone={tone} text={text} /><span className="shrink-0 text-faint">·</span><span className="truncate">{meta}</span></span>
@@ -356,7 +356,7 @@ function ServiceRow({ a, lit }: { a: Asset; lit: boolean }) {
   return (
     <li id={`ov-${a.id}`}>
       <button type="button" onClick={() => open(a.id)} className={rowCls(lit)}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-raised">{a.product || a.kind === 'service' ? <BrandLogo id={logoOf(a)} size={16} /> : <Icon size={15} className="text-muted" />}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-control bg-raised">{a.product || a.kind === 'service' ? <BrandLogo id={logoOf(a)} size={16} /> : <Icon size={15} className="text-muted" />}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13.5px] font-medium tracking-[-0.01em]">{a.name}</span>
           <span className="block truncate text-[12px] text-muted">{what}{srv ? ` · on ${srv.name}` : ''}</span>
@@ -390,7 +390,7 @@ function DbTile({ a, lit }: { a: Asset; lit: boolean }) {
           </span>
         )}
       </span>
-      {need && !a.exposed && !(live && live.tone !== 'ok') && <span title="Needs a look" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#f59e0b]" />}
+      {need && !a.exposed && !(live && live.tone !== 'ok') && <span title="Needs a look" className="mt-1.5 size-2 shrink-0 rounded-full bg-warn-solid" />}
     </article>
   );
 }

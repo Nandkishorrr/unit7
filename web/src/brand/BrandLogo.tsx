@@ -27,6 +27,7 @@ export function BrandLogo({ id, size = 20, className, title }: { id: string; siz
   return (
     <svg role="img" aria-label={label} width={size} height={size} viewBox={`0 0 ${icon.w} ${icon.h}`} preserveAspectRatio="xMidYMid meet"
       className={className} fill="currentColor" style={{ flexShrink: 0, display: 'inline-block' }}
-      dangerouslySetInnerHTML={{ __html: `<title>${label}</title>${icon.body}` }} />
+      // the label can be a name from a provider or a server: it goes in as text, never as markup
+      dangerouslySetInnerHTML={{ __html: `<title>${label.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</title>${icon.body}` }} />
   );
 }

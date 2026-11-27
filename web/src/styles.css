@@ -4,15 +4,31 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Unit7: a light grey canvas, white cards, ink for weight, royal blue to act, lime to celebrate. */
+/* Unit7's design tokens. Light grey page, white surfaces, ink for weight, royal blue to act, lime to celebrate.
+   Everything a component needs comes from here: colour, corners, shadows, layers and timing. Pages use the names
+   (bg-surface, rounded-card, shadow-soft), never a raw value, so one change here reaches every screen.
+
+   Corners, four sizes:  control 10px (inputs, small tiles) · tile 12px (rows, inner boxes) · card 16px · panel 20px
+                         (pop-ups, the big frames). Buttons, chips and tabs stay pills; avatars and dots stay round.
+   Layers:               --z-nav 30 (sidebar, tab bar) · --z-menu 40 (menus) · --z-overlay 50 (the palette) · --z-toast 60.
+                         Pop-ups and toasts use the browser's top layer and need no number.
+   Timing:               --t-fast 120ms (hover, press) · --t-base 200ms (menus, tabs) · --t-slow 380ms (things that move
+                         across the page). One easing, --ease-out-soft. Reduced motion turns all of it off (see below). */
 :root {
-  --canvas: #e4e4e8;
-  --bg: #f3f3f5;
+  --r-control: 10px;
+  --r-tile: 12px;
+  --r-card: 16px;
+  --r-panel: 20px;
+  --z-nav: 30; --z-menu: 40; --z-overlay: 50; --z-toast: 60;
+  --t-fast: 120ms; --t-base: 200ms; --t-slow: 380ms;
+  --sidebar-w: 248px; --sidebar-rail: 60px;
+  --canvas: #ececef;
+  --bg: #f6f6f8;
   --surface: #ffffff;
   --raised: #f1f1f4;
-  --sunken: #ebebef;
-  --line: rgb(16 16 22 / 0.07);
-  --line-strong: rgb(16 16 22 / 0.13);
+  --sunken: #e9e9ee;
+  --line: rgb(16 16 22 / 0.08);
+  --line-strong: rgb(16 16 22 / 0.14);
   --ink: #0e0e12;
   --ink-2: #393941;
   --muted: #5d5d67;
@@ -26,6 +42,8 @@
   --ok: #15803d;
   --ok-solid: #128540;
   --warn: #b45309;
+  --warn-solid: #f59e0b;
+  --warn-ink: #1f1300;
   --bad: #dc2626;
   --bad-solid: #dc2626;
   --info: #1f5bff;
@@ -38,10 +56,10 @@
   color-scheme: light;
 }
 .dark {
-  --canvas: #050506;
-  --bg: #0d0d10;
-  --surface: #17171b;
-  --raised: #222228;
+  --canvas: #09090b;
+  --bg: #0e0e11;
+  --surface: #16161a;
+  --raised: #202026;
   --sunken: #111114;
   --line: rgb(255 255 255 / 0.07);
   --line-strong: rgb(255 255 255 / 0.13);
@@ -58,6 +76,8 @@
   --ok: #4ade80;
   --ok-solid: #128540;
   --warn: #fbbf24;
+  --warn-solid: #f59e0b;
+  --warn-ink: #1f1300;
   --bad: #f87171;
   --bad-solid: #dc2626;
   --info: #86a6ff;
@@ -92,6 +112,8 @@
   --color-ok: var(--ok);
   --color-ok-solid: var(--ok-solid);
   --color-warn: var(--warn);
+  --color-warn-solid: var(--warn-solid);
+  --color-warn-ink: var(--warn-ink);
   --color-bad: var(--bad);
   --color-bad-solid: var(--bad-solid);
   --color-info: var(--info);
@@ -101,6 +123,10 @@
   --shadow-float: var(--shadow-lg);
   --shadow-lift: var(--lift);
   --ease-out-soft: cubic-bezier(0.22, 0.75, 0.2, 1);
+  --radius-control: var(--r-control);
+  --radius-tile: var(--r-tile);
+  --radius-card: var(--r-card);
+  --radius-panel: var(--r-panel);
 }
 
 /* base rules live in the base layer, so any utility on an element still wins */
@@ -147,7 +173,7 @@
     background: linear-gradient(90deg, var(--raised) 25%, var(--sunken) 50%, var(--raised) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
-    border-radius: 16px;
+    border-radius: var(--r-tile);
   }
   /* clickable cards lift a touch */
   .lift { transition: transform 0.25s var(--ease-out-soft), box-shadow 0.25s var(--ease-out-soft); }

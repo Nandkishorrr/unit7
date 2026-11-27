@@ -16,13 +16,13 @@ interface Care {
 export function CareNotes({ serviceId, className }: { serviceId: string; className?: string }) {
   const { data, reload } = useTool<Care>('fleet.care', { serviceId });
   const [busy, setBusy] = useState(false);
-  if (!data) return <Skeleton className={cx('h-10 rounded-[16px]', className)} />;
+  if (!data) return <Skeleton className={cx('h-10 rounded-tile', className)} />;
   const sync = async () => { setBusy(true); await act('fleet.sync_settings', { serviceId }, { success: 'Every server runs with the current settings', undo: false }); setBusy(false); void reload(); };
   const windows = data.restarts.filter((r) => r.window);
   return (
     <div className={cx('space-y-2', className)}>
       {!data.settings.same && data.settings.differs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[18px] bg-warn/10 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-tile bg-warn/10 px-4 py-3">
           <StatusMark state="warn" size={18} label="Needs a look" />
           <p className="min-w-0 flex-1 text-[13px] text-ink"><span className="font-medium">Not all on the same settings.</span> <span className="text-ink-2">{data.settings.words}. Each server out of rotation in turn, so nobody notices.</span></p>
           <Button size="sm" variant="dark" icon={<RefreshCcw size={13} />} loading={busy} onClick={() => void sync()}>Bring them together</Button>
@@ -52,8 +52,8 @@ const money = (n: number | null, c: string) => (n === null ? 'price unknown' : n
 export function BuyServer({ serviceId, name, onBought }: { serviceId: string; name: string; onBought: () => void }) {
   const { data } = useTool<Offers>('fleet.server_offers', { serviceId });
   const [pick, setPick] = useState<number>(0);
-  if (!data) return <Skeleton className="mt-2 h-[88px] rounded-[18px]" />;
-  if (!data.offers.length) return <p className="mt-2 rounded-[16px] bg-raised px-4 py-3 text-[12.5px] text-ink-2">{data.hostinger.length ? 'Buy a VPS in Hostinger, then it shows up on Servers to add here.' : data.next}</p>;
+  if (!data) return <Skeleton className="mt-2 h-[88px] rounded-tile" />;
+  if (!data.offers.length) return <p className="mt-2 rounded-tile bg-raised px-4 py-3 text-[12.5px] text-ink-2">{data.hostinger.length ? 'Buy a VPS in Hostinger, then it shows up on Servers to add here.' : data.next}</p>;
   const o = data.offers[pick] ?? data.offers[0]!;
   const buy = () => void act('fleet.buy_server', { serviceId, provider: o.provider, accountId: o.accountId, plan: o.plan, location: o.location }, { success: `Bought a server for ${name}: Unit7 prepares it and adds it`, undo: false }).then(onBought);
   return (
@@ -61,7 +61,7 @@ export function BuyServer({ serviceId, name, onBought }: { serviceId: string; na
       <div role="radiogroup" aria-label="Plan" className="grid gap-2 sm:grid-cols-2">
         {data.offers.map((x, k) => (
           <button key={`${x.plan}-${x.location}`} type="button" role="radio" aria-checked={k === pick} onClick={() => setPick(k)}
-            className={cx('flex flex-col gap-0.5 rounded-[18px] border p-3 text-left transition', k === pick ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
+            className={cx('flex flex-col gap-0.5 rounded-tile border p-3 text-left transition', k === pick ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
             <span className="flex items-baseline justify-between gap-2"><span className="truncate text-[13.5px] font-medium text-ink">{x.label}</span><span className="tabular shrink-0 text-[13px] font-semibold text-ink">{money(x.monthly, x.currency)}<span className="text-[11px] font-normal text-muted">/mo</span></span></span>
             <span className="text-[12px] text-muted">Hetzner · {x.where} · {x.diskGb} GB</span>
           </button>

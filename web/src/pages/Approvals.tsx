@@ -112,12 +112,12 @@ export function Approvals({ me }: { me: Me }) {
     <>
       <PageHeader title="Approvals" subtitle="Risky things wait here for your OK. Nothing happens until you say yes."
         actions={list.data && pending.length > 0 && <Badge tone="ember" solid className="tabular">{pending.length} waiting</Badge>} />
-      {!list.data ? (list.error ? <LoadError what="approvals" reload={list.reload} /> : <div className="space-y-4"><Skeleton className="h-[260px] rounded-[24px]" /><Skeleton className="h-[220px] rounded-[24px]" /></div>) : (
+      {!list.data ? (list.error ? <LoadError what="approvals" reload={list.reload} /> : <div className="space-y-4"><Skeleton className="h-[260px] rounded-card" /><Skeleton className="h-[220px] rounded-card" /></div>) : (
         <div className="space-y-12">
           {decided.length > 0 && (
             <ul aria-label="Just decided" className="!mb-4 space-y-3">
               {decided.map((d) => (
-                <li key={d.id} role="status" className="approve-fold flex items-center gap-3.5 rounded-[24px] border border-line bg-surface px-5 py-4 shadow-soft">
+                <li key={d.id} role="status" className="approve-fold flex items-center gap-3.5 rounded-card border border-line bg-surface px-5 py-4 shadow-soft">
                   <StatusMark state={d.ok ? 'ok' : 'off'} size={30} solid={d.ok} label={d.ok ? 'Approved' : 'Not now'} />
                   <p className="min-w-0 flex-1 truncate text-[14.5px] text-ink"><b className="font-semibold">{d.ok ? 'Approved' : 'Not now'}</b><span className="text-muted"> · {d.title}</span></p>
                 </li>
@@ -153,10 +153,10 @@ export function Approvals({ me }: { me: Me }) {
                         </p>
                       </div>
                     </div>
-                    <div id={`plain-${a.id}`} tabIndex={-1} className="mt-5 rounded-[20px] bg-raised p-4 outline-none md:ml-16">
+                    <div id={`plain-${a.id}`} tabIndex={-1} className="mt-5 rounded-card bg-raised p-4 outline-none md:ml-16">
                       <p className="mb-2 text-[12px] font-medium uppercase tracking-[0.06em] text-faint">In plain words</p>
                       <ExplainBlock e={{ ...explainOf(a, w, changeWords(a.tool, a.input, nameIn(a, names))), advanced: w.why }} labels={APPROVAL_LABELS}>
-                        {w.raw && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-surface p-3 font-mono text-[12px] text-ink-2">{tidy(w.raw)}</pre>}
+                        {w.raw && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control bg-surface p-3 font-mono text-[12px] text-ink-2">{tidy(w.raw)}</pre>}
                       </ExplainBlock>
                     </div>
                     {canDecide && hard(a) && (
@@ -263,7 +263,7 @@ function BellPanel({ me, pending, reload }: { me: Me; pending: any[]; reload: ()
   };
   const shown = pending.filter((a) => !done.some((d) => d.id === a.id));
   return (
-    <div role="dialog" aria-label="Waiting for your OK" className="animate-pop absolute right-0 top-full z-40 mt-2 w-[360px] max-w-[calc(100vw-24px)] origin-top-right overflow-hidden rounded-[24px] border border-line bg-surface shadow-float max-sm:fixed max-sm:inset-x-3 max-sm:top-[76px] max-sm:mt-0 max-sm:w-auto">
+    <div role="dialog" aria-label="Waiting for your OK" className="animate-pop absolute right-0 top-full z-40 mt-2 w-[360px] max-w-[calc(100vw-24px)] origin-top-right overflow-hidden rounded-card border border-line bg-surface shadow-float max-sm:fixed max-sm:inset-x-3 max-sm:top-[76px] max-sm:mt-0 max-sm:w-auto">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <p className="text-[14.5px] font-medium">{pending.length ? `${pending.length} waiting for you` : 'Nothing waiting'}</p>
         <button type="button" onClick={() => navigate('/approvals')} className="inline-flex items-center gap-1 rounded-full text-[12.5px] font-medium text-blue-text hover:underline">See all<ArrowRight size={13} /></button>

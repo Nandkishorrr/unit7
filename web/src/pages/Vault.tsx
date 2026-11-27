@@ -29,7 +29,7 @@ export function StoredSecrets({ me }: { me: Me }) {
         <Rows>
           {creds.map((c) => { const w = secretWords(c.ref); return (
             <div key={c.ref} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised"><BrandLogo id={w.provider} size={18} /></span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised"><BrandLogo id={w.provider} size={18} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-medium text-ink" title={c.ref}>{w.text}</p>
                 <p className="text-[12px] text-muted">Version {c.version} · ends in {String(c.hint).slice(-4)} · used {timeAgo(c.last_used_at)}</p>

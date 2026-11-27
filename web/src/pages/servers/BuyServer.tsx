@@ -18,8 +18,8 @@ function Plans({ onClose }: { onClose: () => void }) {
   const { data, error } = useTool<Offers>('server.offers', {});
   const [pick, setPick] = useState(0);
   const [busy, setBusy] = useState(false);
-  if (error) return <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p>;
-  if (!data) return <Skeleton className="h-[120px] rounded-[18px]" />;
+  if (error) return <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{tidy(error)}</p>;
+  if (!data) return <Skeleton className="h-[120px] rounded-tile" />;
   if (!data.offers.length) return (
     <div className="space-y-3">
       <p className="text-[13.5px] text-muted">{data.problems?.length ? 'Your provider didn’t answer with any plans. Try again in a minute.' : data.next ?? 'No plans to show right now.'}</p>
@@ -44,7 +44,7 @@ function Plans({ onClose }: { onClose: () => void }) {
       <div role="radiogroup" aria-label="Plan" className="grid gap-2 sm:grid-cols-2">
         {data.offers.map((x, k) => (
           <button key={`${x.provider}-${x.plan}-${x.location}`} type="button" role="radio" aria-checked={k === pick} onClick={() => setPick(k)}
-            className={cx('flex flex-col gap-0.5 rounded-[18px] border p-3 text-left transition', k === pick ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
+            className={cx('flex flex-col gap-0.5 rounded-tile border p-3 text-left transition', k === pick ? 'border-blue bg-blue-soft' : 'border-line hover:border-line-strong')}>
             <span className="flex items-baseline justify-between gap-2"><span className="truncate text-[13.5px] font-medium text-ink">{x.label}</span><span className="tabular shrink-0 text-[13px] font-semibold text-ink">{money(x.monthly, x.currency)}<span className="text-[11px] font-normal text-muted">/mo</span></span></span>
             <span className="text-[12px] text-muted">{who(x)} · {x.where} · {x.diskGb} GB</span>
           </button>

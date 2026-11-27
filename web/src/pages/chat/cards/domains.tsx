@@ -45,9 +45,9 @@ function GroupRow({ g }: { g: DomGroup }) {
   const subs = more ? g.subs : g.subs.slice(0, 4);
   const where = g.dns ? `DNS at ${providerName(g.dns)}` : g.free ? 'Free test address' : 'DNS elsewhere';
   return (
-    <li className="rounded-[18px] border border-line bg-surface px-3 py-2.5 transition hover:border-line-strong">
+    <li className="rounded-tile border border-line bg-surface px-3 py-2.5 transition hover:border-line-strong">
       <div className="flex items-center gap-3">
-        <span className={cx('grid size-9 shrink-0 place-items-center rounded-[12px]', g.dns ? 'bg-raised' : 'border border-dashed border-line-strong')}>
+        <span className={cx('grid size-9 shrink-0 place-items-center rounded-control', g.dns ? 'bg-raised' : 'border border-dashed border-line-strong')}>
           {g.dns ? <BrandLogo id={g.dns} size={18} /> : <Globe size={16} className="text-muted" />}
         </span>
         <div className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ function GroupRow({ g }: { g: DomGroup }) {
 }
 
 export function DomainList({ groups }: { groups: DomGroup[] }) {
-  if (!groups.length) return <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">No domains yet. Connect where your domain lives (Cloudflare, GoDaddy…) and they show up here.</p>;
+  if (!groups.length) return <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">No domains yet. Connect where your domain lives (Cloudflare, GoDaddy…) and they show up here.</p>;
   return <Fold items={groups} className="space-y-2">{(g) => <GroupRow key={g.root} g={g} />}</Fold>;
 }
 
@@ -118,7 +118,7 @@ export function DomainCheckCard({ input, output }: { input: { domainId: string }
     : dnsOk ? ['work', 'Turning on HTTPS'] as const : ['warn', 'Waiting for DNS'] as const;
   return (
     <Frame icon={<Globe size={17} />} tone="soft" title={o.hostname} sub={o.note} right={<Pill tone={tone} glow={tone === 'ok'}>{word}</Pill>}>
-      <ul className="divide-y divide-line rounded-[16px] bg-raised/60 px-3">
+      <ul className="divide-y divide-line rounded-tile bg-raised/60 px-3">
         <li className="flex items-center gap-2 py-2 text-[13px]">
           <StatusMark state={o.httpsWorking ? 'ok' : 'bad'} size={16} label={o.httpsWorking ? 'Working' : 'Not working'} />
           <span className="flex-1">HTTPS {o.httpsWorking ? 'works' : 'isn’t working yet'}</span>
@@ -154,7 +154,7 @@ export function DomainPointCard({ input, output: o }: { input: any; output: any 
       right={<Pill tone={needs ? 'warn' : 'ok'} glow={!needs}>{needs ? 'Needs you' : 'Connected'}</Pill>}>
       {needs ? (
         <>
-          <ul className="divide-y divide-line rounded-[16px] bg-raised/60 px-3">
+          <ul className="divide-y divide-line rounded-tile bg-raised/60 px-3">
             <li aria-hidden className="hidden grid-cols-[64px_120px_1fr_auto] gap-x-3 py-1.5 text-[11.5px] text-muted @md:grid"><span>Type</span><span>Name</span><span>Value</span><span className="w-7" /></li>
             {(o.addThese ?? []).map((r: any, i: number) => (
               <li key={i} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 py-2 text-[13px] @md:grid-cols-[64px_120px_1fr_auto]">

@@ -30,7 +30,7 @@ export function Lanes({ run, serviceId, className }: { run: Run; serviceId: stri
   const ctl = (action: 'pause' | 'continue' | 'cancel') => act('fleet.control', { serviceId, action }, { success: action === 'pause' ? 'Pausing after this server' : action === 'continue' ? 'Carrying on' : 'Rolling everything back', undo: false });
   const lanes: ReleaseLane[] = run.lanes.map((l) => ({ key: l.serverId, label: <>{l.name}{l.primary && <span className="ml-1 font-normal text-muted">· main</span>}</>, steps: laneSteps(l, build), note: word(l) }));
   return (
-    <section aria-label="Release across servers" className={cx('rounded-[20px] border border-line bg-surface p-4', className)}>
+    <section aria-label="Release across servers" className={cx('rounded-card border border-line bg-surface p-4', className)}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-[14px] font-semibold text-ink">{live ? 'Rolling out' : run.status === 'done' ? 'Last release' : run.status === 'cancelled' ? 'Rollout cancelled' : 'Rollout stopped'}</h3>
         <Badge tone={run.status === 'done' ? 'ok' : live ? 'info' : 'warn'}>{run.status === 'paused' ? 'Paused' : `${doneN} of ${run.lanes.length} done`}</Badge>

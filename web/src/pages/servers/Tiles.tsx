@@ -55,7 +55,7 @@ function Ring({ label, sub, value, detail, icon, trend, px }: { label: string; s
           </div>
         )}
       </div>}>
-      <button type="button" aria-label={`${label}: ${v == null ? 'not measured yet' : `${Math.round(v)}% used`}`} className="group relative z-10 flex shrink-0 flex-col items-center gap-1 rounded-[16px] px-1 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-blue">
+      <button type="button" aria-label={`${label}: ${v == null ? 'not measured yet' : `${Math.round(v)}% used`}`} className="group relative z-10 flex shrink-0 flex-col items-center gap-1 rounded-tile px-1 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-blue">
         <span className="relative grid place-items-center transition-transform duration-300 ease-out-soft group-hover:scale-[1.04]" style={{ width: px, height: px }}>
           <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90" aria-hidden>
             <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: t.from }} /><stop offset="1" style={{ stopColor: t.to }} /></linearGradient></defs>
@@ -101,7 +101,7 @@ export function AddToolButton({ serverId, className }: { serverId: string; class
   return (
     <A href={`/add?server=${serverId}`} title="Database tools, analytics, uptime checks, automations: one click each, on this server"
       className={cx('tool-btn inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full pl-1.5 pr-4 text-[13.5px] font-semibold', className)}>
-      <span className="tool-3d grid size-8 place-items-center rounded-[11px]"><PackagePlus size={16} strokeWidth={2.2} aria-hidden /></span>Add a tool
+      <span className="tool-3d grid size-8 place-items-center rounded-control"><PackagePlus size={16} strokeWidth={2.2} aria-hidden /></span>Add a tool
     </A>
   );
 }
@@ -109,10 +109,10 @@ export function AddToolButton({ serverId, className }: { serverId: string; class
 // --- a tile -------------------------------------------------------------------------------------------------------
 function Tile({ title, icon, onOpen, children, hint }: { title: string; icon: ReactNode; onOpen: () => void; children: ReactNode; hint: string }) {
   return (
-    <article className="lift group relative flex min-h-[232px] min-w-0 flex-col rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+    <article className="lift group relative flex min-h-[232px] min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-soft">
       <h2 className="flex items-center gap-2.5 text-[13.5px] font-medium text-ink-2">
         <span className="grid size-8 place-items-center rounded-full bg-raised text-ink-2">{icon}</span>
-        <button type="button" onClick={onOpen} title={hint} className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{title}<span className="sr-only">. {hint}</span></button>
+        <button type="button" onClick={onOpen} title={hint} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{title}<span className="sr-only">. {hint}</span></button>
         <ChevronRight size={16} aria-hidden className="ml-auto text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />
       </h2>
       <div className="mt-4 flex min-h-0 flex-1 flex-col">{children}</div>
@@ -130,7 +130,7 @@ export function AppsTile({ cards, onOpen, animate }: { cards: Card[]; onOpen: ()
   const bad = own.filter((c) => healthTone(c.health) === 'bad').length, warn = own.filter((c) => healthTone(c.health) === 'warn').length;
   const owners = [...own.reduce((m, c) => m.set(c.owner, (m.get(c.owner) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const word = !own.length ? 'Nothing deployed yet' : bad ? `${bad} ${bad === 1 ? 'is' : 'are'} down` : warn ? `${warn} need${warn === 1 ? 's' : ''} a look` : own.length === 1 ? 'Healthy' : 'All healthy';
-  const tone = bad ? 'bg-bad' : warn ? 'bg-[#f59e0b]' : own.length ? 'bg-ok' : 'bg-faint';
+  const tone = bad ? 'bg-bad' : warn ? 'bg-warn-solid' : own.length ? 'bg-ok' : 'bg-faint';
   return (
     <Tile title="Apps" icon={<LayoutGrid size={15} />} onOpen={onOpen} hint="See every project on this server">
       <Big unit={own.length === 1 ? 'project' : 'projects'}><Num value={own.length} animate={animate} /></Big>
@@ -144,7 +144,7 @@ export function AppsTile({ cards, onOpen, animate }: { cards: Card[]; onOpen: ()
             </li>
           ))}
         </ul>
-        {own.length > 1 && <p aria-hidden className="mt-3 flex flex-wrap gap-1">{own.slice(0, 36).map((c) => { const t = healthTone(c.health); return <span key={c.id} className={cx('size-2 rounded-full', t === 'bad' ? 'bg-bad' : t === 'warn' ? 'bg-[#f59e0b]' : t === 'idle' ? 'bg-line-strong' : 'bg-ok/70')} />; })}</p>}
+        {own.length > 1 && <p aria-hidden className="mt-3 flex flex-wrap gap-1">{own.slice(0, 36).map((c) => { const t = healthTone(c.health); return <span key={c.id} className={cx('size-2 rounded-full', t === 'bad' ? 'bg-bad' : t === 'warn' ? 'bg-warn-solid' : t === 'idle' ? 'bg-line-strong' : 'bg-ok/70')} />; })}</p>}
       </div>
     </Tile>
   );
@@ -255,7 +255,7 @@ export function RoomDetail({ sx, human }: { sx: ServerXray; human: boolean }) {
   const full = fullIn(x.trend, r.diskTotal);
   return (
     <div className="space-y-5">
-      {!u ? (sx.uErr ? <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">What each project uses shows once the server answers.</p> : <div className="space-y-4" aria-hidden><Skeleton className="h-3.5 rounded-full" /><Skeleton className="h-3.5 rounded-full" /></div>) : (() => {
+      {!u ? (sx.uErr ? <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">What each project uses shows once the server answers.</p> : <div className="space-y-4" aria-hidden><Skeleton className="h-3.5 rounded-full" /><Skeleton className="h-3.5 rounded-full" /></div>) : (() => {
         const mem = storageBar(u, 'mem', slots), disk = storageBar(u, 'disk', slots);
         const at = u.stale ? `from ${hoursAgo(u.stale.since)}` : `measured ${timeAgo(u.at)}`;
         return (
@@ -264,7 +264,7 @@ export function RoomDetail({ sx, human }: { sx: ServerXray; human: boolean }) {
             <StorageBar label={`Disk · ${size(disk.total)}`} bar={disk} title={u.disk ? `${tidy(u.disk.method)}, measured ${timeAgo(u.disk.measuredAt)}` : 'Disk per project needs one measurement'}
               note={[`free ${size(disk.free)}`, disk.clean ? `can clean up ${size(disk.clean)}` : ''].filter(Boolean).join(' · ')} />
             <Legend bars={[mem, disk]} />
-            <div className="flex flex-wrap items-center gap-3 rounded-[18px] bg-raised px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-3">
               <p className="min-w-[200px] flex-1 text-[13px] text-ink-2">{roomLeft(full) ? `${roomLeft(full)}, at the rate it’s been growing.` : 'Unit7 says when the disk will fill up once it has a few days of measurements.'} <span className="text-muted">Usage {at}.</span></p>
               <Button size="sm" variant="secondary" icon={<HardDrive size={13} />} loading={sx.measuring} onClick={() => void sx.measure()} title="Measures each project’s folders and databases. Takes a minute or two; read-only.">{disk.perProject ? 'Measure again' : 'Measure disk'}</Button>
             </div>
@@ -296,7 +296,7 @@ function PriceLine({ sx, human }: { sx: ServerXray; human: boolean }) {
             <label htmlFor="srv-price" className="font-medium text-ink">What does this server cost a month?</label>
             <span className="inline-flex items-center gap-1.5">
               <Input id="srv-price" inputMode="decimal" type="number" min={0} step="0.01" value={v} onChange={(e) => setV(e.target.value)} placeholder="12.00" className="h-8 w-24 text-[13px]" />
-              <select aria-label="Currency" value={cur} onChange={(e) => setCur(e.target.value)} className="h-8 rounded-[12px] border border-line-strong bg-surface px-2 text-[12.5px]">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+              <select aria-label="Currency" value={cur} onChange={(e) => setCur(e.target.value)} className="h-8 rounded-control border border-line-strong bg-surface px-2 text-[12.5px]">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
               <Button type="submit" size="sm" variant="primary" loading={busy} disabled={v.trim() !== '' && !(Number(v) >= 0)}>Save</Button>
               {edit && <Button type="button" size="sm" variant="ghost" onClick={() => setEdit(false)}>Cancel</Button>}
             </span>

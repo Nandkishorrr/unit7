@@ -51,12 +51,12 @@ function ServiceCard({ s, project, server, wide }: { s: any; project: any; serve
   const previous = deps?.find((d) => d.id !== s.deployment?.id && d.status !== 'failed' && d.status !== 'building' && d.status !== 'deploying');
   const run = async (what: string, tool: string, input: object, success: string) => { setBusy(what); await act(tool, input, { success }); setBusy(null); };
   return (
-    <article id={`svc-${s.id}`} className={cx('relative flex min-w-0 scroll-mt-24 flex-col rounded-[24px] border border-line bg-surface p-5 shadow-soft transition-shadow hover:shadow-lift', wide && 'md:col-span-2')}>
+    <article id={`svc-${s.id}`} className={cx('relative flex min-w-0 scroll-mt-24 flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-shadow hover:shadow-lift', wide && 'md:col-span-2')}>
       <div className="flex items-start gap-3">
         <LogoTile id={logo} size={46} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[16px] font-semibold tracking-[-0.015em]">
-            <A href={href} className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{s.name}</A>
+            <A href={href} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{s.name}</A>
           </h3>
           <p className="truncate text-[12.5px] text-muted">{kindWord(s.kind)} · {providerName(logo)}</p>
         </div>
@@ -69,7 +69,7 @@ function ServiceCard({ s, project, server, wide }: { s: any; project: any; serve
         </a>
       ) : <p className="mt-3 text-[13px] text-muted">{db ? 'Private: only your apps can reach it' : 'No address yet'}</p>}
 
-      <div className="mt-4 grid grid-cols-[auto_1fr] items-end gap-4 rounded-[18px] bg-raised px-4 py-3">
+      <div className="mt-4 grid grid-cols-[auto_1fr] items-end gap-4 rounded-tile bg-raised px-4 py-3">
         {db ? (
           <>
             <div><p className="text-[11.5px] text-muted">Engine</p><p className="text-[15px] font-semibold tracking-[-0.01em]">{providerName(logo)}</p></div>
@@ -88,7 +88,7 @@ function ServiceCard({ s, project, server, wide }: { s: any; project: any; serve
       </div>
 
       {svcState(s).tone === 'bad' && (
-        <div role="status" className="relative z-10 mt-3 flex flex-wrap items-center gap-2 rounded-[16px] bg-bad/8 px-3 py-2 text-[12.5px] text-ink-2">
+        <div role="status" className="relative z-10 mt-3 flex flex-wrap items-center gap-2 rounded-tile bg-bad/8 px-3 py-2 text-[12.5px] text-ink-2">
           <AlertTriangle size={14} className="shrink-0 text-bad" />
           <span className="min-w-0 flex-1">{db ? 'The database isn’t answering.' : previous ? `It isn’t working. Going back to v${previous.number} is one click.` : 'It isn’t working right now.'}</span>
           <AskButton variant="primary" about={{ kind: db ? 'database' : 'app', id: s.id, name: s.name }} prompt={`${s.name} in ${project.name} is ${svcState(s).word.toLowerCase()}. Find out why and fix it, and tell me what changes first.`} />

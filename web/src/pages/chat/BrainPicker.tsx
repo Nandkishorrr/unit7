@@ -91,12 +91,12 @@ function BrainRow({ b, brains, dense }: { b: NonNullable<BrainStatus['brains']>[
     : b.state === 'not-installed' ? 'Install it to answer here' : b.state === 'sign-in' ? 'Sign in to answer here'
     : 'Someone else on this Mac uses it';
   return (
-    <div className={cx('rounded-[18px] transition-colors', dense ? 'bg-surface p-2.5 ring-1 ring-line' : 'p-2', current && 'bg-blue-soft/60')}>
+    <div className={cx('rounded-tile transition-colors', dense ? 'bg-surface p-2.5 ring-1 ring-line' : 'p-2', current && 'bg-blue-soft/60')}>
       <div className="flex items-center gap-3">
-        <span className="relative grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised">
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-raised">
           <BrandLogo id={b.id} size={18} />
           <span aria-hidden className={cx('absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-surface',
-            b.state === 'ready' ? 'bg-ok' : wait ? 'animate-working bg-blue' : b.state === 'taken' ? 'bg-faint' : 'bg-[#f59e0b]')} />
+            b.state === 'ready' ? 'bg-ok' : wait ? 'animate-working bg-blue' : b.state === 'taken' ? 'bg-faint' : 'bg-warn-solid')} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13.5px] font-medium text-ink" title={`${NAME[b.id]} on ${VIA[b.id]}`}>{NAME[b.id]}</p>
@@ -109,9 +109,9 @@ function BrainRow({ b, brains, dense }: { b: NonNullable<BrainStatus['brains']>[
           : step && setup?.canOpen && !wait ? <Button size="sm" variant="primary" loading={busy === b.id} icon={step === 'install' ? <Download size={13} /> : <LogIn size={13} />} onClick={() => void brains.start(b.id, step)}>{step === 'install' ? 'Install' : 'Sign in'}</Button>
           : null}
       </div>
-      {wait && <p className="mt-2 rounded-[12px] bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text animate-pop">Finish {wait === 'install' ? 'installing and signing in' : 'signing in'} in the Terminal window that opened. This updates by itself.</p>}
+      {wait && <p className="mt-2 rounded-control bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text animate-pop">Finish {wait === 'install' ? 'installing and signing in' : 'signing in'} in the Terminal window that opened. This updates by itself.</p>}
       {step && setup && !setup.canOpen && (
-        <div className="mt-2 flex items-center gap-2 rounded-[12px] bg-raised py-1.5 pl-3 pr-1.5">
+        <div className="mt-2 flex items-center gap-2 rounded-control bg-raised py-1.5 pl-3 pr-1.5">
           <Terminal size={13} aria-hidden className="shrink-0 text-muted" />
           <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink" title={setup.commands[b.id][step]}>{setup.commands[b.id][step]}</code>
           <CopyButton text={setup.commands[b.id][step]} />
@@ -162,13 +162,13 @@ export function BrainPicker({ brains, working }: { brains: Brains; working?: boo
         className={cx('inline-flex h-8 min-w-0 max-w-[230px] items-center gap-2 rounded-full pl-2 pr-2 text-[12.5px] text-ink-2 outline-none transition hover:bg-sunken focus-visible:ring-4 focus-visible:ring-blue-soft', open ? 'bg-sunken' : 'bg-raised')}>
         {mine || model
           ? <span className={cx('grid size-[18px] shrink-0 place-items-center rounded-full bg-surface', working && 'ai-ping')}><BrandLogo id={mine ? mine.id : model!.ref.split(':')[0]!} size={13} /></span>
-          : <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#f59e0b]" />}
+          : <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warn-solid" />}
         <span className="truncate">{current}</span>{working && <span className="sr-only"> is working</span>}
         <ChevronDown size={13} aria-hidden className={cx('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
         <div data-panel role="dialog" aria-label="Who answers your ask box"
-          className="animate-pop absolute bottom-full left-0 z-40 mb-2 max-h-[min(70dvh,560px)] w-[min(360px,calc(100vw-40px))] origin-bottom-left overflow-y-auto rounded-[22px] border border-line bg-surface p-1.5 shadow-float">
+          className="animate-pop absolute bottom-full left-0 z-40 mb-2 max-h-[min(70dvh,560px)] w-[min(360px,calc(100vw-40px))] origin-bottom-left overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-float">
           <p className="px-3 pb-1 pt-2 text-[11.5px] font-medium text-faint">Your own account · no API key</p>
           {(status.brains ?? []).map((b) => <BrainRow key={b.id} b={b} brains={brains} />)}
           {setupNeeded && !brains.setup?.canOpen && brains.setup && <p className="px-3 pb-1 text-[11.5px] text-muted">Only an owner or admin, on the Mac where Unit7 runs, can install from here.</p>}
@@ -177,15 +177,15 @@ export function BrainPicker({ brains, working }: { brains: Brains; working?: boo
             const on = m.ref === model?.ref;
             return (
               <button key={m.ref} type="button" onClick={() => { setOpen(false); if (!on) void brains.pickModel(m.ref, m.label); }}
-                className={cx('flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] transition hover:bg-raised focus-visible:bg-raised', on && 'bg-blue-soft/60')}>
-                <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised"><KeyRound size={15} className="text-ink-2" /></span>
+                className={cx('flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-[13.5px] transition hover:bg-raised focus-visible:bg-raised', on && 'bg-blue-soft/60')}>
+                <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised"><KeyRound size={15} className="text-ink-2" /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{m.label}</span><span className="block truncate text-[12px] text-muted">{m.source}</span></span>
                 {on && <Check size={15} strokeWidth={2.6} className="text-blue-text" aria-label="In use" />}
               </button>
             );
           }) : (
-            <A href="/connections" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[13.5px] transition hover:bg-raised">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised"><KeyRound size={15} className="text-ink-2" /></span>
+            <A href="/connections" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-control px-3 py-2.5 text-[13.5px] transition hover:bg-raised">
+              <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised"><KeyRound size={15} className="text-ink-2" /></span>
               <span className="min-w-0 flex-1"><span className="block font-medium text-ink">Add an API key</span><span className="block text-[12px] text-muted">In Connections, under AI models</span></span>
             </A>
           )}
@@ -199,7 +199,7 @@ export function BrainPicker({ brains, working }: { brains: Brains; working?: boo
 export function BridgeChip({ watching }: { watching: boolean }) {
   return (
     <span className="inline-flex h-8 min-w-0 items-center gap-2 rounded-full bg-raised px-3 text-[12.5px] text-ink-2" title={watching ? 'Your Claude Code is listening and answers here' : 'Your Claude Code answers here once it’s set up'}>
-      <span className={cx('size-1.5 shrink-0 rounded-full', watching ? 'bg-ok' : 'bg-[#f59e0b]')} />
+      <span className={cx('size-1.5 shrink-0 rounded-full', watching ? 'bg-ok' : 'bg-warn-solid')} />
       <span className="truncate">{watching ? 'Claude Code is listening' : 'Claude Code isn’t listening yet'}</span>
     </span>
   );

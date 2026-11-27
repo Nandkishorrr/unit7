@@ -87,7 +87,7 @@ export function Strip({ s }: { s: StoryOut }) {
             );
           })}
         </div>
-        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" role="img" aria-label={label} className="block h-28 w-full overflow-visible rounded-[14px] bg-raised">
+        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" role="img" aria-label={label} className="block h-28 w-full overflow-visible rounded-control bg-raised">
           {s.buckets.map((b, i) => {
             const r = b.requests ?? 0, e = Math.min(b.errors ?? 0, r || (b.errors ?? 0));
             const top = Math.max(maxReq, e);
@@ -129,7 +129,7 @@ export function ReplayBody({ s, compact }: { s: StoryOut; compact?: boolean }) {
       </div>
       <Strip s={s} />
       {cause?.undo && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-line p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-tile border border-line p-3">
           <KindIcon it={cause} size={30} />
           <p className="min-w-[160px] flex-1 text-[13px]"><span className="font-medium">{rawWords(cause.text)}</span><br /><span className="text-muted">Unit7 can take this back.</span></p>
           <Button size="sm" variant="primary" icon={<Undo2 size={13} />} className="max-sm:w-full" onClick={() => void undoItem(cause)}>{cause.undo.label}</Button>
@@ -140,7 +140,7 @@ export function ReplayBody({ s, compact }: { s: StoryOut; compact?: boolean }) {
           <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-muted">What changed around it</p>
           <ul className="space-y-1">
             {s.changes.slice(0, 5).map((c) => (
-              <li key={c.id} className={cx('flex items-center gap-2.5 rounded-[14px] px-2 py-1.5 text-[13px]', c.id === s.cause.itemId && 'bg-bad/[0.06]')}>
+              <li key={c.id} className={cx('flex items-center gap-2.5 rounded-control px-2 py-1.5 text-[13px]', c.id === s.cause.itemId && 'bg-bad/[0.06]')}>
                 <span className="tabular w-11 shrink-0 text-right text-[12px] text-muted">{hhmm(c.at)}</span>
                 <KindIcon it={c} size={24} /><span className="min-w-0 flex-1 truncate">{rawWords(c.text)}</span><span className="hidden shrink-0 text-[12px] text-muted sm:inline">{c.who.name}</span>
               </li>
@@ -149,7 +149,7 @@ export function ReplayBody({ s, compact }: { s: StoryOut; compact?: boolean }) {
         </div>
       )}
       {lines > 0 && (
-        <details className="group rounded-[18px] bg-[#111115] p-3 text-white">
+        <details className="group rounded-tile bg-[#111115] p-3 text-white">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium"><ScrollText size={14} />First error lines ({lines})<span className="ml-auto text-[11.5px] font-normal text-white/55 group-open:hidden">Show</span></summary>
           <div className="mt-2 max-h-56 space-y-2 overflow-auto font-mono text-[12px] leading-relaxed text-white/85">
             {s.errors.map((e) => <div key={e.source}><p className="text-white/50">{e.source}</p>{e.lines.map((l, i) => <p key={i} className="break-all">{l}</p>)}</div>)}
@@ -178,8 +178,8 @@ export function ReplayCard({ className, story, ...input }: ReplayInput & { class
         </div>
         {r.data?.coarse && <Badge>Half-hourly traffic</Badge>}
       </div>
-      {r.error ? <p className="rounded-[16px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Couldn’t replay it: {r.error}</p>
-        : r.data ? <ReplayBody s={r.data} /> : <div className="space-y-3" aria-busy="true"><Skeleton className="h-10 rounded-[14px]" /><Skeleton className="h-32 rounded-[14px]" /></div>}
+      {r.error ? <p className="rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Couldn’t replay it: {r.error}</p>
+        : r.data ? <ReplayBody s={r.data} /> : <div className="space-y-3" aria-busy="true"><Skeleton className="h-10 rounded-control" /><Skeleton className="h-32 rounded-control" /></div>}
     </Card>
   );
 }
@@ -192,7 +192,7 @@ export function ReplayButton({ label = 'Replay', size = 'sm', className, ...inpu
     <>
       <Button size={size} variant="soft" icon={<Clapperboard size={14} />} className={className} onClick={(e) => { e.stopPropagation(); setOpen(true); }}>{label}</Button>
       <Modal open={open} onClose={() => setOpen(false)} title={r.data ? rawWords(r.data.title) : 'What happened'} size="lg">
-        {r.error ? <p className="text-[13.5px] text-muted">Couldn’t replay it: {r.error}</p> : r.data ? <><p className="mb-4 text-[12.5px] text-muted">{r.data.scope.label} · {hhmm(r.data.from)} to {hhmm(r.data.to)}</p><ReplayBody s={r.data} /></> : <Skeleton className="h-56 rounded-[18px]" />}
+        {r.error ? <p className="text-[13.5px] text-muted">Couldn’t replay it: {r.error}</p> : r.data ? <><p className="mb-4 text-[12.5px] text-muted">{r.data.scope.label} · {hhmm(r.data.from)} to {hhmm(r.data.to)}</p><ReplayBody s={r.data} /></> : <Skeleton className="h-56 rounded-tile" />}
       </Modal>
     </>
   );

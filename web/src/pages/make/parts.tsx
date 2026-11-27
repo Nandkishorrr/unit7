@@ -65,7 +65,7 @@ export function RoomMeter({ needMb, freeMb, fits, label = 'Needs about' }: { nee
       </p>
       {freeMb !== undefined && (
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sunken" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Uses ${pct}% of the free memory`}>
-          <div className={cx('h-full rounded-full transition-[width] duration-700 ease-out-soft', tone === 'bad' ? 'bg-bad-solid' : tone === 'warn' ? 'bg-[#f59e0b]' : 'bg-blue')} style={{ width: `${Math.max(4, pct)}%` }} />
+          <div className={cx('h-full rounded-full transition-[width] duration-700 ease-out-soft', tone === 'bad' ? 'bg-bad-solid' : tone === 'warn' ? 'bg-warn-solid' : 'bg-blue')} style={{ width: `${Math.max(4, pct)}%` }} />
         </div>
       )}
     </div>
@@ -105,5 +105,5 @@ export function LiveMoment({ title, url, children }: { title: ReactNode; url?: s
 
 // a quiet box of words under a section
 export const Note = ({ tone = 'neutral', children }: { tone?: 'neutral' | 'warn' | 'bad' | 'info'; children: ReactNode }) => (
-  <p className={cx('rounded-[14px] px-3 py-2 text-[12.5px]', tone === 'warn' ? 'bg-[#f59e0b]/12 text-ink-2' : tone === 'bad' ? 'bg-bad/8 text-bad' : tone === 'info' ? 'bg-blue-soft text-blue-text' : 'bg-raised text-ink-2')}>{children}</p>
+  <p className={cx('rounded-control px-3 py-2 text-[12.5px]', tone === 'warn' ? 'bg-warn-solid/12 text-ink-2' : tone === 'bad' ? 'bg-bad/8 text-bad' : tone === 'info' ? 'bg-blue-soft text-blue-text' : 'bg-raised text-ink-2')}>{children}</p>
 );

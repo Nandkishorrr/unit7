@@ -34,7 +34,7 @@ function UndoButton({ changeId }: { changeId: string }) {
 const KeyNames = ({ keys }: { keys: { name: string; label: string; scope: string; madeByUnit7: boolean }[] }) => (
   <Fold items={keys} className="space-y-1.5">
     {(k) => (
-      <li key={k.name} className="flex items-start gap-2.5 rounded-[14px] bg-raised px-3 py-2">
+      <li key={k.name} className="flex items-start gap-2.5 rounded-control bg-raised px-3 py-2">
         <KeyRound size={13} className="mt-0.5 shrink-0 text-muted" />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-medium">{k.label}{k.madeByUnit7 && <Badge tone="info" className="h-5 px-2 text-[11px]">Made by Unit7</Badge>}</span>

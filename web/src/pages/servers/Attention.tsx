@@ -57,9 +57,9 @@ export function ItemAction({ it, onDetails, strong }: { it: Item; onDetails: () 
 const snoozeKeyOf = (it: Item) => it.finding?.id ?? (it.alert as WAlert & { snoozeKey?: string } | undefined)?.snoozeKey ?? it.id;
 export function Row({ it, onOpen, onHide }: { it: Item; onOpen: (it: Item) => void; onHide?: () => void }) {
   return (
-    <li className="relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] px-3 py-3 transition hover:bg-raised/70 sm:flex-nowrap">
+    <li className="relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-tile px-3 py-3 transition hover:bg-raised/70 sm:flex-nowrap">
       <span aria-hidden className={cx('size-2.5 shrink-0 rounded-full', SEV[it.severity].dot, it.severity === 'critical' && 'animate-working')} />
-      <button type="button" onClick={() => onOpen(it)} className="min-w-0 flex-1 basis-[200px] text-left text-[13.5px] leading-snug text-ink outline-none after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:ring-2 focus-visible:after:ring-blue">
+      <button type="button" onClick={() => onOpen(it)} className="min-w-0 flex-1 basis-[200px] text-left text-[13.5px] leading-snug text-ink outline-none after:absolute after:inset-0 after:rounded-tile focus-visible:after:ring-2 focus-visible:after:ring-blue">
         {tidy(it.title)}<span className="sr-only">. {SEV[it.severity].label}. Open the details.</span>
         {it.finding?.back && <span className="ml-2 align-middle"><BackBadge back={it.finding.back} /></span>}
       </button>
@@ -74,7 +74,7 @@ export function Row({ it, onOpen, onHide }: { it: Item; onOpen: (it: Item) => vo
 export function AttentionList({ w, onOpen, limit = 3 }: { w: ServerWatch; onOpen: (x: Item | 'all') => void; limit?: number }) {
   if (w.loading) return <div className="space-y-2" aria-busy="true"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>;
   if (!w.items.length) return (
-    <div className="flex items-center gap-3 rounded-[18px] bg-ok/[0.07] px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-tile bg-ok/[0.07] px-4 py-3.5">
       <StatusMark state="ok" size={32} solid label="All good" className="shrink-0" />
       <p className="text-[13.5px] text-ink">{w.err ? tidy(w.err) : 'Nothing to fix and nothing wasted that Unit7 can see.'}</p>
     </div>
@@ -96,13 +96,13 @@ function ItemDetail({ f, onDone, onHide }: { f: WFinding & { explain?: Explain; 
   const fix = f.fix;
   const hand = f.explain ? handSteps(fix) : undefined;
   return (
-    <div className={cx('rounded-[20px] border p-4 md:p-5', SEV[f.severity].ring)}>
+    <div className={cx('rounded-card border p-4 md:p-5', SEV[f.severity].ring)}>
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.07em] text-muted"><span className={cx('size-2 rounded-full', SEV[f.severity].dot)} />{SEV[f.severity].label}
         <span className="ml-auto normal-case tracking-normal"><SnoozeMenu id={f.id} title={f.title} severity={f.severity} small onDone={onHide} /></span></div>
       <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[15px] font-medium tracking-[-0.01em] text-ink">{tidy(f.title)}<BackBadge back={f.back} /></p>
       {f.explain ? <ExplainBlock e={f.explain} className="mt-2.5">{hand?.length ? <ByHand steps={hand} /> : null}</ExplainBlock> : <>
         <p className="mt-1 text-[13.5px] text-ink-2">{tidy(f.detail)}</p>
-        {f.evidence && <p className="mt-3 break-words rounded-[12px] bg-raised px-3 py-2 font-mono text-[11.5px] leading-relaxed text-muted">{tidy(f.evidence)}</p>}
+        {f.evidence && <p className="mt-3 break-words rounded-control bg-raised px-3 py-2 font-mono text-[11.5px] leading-relaxed text-muted">{tidy(f.evidence)}</p>}
       </>}
       {/* a fix Unit7 runs keeps its full button (what changes, its undo); the rest is the shared choice row: the AI's
           look, a guided pop-up, a person's steps, Check again, or asking Unit7 when there's no fix at all */}

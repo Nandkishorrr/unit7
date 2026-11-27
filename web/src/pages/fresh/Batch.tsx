@@ -58,7 +58,7 @@ function Full({ steps, deploymentId, className }: { steps: Step[]; deploymentId?
               {i < all.length - 1 && <span aria-hidden className={cx('absolute hidden h-0.5 rounded-full @lg:block', 'left-[calc(50%+14px)] right-[calc(-50%+14px)] top-[12px]', st.state === 'done' || st.state === 'skipped' ? 'bg-ok/45' : 'bg-line-strong')} />}
               <HoverCard content={<div className="max-w-[250px]"><p className="font-medium">{labelOf(st.key)}</p><p className="mt-0.5 text-[12.5px] text-ink-2">{saysOf(st.key)}</p>{st.note && <p className="mt-1.5 text-[12px] text-muted">{st.note}</p>}</div>}>
                 <button type="button" onClick={() => setPicked(on && picked ? null : st.key)} aria-pressed={on}
-                  className={cx('flex w-full min-w-0 items-center gap-2 rounded-[12px] px-1.5 py-1 text-left transition-colors @lg:flex-col @lg:gap-1 @lg:text-center', on ? 'bg-raised' : 'hover:bg-raised/60', st.state === 'todo' && 'opacity-50')}>
+                  className={cx('flex w-full min-w-0 items-center gap-2 rounded-control px-1.5 py-1 text-left transition-colors @lg:flex-col @lg:gap-1 @lg:text-center', on ? 'bg-raised' : 'hover:bg-raised/60', st.state === 'todo' && 'opacity-50')}>
                   <StatusMark state={MARK[st.state]} size={compact ? 20 : 24} solid={st.state === 'done'} label={`${labelOf(st.key)}: ${stateWord(st.state)}`} />
                   <span className="min-w-0 flex-1 @lg:flex-none">
                     <span className={cx('block truncate text-[12px] font-medium leading-tight', st.state === 'failed' ? 'text-bad' : st.state === 'waiting' ? 'text-warn' : st.state === 'active' ? 'text-ink' : 'text-ink-2')}>{labelOf(st.key)}</span>
@@ -72,9 +72,9 @@ function Full({ steps, deploymentId, className }: { steps: Step[]; deploymentId?
         })}
       </ol>
       {focus && !compact && (
-        <div className={cx('mt-2 rounded-[14px] px-3 py-2.5 text-[12.5px] animate-rise', focus.state === 'failed' ? 'bg-bad/8 text-bad' : focus.state === 'waiting' ? 'bg-warn/10 text-ink-2' : 'bg-raised/70 text-ink-2')}>
+        <div className={cx('mt-2 rounded-control px-3 py-2.5 text-[12.5px] animate-rise', focus.state === 'failed' ? 'bg-bad/8 text-bad' : focus.state === 'waiting' ? 'bg-warn/10 text-ink-2' : 'bg-raised/70 text-ink-2')}>
           <p><span className="font-medium">{labelOf(focus.key)}</span> · {focus.note || saysOf(focus.key)}</p>
-          {(focus.key === 'release' || focus.key === 'watch') && deploymentId && focus.state !== 'todo' && <ReleaseTimeline deploymentId={deploymentId} compact className="mt-3 rounded-[12px] bg-surface p-3" />}
+          {(focus.key === 'release' || focus.key === 'watch') && deploymentId && focus.state !== 'todo' && <ReleaseTimeline deploymentId={deploymentId} compact className="mt-3 rounded-control bg-surface p-3" />}
         </div>
       )}
     </div>
@@ -108,7 +108,7 @@ function Security({ items }: { items: Item[] }) {
   const sec = items.filter((i) => i.security?.length);
   if (!sec.length) return null;
   return (
-    <section aria-label="Security fixes" className="rounded-[18px] border border-bad/25 bg-bad/5 p-3.5">
+    <section aria-label="Security fixes" className="rounded-tile border border-bad/25 bg-bad/5 p-3.5">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><ShieldAlert size={15} className="text-bad" aria-hidden />Why this matters</p>
       <ul className="mt-1.5 space-y-1.5">
         {sec.slice(0, 4).map((i) => i.security!.slice(0, 1).map((s) => (
@@ -143,7 +143,7 @@ function Advanced({ b }: { b: Batch }) {
   const notes = Object.entries(b.notes ?? {});
   if (!b.diff && !b.files && !b.smoke?.rows.length && !notes.length && !b.tests?.failure) return null;
   return (
-    <details className="group rounded-[16px] border border-line">
+    <details className="group rounded-tile border border-line">
       <summary className="flex cursor-pointer list-none items-center gap-1 px-3.5 py-2.5 text-[12.5px] font-medium text-muted hover:text-ink">Advanced<ChevronDown size={13} className="transition-transform group-open:rotate-180" /></summary>
       <div className="space-y-3 px-3.5 pb-3.5 text-[12.5px]">
         {b.tests?.failure && <p className="text-ink-2"><span className="font-medium text-ink">Tests{b.tests.label ? ` (${b.tests.label})` : ''}:</span> {b.tests.failure}</p>}
@@ -154,8 +154,8 @@ function Advanced({ b }: { b: Batch }) {
               <tbody className="tabular">{b.smoke.rows.map((r) => <tr key={r.path} className={cx('border-t border-line', !r.ok && 'text-bad')}><td className="max-w-[220px] truncate py-1 font-mono">{r.path}</td><td>{r.live || '–'} · {r.liveMs} ms</td><td>{r.copy || '–'} · {r.copyMs} ms</td></tr>)}</tbody></table>
           </div>
         ) : null}
-        {b.files && <div><p className="font-medium text-ink">Files changed</p><pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] bg-[#111115] p-3 font-mono text-[11px] text-white/80">{b.files}</pre></div>}
-        {b.diff && <div><p className="font-medium text-ink">What changed in the lockfile and manifests</p><pre className="mt-1 max-h-64 overflow-auto rounded-[12px] bg-[#111115] p-3 font-mono text-[11px] leading-relaxed">{b.diff.split('\n').map((l, k) => <span key={k} className={cx('block', l.startsWith('+') && !l.startsWith('+++') ? 'text-[#a3e635]' : l.startsWith('-') && !l.startsWith('---') ? 'text-[#fca5a5]' : 'text-white/60')}>{l || ' '}</span>)}</pre></div>}
+        {b.files && <div><p className="font-medium text-ink">Files changed</p><pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-control bg-[#111115] p-3 font-mono text-[11px] text-white/80">{b.files}</pre></div>}
+        {b.diff && <div><p className="font-medium text-ink">What changed in the lockfile and manifests</p><pre className="mt-1 max-h-64 overflow-auto rounded-control bg-[#111115] p-3 font-mono text-[11px] leading-relaxed">{b.diff.split('\n').map((l, k) => <span key={k} className={cx('block', l.startsWith('+') && !l.startsWith('+++') ? 'text-[#a3e635]' : l.startsWith('-') && !l.startsWith('---') ? 'text-[#fca5a5]' : 'text-white/60')}>{l || ' '}</span>)}</pre></div>}
         {notes.map(([name, lines]) => <div key={name}><p className="font-medium text-ink">From {nice(name)}’s release notes</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-2">{lines.map((l) => <li key={l}>{l}</li>)}</ul></div>)}
       </div>
     </details>
@@ -184,7 +184,7 @@ export function HoldDialog({ open, onClose, serviceId, pkg, app, onDone }: { ope
       <div role="radiogroup" aria-label="How long" className="mt-4 grid grid-cols-2 gap-2">
         {opts.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={pick === v} onClick={() => setPick(v)}
-            className={cx('rounded-[14px] border px-3 py-2.5 text-left text-[13px] font-medium transition', pick === v ? 'border-blue bg-blue-soft text-ink' : 'border-line text-ink-2 hover:border-line-strong')}>{l}</button>
+            className={cx('rounded-control border px-3 py-2.5 text-left text-[13px] font-medium transition', pick === v ? 'border-blue bg-blue-soft text-ink' : 'border-line text-ink-2 hover:border-line-strong')}>{l}</button>
         ))}
       </div>
       {pick === 'date' && <label className="mt-3 block text-[12.5px] text-muted">Until<Input type="date" value={date} min={plusDays(1)} onChange={(e) => setDate(e.target.value)} className="mt-1 h-10 px-3" /></label>}
@@ -203,10 +203,10 @@ export function MajorCard({ p, batch, notes, onRelease, onHold, busy }: { p: Pic
   const bullets = (notes?.length ? notes : batch?.notes?.[it.name]) ?? [];
   const tried = batch?.tests?.status === 'passed' && batch.steps.some((s) => s.key === 'check' && s.state === 'done');
   return (
-    <article className="relative overflow-hidden rounded-[22px] border border-line bg-surface p-4">
+    <article className="relative overflow-hidden rounded-card border border-line bg-surface p-4">
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-32 rounded-full bg-[radial-gradient(circle,var(--blue-soft),transparent_70%)]" />
       <div className="relative flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-ink text-[13px] font-bold tabular text-bg">{major(it.to)}</span>
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-ink text-[13px] font-bold tabular text-bg">{major(it.to)}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink">{nice(it.name)} {major(it.from)} → {major(it.to)}</h3>
           <p className="text-[12px] text-muted">A new major version · {it.from} → {it.to}</p>
@@ -263,12 +263,12 @@ export function BatchModal({ open, onClose, serviceId, app, planned, batchId, on
   return (
     <Modal open={open} onClose={onClose} size="xl" title={<span className="flex flex-wrap items-center gap-2">{isMajor ? `${nice(items[0]?.name ?? '')} ${major(items[0]?.from ?? '')} → ${major(items[0]?.to ?? '')}` : `${title}`}<span className="text-[13px] font-normal text-muted">for {app}</span>{view && <StatusBadge s={view.status} down={view.downSeconds} />}</span>}>
       <div className="space-y-5">
-        {id && !view ? <Skeleton className="h-24 rounded-[18px]" /> : view ? <FreshTimeline steps={view.steps} deploymentId={view.deploymentId} /> : (
+        {id && !view ? <Skeleton className="h-24 rounded-tile" /> : view ? <FreshTimeline steps={view.steps} deploymentId={view.deploymentId} /> : (
           // not started yet: on a phone, the eight steps as one calm row
           <><FreshTimeline steps={[]} className="max-sm:hidden" /><FreshTimeline steps={[]} compact className="sm:hidden" /></>
         )}
         {view?.why && (
-          <div className="flex flex-wrap items-center gap-3 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-bad animate-rise">
+          <div className="flex flex-wrap items-center gap-3 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-bad animate-rise">
             <span className="min-w-0 flex-1"><span className="font-semibold">{view.status === 'rolled_back' ? 'Rolled back by itself.' : 'Held back.'}</span>{view.status === 'rolled_back' ? ' The version before is live again.' : ' Nothing changed on the live app.'}{view.revertPr ? ` Unit7 opened a pull request taking it back out${view.revertPr.merged ? ', and merged it' : ''}.` : ''}</span>
             <AskButton label="Ask Unit7 why" prompt={`The updates "${title}" for ${app} were held back: ${view.why}. Tell me in plain words what happened and what I can do.`} />
           </div>

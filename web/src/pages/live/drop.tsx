@@ -73,7 +73,7 @@ export function SiteDrop({ onReady, compact, disabled }: { onReady: (u: Uploaded
   }, [off]);
 
   return (
-    <div className={cx('rounded-[22px] border-2 border-dashed px-4 text-center transition-colors duration-200', compact ? 'py-6' : 'py-10 sm:py-14', over ? 'border-blue bg-blue-soft' : 'border-line-strong')}>
+    <div className={cx('rounded-card border-2 border-dashed px-4 text-center transition-colors duration-200', compact ? 'py-6' : 'py-10 sm:py-14', over ? 'border-blue bg-blue-soft' : 'border-line-strong')}>
       <span aria-hidden className={cx('mx-auto grid place-items-center rounded-2xl bg-blue-soft text-blue-text', compact ? 'size-11' : 'size-14')}><Upload size={compact ? 21 : 26} /></span>
       <p className="mt-3.5 text-[15px] font-medium text-ink">{over ? 'Let go to use it' : 'Drop a folder or a ZIP here'}</p>
       <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted" aria-live="polite">{busy ?? 'node_modules and .env files stay on this computer.'}</p>

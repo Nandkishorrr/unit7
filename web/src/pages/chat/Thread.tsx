@@ -193,7 +193,7 @@ function Working({ text, since }: { text: string; since: string }) {
 function UserBubble({ text, about, animate }: { text: string; about?: ContextItem[]; animate: boolean }) {
   return (
     <div className="flex justify-end pl-8 sm:pl-10">
-      <div className={cx('max-w-[min(85%,680px)] origin-bottom-right whitespace-pre-wrap break-words rounded-[22px] rounded-br-[8px] bg-ink px-4 py-2.5 text-[14.5px] leading-relaxed text-bg', animate && 'animate-[bubble-in_.36s_var(--ease-out-soft)_both]')}>
+      <div className={cx('max-w-[min(85%,680px)] origin-bottom-right whitespace-pre-wrap break-words rounded-card rounded-br-[8px] bg-ink px-4 py-2.5 text-[14.5px] leading-relaxed text-bg', animate && 'animate-[bubble-in_.36s_var(--ease-out-soft)_both]')}>
         {!!about?.length && <span className="-mx-1 mb-1.5 flex flex-wrap gap-1 whitespace-normal" aria-label={`About ${about.map((c) => c.name).join(', ')}`}>{about.map((c) => <AboutChip key={c.id} item={c} dark className="h-6 text-[12px]" />)}</span>}
         {text}
       </div>
@@ -253,7 +253,7 @@ const TONE = {
 function StatusLine({ tone, text, onRetry }: { tone: keyof typeof TONE; text: string; onRetry?: () => void }) {
   const t = TONE[tone] ?? TONE.info;
   return (
-    <div className={cx('flex items-start gap-2.5 rounded-[16px] px-3.5 py-2.5 text-[13px]', t.cls)}>
+    <div className={cx('flex items-start gap-2.5 rounded-tile px-3.5 py-2.5 text-[13px]', t.cls)}>
       <t.icon size={15} aria-hidden className="mt-[2px] shrink-0" />
       <div className="min-w-0 flex-1 break-words">{tone === 'bad' && (text.includes('\n') || text.length > 180) ? <ErrorLine text={text} className="text-inherit" /> : <Prose text={tidy(text)} />}</div>
       {onRetry && <button type="button" onClick={onRetry} className="-my-1 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 text-[12.5px] font-medium text-ink shadow-soft transition hover:bg-raised"><RotateCcw size={12} />Try again</button>}
@@ -282,7 +282,7 @@ function Steps({ list, approvals }: { list: ToolMsg[]; approvals: Map<string, st
   const live = list.find((s) => s.content.status === 'running');
   const ms = list.reduce((n, s) => n + (s.content.durationMs ?? 0), 0);
   return (
-    <div className="overflow-hidden rounded-[18px] border border-line bg-surface">
+    <div className="overflow-hidden rounded-tile border border-line bg-surface">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-raised">
         <StepIcon s={live ? 'running' : 'ok'} />
         <span className="min-w-0 flex-1 truncate text-[13.5px]">
@@ -328,9 +328,9 @@ function StepRow({ step, approvals, framed, choicesId }: { step: ToolStep; appro
   const details = step.input != null || step.output != null || !!step.error;
   const json = (v: unknown) => rawWords(typeof v === 'string' ? v : JSON.stringify(v, null, 2));
   return (
-    <div data-approval={asks ? step.approvalId : undefined} className={cx(framed && 'overflow-hidden rounded-[18px] border bg-surface', framed && (asks ? 'border-warn/30 ring-4 ring-warn/8' : 'border-line'))}>
+    <div data-approval={asks ? step.approvalId : undefined} className={cx(framed && 'overflow-hidden rounded-tile border bg-surface', framed && (asks ? 'border-warn/30 ring-4 ring-warn/8' : 'border-line'))}>
       <button type="button" onClick={() => details && setOpen((o) => !o)} aria-expanded={details ? open : undefined}
-        className={cx('flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left transition', details && 'hover:bg-raised', !framed && 'py-1.5')}>
+        className={cx('flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left transition', details && 'hover:bg-raised', !framed && 'py-1.5')}>
         <StepIcon s={step.status} />
         <span className={cx('min-w-0 flex-1 truncate text-[13.5px]', step.status === 'running' ? 'text-ink' : 'text-ink-2')}>{toolWords(step.tool, step.title)}</span>
         {said && <span className={cx('text-[12px] font-medium', said[1])}>{said[0]}</span>}
@@ -349,8 +349,8 @@ function StepRow({ step, approvals, framed, choicesId }: { step: ToolStep; appro
       )}
       {open && (
         <div className="space-y-2 border-t border-line px-3 py-2.5 animate-pop">
-          {step.input != null && <pre className="max-h-48 overflow-auto rounded-[12px] bg-sunken p-3 font-mono text-[11.5px] text-ink-2">{json(step.input)}</pre>}
-          {step.output != null && <pre className="max-h-72 overflow-auto rounded-[12px] bg-sunken p-3 font-mono text-[11.5px] text-ink-2">{json(step.output)}</pre>}
+          {step.input != null && <pre className="max-h-48 overflow-auto rounded-control bg-sunken p-3 font-mono text-[11.5px] text-ink-2">{json(step.input)}</pre>}
+          {step.output != null && <pre className="max-h-72 overflow-auto rounded-control bg-sunken p-3 font-mono text-[11.5px] text-ink-2">{json(step.output)}</pre>}
           {step.error && <ErrorLine text={step.error} detail={step.detail} title={toolWords(step.tool, step.title)} />}
         </div>
       )}
@@ -369,7 +369,7 @@ export function Prose({ text }: { text: string }) {
           const code = p.replace(/^```[^\n]*\n?/, '').replace(/```$/, '').replace(/\n$/, '');
           return (
             <div key={i} className="group/code relative">
-              <pre className="overflow-x-auto rounded-[14px] bg-sunken px-3.5 py-3 font-mono text-[12.5px] leading-relaxed text-ink-2">{code}</pre>
+              <pre className="overflow-x-auto rounded-control bg-sunken px-3.5 py-3 font-mono text-[12.5px] leading-relaxed text-ink-2">{code}</pre>
               <CopyButton text={code} className="absolute right-1.5 top-1.5 bg-surface/80 opacity-0 group-hover/code:opacity-100 focus-visible:opacity-100" />
             </div>
           );

@@ -64,7 +64,7 @@ export function BudgetAlertModal({ open, onClose, account, currency = 'USD', spe
           </div>
           {ok && <p className="mt-1.5 text-[12.5px] text-muted tabular">{at.map((p) => (google ? String(Math.round(n * p) / 100) : money((n * p) / 100, currency))).join(' · ')}</p>}
         </fieldset>
-        {google ? <p className="rounded-[14px] bg-raised px-3 py-2.5 text-[12.5px] text-ink-2">Google emails your billing account’s admins.</p> : (
+        {google ? <p className="rounded-control bg-raised px-3 py-2.5 text-[12.5px] text-ink-2">Google emails your billing account’s admins.</p> : (
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium">Send the emails to</span>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you (leave empty)" autoComplete="email" />
@@ -91,7 +91,7 @@ export function ExportSteps({ accountId, steps, link, onFound }: { accountId: st
     else { setLeft(true); toast('info', 'Not there yet', 'Google can take up to a day to create it.'); }
   };
   return (
-    <div className="rounded-[16px] border border-dashed border-line-strong p-3.5">
+    <div className="rounded-tile border border-dashed border-line-strong p-3.5">
       <p className="text-[13px] font-medium text-ink">See Google spending here</p>
       <p className="mt-0.5 text-[12.5px] text-muted">Google only shares it through a billing export, which you switch on once:</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] text-ink-2">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
@@ -164,7 +164,7 @@ export function SpendByDay({ accountId }: { accountId: string }) {
 
 function SpikeLine({ s, onPlan }: { s: Spend; onPlan: () => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[16px] bg-bad/8 px-3.5 py-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-tile bg-bad/8 px-3.5 py-3">
       <Flame size={16} className="shrink-0 text-bad" aria-hidden />
       <p className="min-w-0 flex-1 basis-[200px] text-[13px] text-ink">
         {s.spike?.spike ? <><b className="font-semibold">Spending jumped</b>: about {money(s.spike.worst, s.currency)} a day against {money(s.spike.normal, s.currency)} usually.</>
@@ -187,7 +187,7 @@ export function SpikeBanner({ accountId }: { accountId: string }) {
   if (!hit) return null;
   return (
     <>
-      <div className="animate-rise flex flex-wrap items-center gap-3 rounded-[16px] bg-bad/8 px-3.5 py-3">
+      <div className="animate-rise flex flex-wrap items-center gap-3 rounded-tile bg-bad/8 px-3.5 py-3">
         <Flame size={16} className="shrink-0 text-bad" aria-hidden />
         <p className="min-w-0 flex-1 basis-[200px] text-[13px] text-ink">{tidy(hit.message.replace(/ Unit7 has a plan.*$/, ''))}</p>
         <Button size="sm" variant="dark" icon={<OctagonPause size={14} />} onClick={() => setPlan(true)}>Stop the runaway thing</Button>
@@ -224,7 +224,7 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
     <Modal open={open} onClose={onClose} title={s ? `Stop the runaway thing on ${s.account}` : 'Stop the runaway thing'} size="lg">
       <div className="space-y-4">
         {!s && !err && <div className="space-y-3" aria-busy="true" aria-label="Working out what’s running away"><span className="skeleton block h-7 w-2/3" /><span className="skeleton block h-28" /></div>}
-        {err && <p role="alert" className="rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{tidy(err)}</p>}
+        {err && <p role="alert" className="rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2">{tidy(err)}</p>}
         {s && state.done ? (
           <div className="space-y-3">
             {state.done.stopped.map((x) => <p key={x.name} className="flex items-center gap-2 text-[13.5px]"><Check size={15} className="text-ok" aria-hidden />{x.name} stopped</p>)}
@@ -242,7 +242,7 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
             {s.culprits.length > 0 && (
               <div>
                 <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-faint">What rose the most</p>
-                <ul className="divide-y divide-line rounded-[16px] border border-line">{s.culprits.map((c) => (
+                <ul className="divide-y divide-line rounded-tile border border-line">{s.culprits.map((c) => (
                   <li key={c.name} className="flex items-center gap-3 px-3.5 py-2.5 text-[13px]"><span className="min-w-0 flex-1 truncate">{c.name}</span>
                     <span className="tabular text-muted">{money(c.normal, s.currency)} → <b className="font-semibold text-ink">{money(c.latest, s.currency)}</b> a day</span></li>
                 ))}</ul>
@@ -253,14 +253,14 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
                 <legend className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-faint">The safest stop for each</legend>
                 <ul className="space-y-2">{s.steps.map((x) => (
                   <li key={x.id}>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-[16px] border border-line p-3 transition hover:bg-raised/60">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-tile border border-line p-3 transition hover:bg-raised/60">
                       <input type="checkbox" checked={pick.has(x.id)} onChange={(e) => setPick((p) => { const n = new Set(p); if (e.target.checked) n.add(x.id); else n.delete(x.id); return n; })} className="mt-0.5 size-4 accent-[var(--bad-solid)]" />
                       <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-medium">{x.what}: {x.name}</span><span className="mt-0.5 block text-[12.5px] text-muted">{x.note}</span></span>
                     </label>
                   </li>
                 ))}</ul>
               </fieldset>
-            ) : <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">Unit7 found nothing it can stop safely here.</p>}
+            ) : <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">Unit7 found nothing it can stop safely here.</p>}
             {s.explain.length > 0 && <ul className="space-y-1">{s.explain.map((x) => <li key={x.name} className="text-[12.5px] text-muted"><b className="font-medium text-ink-2">{x.name}</b>: {x.why}</li>)}</ul>}
             {s.steps.length > 0 && (
               <form onSubmit={(e) => e.preventDefault()} className="space-y-3 border-t border-line pt-4">
@@ -268,7 +268,7 @@ export function StopPlanModal({ open, onClose, accountId, initial }: { open: boo
                   <span className="mb-1.5 block text-[13px] font-medium">Type <span className="font-semibold">{s.account}</span> to confirm</span>
                   <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={s.account} autoComplete="off" spellCheck={false} />
                 </label>
-                {state.error && <p role="alert" className="flex gap-2 rounded-[16px] bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{tidy(state.error)}</p>}
+                {state.error && <p role="alert" className="flex gap-2 rounded-tile bg-bad/8 px-4 py-3 text-[13px] text-ink-2"><X size={15} className="mt-0.5 shrink-0 text-bad" />{tidy(state.error)}</p>}
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <Button type="button" variant="ghost" onClick={onClose}>Not now</Button>
                   <HoldButton icon={state.busy ? <Loader2 size={14} className="animate-spin" /> : <OctagonPause size={14} />} disabled={!ready} onConfirm={go}>{`Stop ${pick.size} thing${pick.size === 1 ? '' : 's'}`}</HoldButton>

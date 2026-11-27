@@ -2,16 +2,18 @@
 // recommended one first. A click runs the tool as the person, or sends the sentence as the person's reply. When the
 // step failed because something isn't set up yet, "Set it up" opens that setup right here as its own step (connect
 // the account, phone alerts, Coolify; the server and domain pop-ups), and once it's done "Continue" carries the task on.
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { ArrowUpRight, Check, Plus, X } from 'lucide-react';
 import { Button, IconCircle, cx } from '../../ui';
 import { navigate } from '../../lib/router';
 import { continueText, pick, setupHref, setupTitle, stepChoices, type Choice, type Setup } from '../../lib/choices';
 import { Choices } from '../choices';
 import { sendAsk } from '../Agent';
-import { ConnectInline } from '../Connections';
-import { ConnectServer } from '../Servers';
-import { ConnectFlow } from '../servers/CoolifyTile';
+// The set-up forms a chat step can open (connect an account, a server, Coolify) live in the big Connections and Servers
+// pages. They load when one is opened, so the first screen (the chat) doesn't carry those pages.
+const ConnectInline = lazy(() => import('../Connections').then((m) => ({ default: m.ConnectInline })));
+const ConnectServer = lazy(() => import('../Servers').then((m) => ({ default: m.ConnectServer })));
+const ConnectFlow = lazy(() => import('../servers/CoolifyTile').then((m) => ({ default: m.ConnectFlow })));
 import { DomainLaunch } from '../flow/DomainLaunch';
 import type { ToolStep } from './types';
 
@@ -66,13 +68,13 @@ export function SetupStep({ setup, onDone, onCancel }: { setup: Setup; onDone: (
     </div>
   );
   return (
-    <section aria-label={setupTitle(setup)} className="animate-rise rounded-[20px] border border-blue/25 bg-surface p-4 ring-4 ring-blue-soft/60">
+    <section aria-label={setupTitle(setup)} className="animate-rise rounded-card border border-blue/25 bg-surface p-4 ring-4 ring-blue-soft/60">
       <header className="mb-3 flex items-center gap-3">
         <IconCircle tone="blue" size={32}><Plus size={15} /></IconCircle>
         <p className="min-w-0 flex-1 text-[14px] font-semibold tracking-[-0.01em] text-ink">Set it up <span className="font-normal text-muted">· {setupTitle(setup)}</span></p>
         <button type="button" onClick={onCancel} aria-label="Not now" className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-ink"><X size={15} /></button>
       </header>
-      {body}
+      <Suspense fallback={<p role="status" className="text-[13px] text-muted">Opening…</p>}>{body}</Suspense>
     </section>
   );
 }

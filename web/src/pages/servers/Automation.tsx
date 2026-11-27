@@ -56,7 +56,7 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
     <Modal open={open} onClose={close} size="sm" title={done ? 'Unit7 can sign in now' : 'Use the root password once'}>
       {done ? (
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-[18px] bg-ok/[0.07] p-4">
+          <div className="flex items-start gap-3 rounded-tile bg-ok/[0.07] p-4">
             <StatusMark state="ok" size={34} solid label="Done" className="shrink-0" />
             <p className="min-w-0 text-[13.5px] text-ink">Unit7’s key works on {name}. <span className="font-medium">The password is forgotten:</span> it wasn’t saved anywhere.</p>
           </div>
@@ -66,7 +66,7 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
             {done.note && <li className="flex gap-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-warn" aria-hidden />{done.note}</li>}
           </ul>
           {done.suggest && !hardened && (
-            <div className="rounded-[18px] border border-line p-4">
+            <div className="rounded-tile border border-line p-4">
               <p className="text-[13.5px] font-medium">Next: turn password sign-in off</p>
               <p className="mt-0.5 text-[12.5px] text-muted">Bots try passwords all day; they can’t guess a key. You keep getting in with this Mac’s key.</p>
               <Button className="mt-3" size="sm" variant="primary" icon={<Lock size={13} />} onClick={async () => { if (await act(done.suggest!.tool, done.suggest!.input, { success: 'Passwords are off. Keys still work.' })) setHardened(true); }}>{done.suggest.label}</Button>
@@ -76,15 +76,15 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
         </div>
       ) : (
         <form className="space-y-4" onSubmit={submit} autoComplete="on">
-          {idErr ? <p role="alert" className="rounded-[14px] bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2">{tidy(idErr)}</p>
-            : !id ? <div aria-busy="true"><Skeleton className="h-[86px] rounded-[18px]" /><p className="sr-only">Reading the server’s identity…</p></div>
+          {idErr ? <p role="alert" className="rounded-control bg-bad/8 px-3.5 py-2.5 text-[13px] text-ink-2">{tidy(idErr)}</p>
+            : !id ? <div aria-busy="true"><Skeleton className="h-[86px] rounded-tile" /><p className="sr-only">Reading the server’s identity…</p></div>
             : id.known === 'changed' ? (
-              <div role="alert" className="flex items-start gap-3 rounded-[18px] bg-bad/8 p-4 text-[13px] text-ink-2">
+              <div role="alert" className="flex items-start gap-3 rounded-tile bg-bad/8 p-4 text-[13px] text-ink-2">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-bad" aria-hidden />
                 <p>This server shows a different identity (<span className="break-all font-mono text-[12px] text-ink">{id.fingerprint}</span>) from the one Unit7 knows. Don’t type a password here. If you rebuilt it, trust the new identity in its health check first.</p>
               </div>
             ) : (
-              <div className="rounded-[18px] bg-raised p-4">
+              <div className="rounded-tile bg-raised p-4">
                 <p className="flex items-center gap-2 text-[13px] text-ink-2"><Fingerprint size={15} className="shrink-0 text-blue-text" aria-hidden />You’re connecting to a server whose fingerprint is</p>
                 <p className="mt-1.5 break-all font-mono text-[12.5px] font-medium text-ink">{id.fingerprint}</p>
                 <p className="mt-1.5 text-[12px] text-muted">{id.known === 'pinned' ? 'The same one Unit7 trusted before.' : `First time Unit7 sees ${id.host}. Your provider’s console shows the same fingerprint if you want to compare.`}</p>
@@ -95,7 +95,7 @@ export function FirstKeyModal({ open, serverId, name, onClose, onDone }: { open:
           </Field>
           {/* tells a password manager whose password this is, so it never fills in your Unit7 password here */}
           <input type="text" name="username" autoComplete="username" value={id ? `${id.user}@${id.host}` : ''} readOnly tabIndex={-1} aria-hidden className="sr-only" />
-          {err && <p role="alert" className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2">{tidy(err)}</p>}
+          {err && <p role="alert" className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[13px] text-ink-2">{tidy(err)}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
             <Button variant="primary" loading={busy} disabled={!id || id.known === 'changed' || !pw}>Add Unit7’s key</Button>
@@ -201,12 +201,12 @@ export function RebootWindowCard({ serverId, name, className }: { serverId: stri
             <Field label="Starts at" hint="The server’s own clock"><Input type="time" required value={start} onChange={(e) => setStart(e.target.value)} /></Field>
             <Field label="For"><Select className="flex w-full [&>select]:w-full" value={minutes} onChange={setMinutes} options={LENGTHS} /></Field>
           </div>
-          {v.coolify && <p className="rounded-[14px] bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">Coolify runs here: its apps restart too, and come back by themselves.</p>}
+          {v.coolify && <p className="rounded-control bg-warn/10 px-3.5 py-2.5 text-[12.5px] text-ink-2">Coolify runs here: its apps restart too, and come back by themselves.</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button><Button variant="primary" loading={busy} disabled={!days.length || !start}>Save</Button></div>
         </form>
       ) : v.window ? (
         <div className="mt-4 space-y-3">
-          <div className="rounded-[18px] bg-raised p-4">
+          <div className="rounded-tile bg-raised p-4">
             <p className="text-[15px] font-semibold tracking-[-0.01em]">{v.words}</p>
             <p className="mt-0.5 text-[12.5px] text-muted">{v.inside ? 'The window is open now.' : v.next ? `Next: ${when(v.next)}` : ''}{v.clockKnown === false ? ' (Unit7 reads the server’s clock when it next answers.)' : ''}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">

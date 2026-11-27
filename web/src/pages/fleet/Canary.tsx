@@ -67,7 +67,7 @@ export function CanaryPanel({ f, onChange, className }: { f: Fleet; onChange: ()
   if (!live) {
     if (Date.now() - Date.parse(c.finishedAt ?? c.startedAt) > 86400_000) return null;
     return (
-      <p className={cx('flex items-center gap-2 rounded-[16px] bg-raised/70 px-3.5 py-2.5 text-[12.5px] text-ink-2', className)}>
+      <p className={cx('flex items-center gap-2 rounded-tile bg-raised/70 px-3.5 py-2.5 text-[12.5px] text-ink-2', className)}>
         <StatusMark state={STATUS[c.status].mark} size={16} label={STATUS[c.status].word} />
         <span className="min-w-0 flex-1"><span className="font-medium text-ink">v{c.version ?? '?'} {c.status === 'done' ? 'took over' : c.status === 'rolled_back' ? 'was rolled back' : 'didn’t start'}.</span> {c.words}</span>
       </p>
@@ -76,7 +76,7 @@ export function CanaryPanel({ f, onChange, className }: { f: Fleet; onChange: ()
   const ctl = (action: 'promote' | 'hold' | 'resume' | 'rollback') => act('fleet.canary_control', { serviceId: f.serviceId, action },
     { success: action === 'promote' ? 'The new version takes every visitor' : action === 'hold' ? 'Held at this share' : action === 'resume' ? 'Carrying on' : 'Every visitor is on the old version again', undo: false }).then(onChange);
   return (
-    <section aria-label="New version on some visitors" className={cx('rounded-[20px] border border-blue/25 bg-blue-soft/40 p-4', className)}>
+    <section aria-label="New version on some visitors" className={cx('rounded-card border border-blue/25 bg-blue-soft/40 p-4', className)}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusMark state={STATUS[c.status].mark} size={18} label={STATUS[c.status].word} />
         <h3 className="text-[14px] font-semibold text-ink">Trying v{c.version ?? '…'} on {c.share}% of visitors</h3>

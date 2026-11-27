@@ -48,7 +48,7 @@ export function GetStarted({ s }: { s: NonNullable<ReturnType<typeof useSetup>> 
       action: <>
         <AskButton size="md" variant="primary" className="w-full" label="Deploy my app" prompt="Deploy my app and give me the link" />
         <p className="mb-1.5 mt-3 text-[12.5px] text-muted">Or in Claude Code, inside your project folder:</p>
-        <div className="flex items-center gap-2 rounded-[14px] bg-raised py-2 pl-3.5 pr-1.5">
+        <div className="flex items-center gap-2 rounded-control bg-raised py-2 pl-3.5 pr-1.5">
           <code className="flex-1 font-mono text-[13px] text-ink">/unit7 deploy this folder</code><CopyButton text="/unit7 deploy this folder" />
         </div>
       </>,
@@ -100,7 +100,7 @@ export function GetStarted({ s }: { s: NonNullable<ReturnType<typeof useSetup>> 
 
 function Step({ n, done, current, title, body, children }: { n: number; done: boolean; current: boolean; title: string; body: string; children: React.ReactNode }) {
   return (
-    <div className={cx('flex flex-col rounded-[24px] border bg-surface p-6 shadow-soft transition', current ? 'border-ink/25 ring-4 ring-ink/[0.04]' : 'border-line')}>
+    <div className={cx('flex flex-col rounded-card border bg-surface p-6 shadow-soft transition', current ? 'border-ink/25 ring-4 ring-ink/[0.04]' : 'border-line')}>
       <div className="flex items-center gap-3">
         <IconCircle size={36} tone={done ? 'lime' : current ? 'dark' : 'neutral'}>{done ? <Check size={17} strokeWidth={3} /> : <span className="text-[14px] font-semibold">{n}</span>}</IconCircle>
         <h3 className="text-[16.5px] font-medium tracking-[-0.015em]">{title}</h3>

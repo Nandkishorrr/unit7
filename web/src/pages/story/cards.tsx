@@ -23,7 +23,7 @@ export function TimelineChatCard({ input, output: o }: { input: any; output: Tim
     <Frame icon={<History size={16} />} tone={h?.state === 'failing' ? 'bad' : 'soft'} title={o.mode === 'since-healthy' ? 'Since it last worked' : 'What changed'} count={o.items.length}
       sub={`${o.scope.label}${o.mode === 'since-healthy' && h?.healthyAt ? ` · after ${hhmm(h.healthyAt)}` : ''}`} href={hrefOf(input)} hrefLabel="Open the whole timeline">
       {h?.state === 'failing' && h.failingSince && (
-        <p className="mb-2.5 flex items-start gap-2 rounded-[14px] bg-bad/[0.07] px-3 py-2 text-[12.5px]"><AlertTriangle size={14} className="mt-0.5 shrink-0 text-bad" />Not working since {hhmm(h.failingSince)}{h.what ? `: ${rawWords(h.what)}` : ''}.</p>
+        <p className="mb-2.5 flex items-start gap-2 rounded-control bg-bad/[0.07] px-3 py-2 text-[12.5px]"><AlertTriangle size={14} className="mt-0.5 shrink-0 text-bad" />Not working since {hhmm(h.failingSince)}{h.what ? `: ${rawWords(h.what)}` : ''}.</p>
       )}
       {h?.state === 'ok' && !h.failingSince && <p className="mb-2.5 flex items-center gap-2 text-[12.5px] text-muted"><CheckCircle2 size={14} className="text-ok" />Everything works; nothing failed lately.</p>}
       {culprit && <ul className="mb-1.5"><Line it={strip(culprit)} compact onOpen={setOpen} onUndo={undo} /></ul>}

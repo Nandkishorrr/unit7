@@ -102,7 +102,7 @@ export function TrendChart({ points, band = [], marks = [], fmt, range, height =
     <div ref={box} className="relative w-full min-w-0 select-none">
       {width > 0 && (
         <svg width={W} height={height} role="img" aria-label={label} tabIndex={0} onKeyDown={keys} onPointerMove={pick} onPointerLeave={() => setHover(null)} onBlur={() => setHover(null)}
-          className="block touch-pan-y rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-blue/50">
+          className="block touch-pan-y rounded-control outline-none focus-visible:ring-2 focus-visible:ring-blue/50">
           {yt.map((v) => (
             <g key={v}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth={1} />
@@ -141,7 +141,7 @@ export function TrendChart({ points, band = [], marks = [], fmt, range, height =
       )}
       {!width && <div style={{ height }} />}
       {h && (
-        <div role="status" className="pointer-events-none absolute top-1 z-10 w-[180px] rounded-[14px] border border-line bg-surface px-3 py-2 text-[12px] shadow-lg animate-pop" style={{ left: tipLeft }}>
+        <div role="status" className="pointer-events-none absolute top-1 z-10 w-[180px] rounded-control border border-line bg-surface px-3 py-2 text-[12px] shadow-lg animate-pop" style={{ left: tipLeft }}>
           <p className="text-muted">{day ? new Date(h.at).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : when(h.at)}</p>
           <p className="mt-0.5 text-[14px] font-semibold tabular-nums text-ink">{h.v == null && bars ? 'No check' : fmt(h.v)}{bars?.valueLabel && h.v != null && <span className="text-[12px] font-normal text-muted"> {bars.valueLabel}</span>}</p>
           {bars?.part && h.v != null && <p className="flex items-center gap-1.5 text-ink-2"><span className="size-2 rounded-[2px]" style={{ background: bars.partColor ?? 'var(--bad)' }} />{fmt(bars.part[hover!] ?? 0)} {bars.partLabel}</p>}
@@ -161,7 +161,7 @@ export function TrendsView({ data, range, onRange, compact, initialScope }: { da
   const [metric, setMetric] = useState<Metric>(first?.metric === 'mem' || first?.metric === 'restarts' ? 'mem' : first?.metric === 'net' ? 'net' : 'cpu');
   const [scope, setScope] = useState(initialScope ?? (first?.scope && data.series.some((s) => s.scope === first.scope) ? first.scope : 'server'));
   const s = data.series.find((x) => x.scope === scope) ?? data.series[0];
-  if (!s) return <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-muted">{tidy(data.next ?? 'No usage history yet.')}</p>;
+  if (!s) return <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-muted">{tidy(data.next ?? 'No usage history yet.')}</p>;
   const m = METRIC[metric];
   const pts = s.points.map((p) => ({ at: p.at, v: p[metric] }));
   const last = [...pts].reverse().find((p) => p.v != null);

@@ -41,7 +41,7 @@ function Advanced({ label = 'Advanced', children }: { label?: string; children: 
   );
 }
 const Code = ({ children }: { children: ReactNode }) => (
-  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-[12px] bg-sunken p-3 font-mono text-[11.5px] leading-relaxed text-ink-2">{children}</pre>
+  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-control bg-sunken p-3 font-mono text-[11.5px] leading-relaxed text-ink-2">{children}</pre>
 );
 
 export function TestStep({ tests, className }: { tests: TestResult; className?: string }) {
@@ -57,7 +57,7 @@ export function TestStep({ tests, className }: { tests: TestResult; className?: 
 function Change({ c }: { c: DbChange }) {
   const [word, tone] = LEVEL_WORD[c.level];
   return (
-    <li className="min-w-0 rounded-[14px] bg-surface p-3 ring-1 ring-inset ring-line">
+    <li className="min-w-0 rounded-control bg-surface p-3 ring-1 ring-inset ring-line">
       <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-ink">{c.title}<Badge tone={tone}>{word}</Badge></p>
       <p className="mt-1 text-[13px] text-ink-2">{c.why}</p>
       <div className="flex flex-wrap items-start gap-x-4">
@@ -108,7 +108,7 @@ export function ReleaseChecks({ serviceId, safety, className }: { serviceId: str
   const go = async (input: Record<string, unknown>, success: string) => { setBusy(true); await act('deployment.create', { serviceId, ...input }, { success }); setBusy(false); };
   const hold = 'bg-ink text-bg hover:brightness-110';
   return (
-    <section aria-label={`Checks on v${safety.number ?? ''}`} className={cx('rounded-[18px] p-4 animate-rise', stopped ? 'bg-warn/8 ring-1 ring-inset ring-warn/30' : 'bg-raised', className)}>
+    <section aria-label={`Checks on v${safety.number ?? ''}`} className={cx('rounded-tile p-4 animate-rise', stopped ? 'bg-warn/8 ring-1 ring-inset ring-warn/30' : 'bg-raised', className)}>
       <p className="text-[12.5px] font-medium text-ink-2">{stopped ? `v${safety.number} stopped before anything changed` : `Checks on v${safety.number}`}</p>
       <div className="divide-y divide-line">
         {tests && <Row icon={<FlaskConical size={14} />} title="Test"><TestStep tests={tests} /></Row>}

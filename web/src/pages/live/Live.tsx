@@ -167,7 +167,7 @@ function Looking({ repo }: { repo: boolean }) {
   return (
     <div aria-busy="true" className="space-y-2.5">
       <p className="text-[13px] text-muted" aria-live="polite">{repo ? 'Reading your repo…' : 'Reading your site…'}</p>
-      <Skeleton className="h-[74px] rounded-[18px]" /><Skeleton className="h-[74px] rounded-[18px]" />
+      <Skeleton className="h-[74px] rounded-tile" /><Skeleton className="h-[74px] rounded-tile" />
     </div>
   );
 }
@@ -197,7 +197,7 @@ function MoneyBadge({ m }: { m?: Money }) {
 function GuideCard({ s, found }: { s: State; found: Found }) {
   const name = s.source!.name, g = s.guide, unknown = found.site.stack === 'unknown';
   return (
-    <div className="rounded-[18px] bg-raised/60 p-3.5" aria-live="polite">
+    <div className="rounded-tile bg-raised/60 p-3.5" aria-live="polite">
       <p className="text-[13px] font-semibold text-ink">{g?.ai ? 'AI’s plan for your project' : 'Your project'}</p>
       <p className="mt-1 text-[13px] leading-snug text-ink-2">{g ? g.what ?? `${stackWords(found.site.stack)}, with ${found.site.files} files.` : 'AI is reading about your project…'}</p>
       {g?.advice && <p className="mt-1 text-[13px] leading-snug text-ink-2">{g.advice}</p>}
@@ -233,7 +233,7 @@ function Extras({ s, found }: { s: State; found: Found }) {
     </div>
   );
   return (
-    <details className="rounded-[18px] border border-line p-3.5">
+    <details className="rounded-tile border border-line p-3.5">
       <summary className="cursor-pointer text-[13.5px] font-medium text-ink">What else your site may want</summary>
       <div className="mt-3 space-y-3">
         {row('Send email from your site', EMAIL)}
@@ -253,7 +253,7 @@ function Where({ s, found, place, wanted }: { s: State; found: Found; place?: Pl
   return (
     <div className="space-y-3">
       {found.keysFound && (
-        <div className={cx('flex items-start gap-2.5 rounded-[16px] p-3.5 text-[13px]', found.publishRefused ? 'bg-bad/8 text-bad' : 'bg-[#f59e0b]/12 text-ink-2')} role="alert">
+        <div className={cx('flex items-start gap-2.5 rounded-tile p-3.5 text-[13px]', found.publishRefused ? 'bg-bad/8 text-bad' : 'bg-warn-solid/12 text-ink-2')} role="alert">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
           <p className="min-w-0 [overflow-wrap:anywhere]">{found.publishRefused
             ? <><b className="font-semibold">Stopped: these files would put secret keys on the internet.</b> {found.keysFound}. Take the keys out, then bring the site back here.</>
@@ -270,7 +270,7 @@ function Where({ s, found, place, wanted }: { s: State; found: Found; place?: Pl
             const on = !!place && placeId(p) === placeId(place);
             return (
               <button key={placeId(p)} type="button" role="radio" aria-checked={on} disabled={!p.ok} onClick={() => patch({ pick: placeId(p) })}
-                className={cx('flex min-h-[74px] w-full items-center gap-3 rounded-[18px] border p-3 text-left outline-none transition-[border,background] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft',
+                className={cx('flex min-h-[74px] w-full items-center gap-3 rounded-tile border p-3 text-left outline-none transition-[border,background] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft',
                   on ? 'border-blue bg-blue-soft/70 shadow-[inset_0_0_0_1px_var(--blue)]' : p.ok ? 'border-line bg-surface hover:border-line-strong hover:bg-raised/70' : 'cursor-not-allowed border-line bg-raised/50')}>
                 <LogoTile id={p.to} size={42} className={cx(!p.ok && 'opacity-50 grayscale')} />
                 <span className="min-w-0 flex-1">
@@ -294,7 +294,7 @@ function Where({ s, found, place, wanted }: { s: State; found: Found; place?: Pl
         <p className="text-[13px] font-medium text-ink">You could also connect</p>
         <ul className="space-y-2" aria-label="Hosts you could connect">
           {can.map((h) => (
-            <li key={h.to} className={cx('flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] border border-dashed border-line-strong p-3', h.to === wanted && !best && 'border-blue')}>
+            <li key={h.to} className={cx('flex flex-wrap items-center gap-x-3 gap-y-2 rounded-tile border border-dashed border-line-strong p-3', h.to === wanted && !best && 'border-blue')}>
               <LogoTile id={h.to} size={42} />
               <span className="min-w-0 flex-1 basis-[200px]">
                 <span className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium text-ink">{h.name}<MoneyBadge m={h.money} /></span>
@@ -329,7 +329,7 @@ function Yours({ s, place }: { s: State; place: Place }) {
         </Field>
         {site.home && (
           <Field label="Home page" hint="There’s no index.html, so this page opens first. Your code isn’t changed.">
-            <select className="h-10 w-full rounded-[12px] border border-line bg-surface px-3 text-[14px] text-ink" value={s.home ?? site.home} onChange={(e) => patch({ home: e.target.value })}>
+            <select className="h-10 w-full rounded-control border border-line bg-surface px-3 text-[14px] text-ink" value={s.home ?? site.home} onChange={(e) => patch({ home: e.target.value })}>
               {site.pages?.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </Field>
@@ -400,7 +400,7 @@ function Sizes({ s, place, sizes }: { s: State; place: Place; sizes: Size[] }) {
           const here = z.id === on?.id;
           return (
             <button key={z.id} type="button" role="radio" aria-checked={here} onClick={() => patch({ size: z.id })}
-              className={cx('flex w-full items-center gap-2.5 rounded-[16px] border p-3 text-left outline-none transition-[border,background] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft', here ? 'border-blue bg-blue-soft/70 shadow-[inset_0_0_0_1px_var(--blue)]' : 'border-line bg-surface hover:border-line-strong hover:bg-raised/70')}>
+              className={cx('flex w-full items-center gap-2.5 rounded-tile border p-3 text-left outline-none transition-[border,background] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft', here ? 'border-blue bg-blue-soft/70 shadow-[inset_0_0_0_1px_var(--blue)]' : 'border-line bg-surface hover:border-line-strong hover:bg-raised/70')}>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13.5px] font-medium text-ink">{z.label}</span>
                 {!oneprice && <span className="block text-[12.5px] text-muted">{z.price}</span>}
@@ -417,7 +417,7 @@ function Sizes({ s, place, sizes }: { s: State; place: Place; sizes: Size[] }) {
 function Build({ s, site }: { s: State; site: Site }) {
   const set = (k: keyof Tune, v: string) => patch({ tune: { ...s.tune, [k]: v } });
   return (
-    <details className="rounded-[16px] border border-line p-3.5">
+    <details className="rounded-tile border border-line p-3.5">
       <summary className="cursor-pointer text-[13.5px] font-medium text-ink-2 outline-none focus-visible:underline">How it builds</summary>
       <p className="mt-2 text-[13px] text-muted">Unit7 worked this out from your code. Change a line only if the build needs it.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -582,7 +582,7 @@ function Stopped({ s, run, failed }: { s: State; run: Run; failed: Exclude<ToolR
           <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{failed.status === 'approval_required' ? 'Waiting for your OK' : run.plans ? 'Which plan?' : run.proof ? 'Show it’s your domain' : taken ? 'That name is taken' : `${String(run.input.name)} didn’t go live`}</h2>
           {asking ? <p className="mt-1 text-[13.5px] text-ink-2 [overflow-wrap:anywhere]">{said(failed)}</p>
             : <ErrorLine text={said(failed)} detail={failed.status === 'error' ? failed.error.logTail : undefined} title="What the host said" className="mt-1 text-[13.5px]" />}
-          {run.proof && <p className="mt-2 flex items-center gap-1.5 rounded-[14px] bg-raised px-3 py-1.5"><code className="min-w-0 flex-1 text-[12.5px] text-ink [overflow-wrap:anywhere]">{run.proof}</code><CopyButton text={run.proof} /></p>}
+          {run.proof && <p className="mt-2 flex items-center gap-1.5 rounded-control bg-raised px-3 py-1.5"><code className="min-w-0 flex-1 text-[12.5px] text-ink [overflow-wrap:anywhere]">{run.proof}</code><CopyButton text={run.proof} /></p>}
         </div>
       </div>
       {!!run.lines.length && <ul className="space-y-1 border-t border-line pt-3 text-[12.5px] text-muted">{run.lines.slice(-4).map((l, i) => <li key={i} className="[overflow-wrap:anywhere]">{l}</li>)}</ul>}

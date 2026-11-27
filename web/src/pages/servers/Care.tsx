@@ -9,7 +9,7 @@ import { act, Badge, Button, Card, CardHeader, Dialog, Field, HoldButton, Input,
 import { useTool } from '../care/data';
 
 const failed = (r: Awaited<ReturnType<typeof runTool>>) => tidy(r.status === 'error' ? r.error.message : r.status === 'denied' ? r.why : 'That didn’t work.');
-const Note = ({ children }: { children: ReactNode }) => <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">{children}</p>;
+const Note = ({ children }: { children: ReactNode }) => <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">{children}</p>;
 
 // --- who can sign in -------------------------------------------------------------------------------------------------------
 interface Keys { server: string; accounts: { user: string; canSignIn: boolean; keys: { fingerprint: string; type: string; comment: string; unit7: boolean; limited?: string }[] }[] }

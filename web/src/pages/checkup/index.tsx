@@ -244,7 +244,7 @@ export function CheckupPage() {
               {c.since && (c.since.fixed.length + c.since.fresh.length > 0) && <span>Since last time: {c.since.fixed.length} fixed · {c.since.fresh.length} new · {c.since.same} the same</span>}
             </p>
           </div>
-          {c.blindHours >= 1 && <p className="mt-3 flex items-center gap-2 rounded-[12px] bg-raised px-3 py-2 text-[13px] text-ink-2"><EyeOff size={15} aria-hidden className="shrink-0" />Unit7 wasn’t watching for {c.blindHours} hours this week, usually because this computer was asleep.</p>}
+          {c.blindHours >= 1 && <p className="mt-3 flex items-center gap-2 rounded-control bg-raised px-3 py-2 text-[13px] text-ink-2"><EyeOff size={15} aria-hidden className="shrink-0" />Unit7 wasn’t watching for {c.blindHours} hours this week, usually because this computer was asleep.</p>}
           <Verdicts c={c} />
           <CheckedRow c={c} />
           {c.done.length > 0 && (

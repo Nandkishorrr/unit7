@@ -64,7 +64,7 @@ function Passport({ serverId, project, name }: { serverId: string; project: stri
       <Button size="sm" variant="secondary" icon={<ScrollText size={13} />} onClick={open}>Passport</Button>
       {text !== undefined && <Modal open onClose={() => setText(undefined)} title={`${name}’s passport`} size="lg">
         <p className="text-[13px] text-muted">One page for a new developer or your AI. It holds no secrets: settings appear by name only.</p>
-        <pre className="mt-3 max-h-[440px] overflow-auto whitespace-pre-wrap rounded-[14px] bg-sunken px-3.5 py-3 text-[12.5px] leading-[1.55] text-ink-2">{text}</pre>
+        <pre className="mt-3 max-h-[440px] overflow-auto whitespace-pre-wrap rounded-control bg-sunken px-3.5 py-3 text-[12.5px] leading-[1.55] text-ink-2">{text}</pre>
         <div className="mt-3 flex justify-end"><Button variant="primary" onClick={() => { void navigator.clipboard.writeText(text); toast('ok', 'Copied'); }}>Copy</Button></div>
       </Modal>}
     </>
@@ -103,7 +103,7 @@ function Body({ x, c, onClose, human, onConnect, sizes, section, projectHref, li
       <Settings key={`s${res.id}`} x={x} p={res} human={human} connected={connected} onConnect={() => { onClose(); onConnect(); }} />
       {connected ? <Logs key={`l${res.id}`} x={x} p={res} human={human} /> : (
         <Section id="logs" title="Logs" icon={<ScrollText size={14} />}>
-          <p className="rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">Connect Coolify and its logs show here, with search. <button type="button" onClick={() => { onClose(); onConnect(); }} className="font-medium text-blue-text hover:underline">Connect Coolify</button></p>
+          <p className="rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">Connect Coolify and its logs show here, with search. <button type="button" onClick={() => { onClose(); onConnect(); }} className="font-medium text-blue-text hover:underline">Connect Coolify</button></p>
         </Section>
       )}
       {connected && coolifyKind(res) === 'application' && <Deploys key={`d${res.id}`} x={x} p={res} human={human} />}
@@ -142,7 +142,7 @@ function Body({ x, c, onClose, human, onConnect, sizes, section, projectHref, li
       <div className={cx('grid gap-7', right && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8')}>
         <div className="min-w-0 space-y-7">
           <Section id="parts" title="What’s in it" icon={<Layers size={14} />}>
-            <ul className="divide-y divide-line rounded-[18px] border border-line">
+            <ul className="divide-y divide-line rounded-tile border border-line">
               {things.map((p) => <PartRow key={p.id} p={p} size={sizes?.[p.id]} x={x} />)}
             </ul>
           </Section>
@@ -161,7 +161,7 @@ function Body({ x, c, onClose, human, onConnect, sizes, section, projectHref, li
 
           {(git || folder) && (
             <Section id="source" title="Where the code comes from" icon={<GitBranch size={14} />}>
-              <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 rounded-[18px] bg-raised px-4 py-3 text-[13px]">
+              <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 rounded-tile bg-raised px-4 py-3 text-[13px]">
                 {git && <><dt className="text-muted">Repository</dt><dd className="flex min-w-0 items-center gap-1.5"><BrandLogo id={/gitlab/.test(git.repo) ? 'gitlab' : 'github'} size={14} /><span className="truncate font-medium">{git.repo}</span></dd></>}
                 {git?.branch && <><dt className="text-muted">Branch</dt><dd className="font-mono text-[12.5px]">{git.branch}</dd></>}
                 {git?.last && <><dt className="text-muted">Last deploy</dt><dd>{git.last.at ? timeAgo(git.last.at) : '–'}{git.last.status && <span className="text-muted"> · {git.last.status.replace(/_/g, ' ')}</span>}{git.last.commit && <span className="font-mono text-[12px] text-muted"> · {git.last.commit.slice(0, 7)}</span>}</dd></>}
@@ -200,7 +200,7 @@ function PartRow({ p, size: bytes, x }: { p: XPart; size?: number; x: Xray }) {
   const uses = (p.uses ?? []).map((id) => x.parts.find((q) => q.id === id)?.name).filter(Boolean);
   return (
     <li className="flex items-start gap-3 px-3.5 py-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-raised">{p.kind === 'volume' || p.kind === 'job' ? <Icon size={15} className="text-muted" /> : <BrandLogo id={partLogo(p)} size={18} />}</span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-raised">{p.kind === 'volume' || p.kind === 'job' ? <Icon size={15} className="text-muted" /> : <BrandLogo id={partLogo(p)} size={18} />}</span>
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium"><span className="truncate">{p.name}</span>{p.kind !== 'volume' && p.kind !== 'job' && <Dot tone={t === 'idle' ? 'idle' : t} />}</p>
         <p className="truncate text-[12px] text-muted" title={facts}>{facts}</p>
@@ -241,22 +241,22 @@ function Settings({ x, p, human, connected, onConnect }: { x: Xray; p: XPart; hu
   return (
     <Section id="settings" title="Settings" icon={<Eye size={14} />}
       right={connected && human && !adding && <Button size="sm" variant="ghost" icon={<Plus size={13} />} onClick={() => setAdding({ key: '', value: '' })}>Add or change</Button>}>
-      {!list ? <div className="skeleton h-20 rounded-[16px]" /> : !list.length ? <p className="text-[13px] text-muted">No settings.</p> : (
-        <ul className="divide-y divide-line rounded-[18px] border border-line">
+      {!list ? <div className="skeleton h-20 rounded-tile" /> : !list.length ? <p className="text-[13px] text-muted">No settings.</p> : (
+        <ul className="divide-y divide-line rounded-tile border border-line">
           {list.map((e) => <RevealRow key={e.key} k={e.key} r={rv} human={human} canShow={connected || /^[A-Za-z_][A-Za-z0-9_]*$/.test(e.key)} />)}
         </ul>
       )}
       {err && <p className="mt-2 text-[12px] text-muted">{err}</p>}
       {!connected && <p className="mt-2 text-[12.5px] text-muted">Names from the server{human ? '; Show reads a value from the running app' : ''}. <button type="button" onClick={onConnect} className="font-medium text-blue-text hover:underline">Connect Coolify</button> to change them.</p>}
       {adding && (
-        <form className="mt-2 grid gap-2 rounded-[18px] bg-raised p-3 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <form className="mt-2 grid gap-2 rounded-tile bg-raised p-3 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <label><span className="sr-only">Name</span><Input autoFocus required pattern="[A-Za-z_][A-Za-z0-9_.\-]*" value={adding.key} onChange={(e) => setAdding({ ...adding, key: e.target.value })} placeholder="NAME" className="h-9 font-mono text-[12.5px]" /></label>
           <label><span className="sr-only">Value</span><Input required type="password" autoComplete="off" value={adding.value} onChange={(e) => setAdding({ ...adding, value: e.target.value })} placeholder="value" className="h-9 font-mono text-[12.5px]" /></label>
           <div className="flex gap-1.5"><Button type="button" size="sm" variant="ghost" onClick={() => setAdding(null)}>Cancel</Button><Button type="submit" size="sm" variant="primary" loading={busy}>Save</Button></div>
         </form>
       )}
       {changed && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-[16px] bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text">
+        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-tile bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text">
           <span className="flex-1">Saved. Coolify uses it from the next deploy.</span>
           {canDeploy(x) && <Button size="sm" variant="primary" icon={<Rocket size={13} />} loading={cool.busy === 'apply'} onClick={() => void cool.run('apply', p, 'deploy').then(() => setChanged(false))}>Redeploy to apply</Button>}
         </div>
@@ -280,7 +280,7 @@ function Logs({ x, p, human }: { x: Xray; p: XPart; human: boolean }) {
   const shown = lines && q.trim() ? lines.filter((l) => l.toLowerCase().includes(q.trim().toLowerCase())) : lines;
   return (
     <Section id="logs" title="Logs" icon={<ScrollText size={14} />} right={<Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} onClick={load}>Refresh</Button>}>
-      <div className="rounded-[20px] bg-[#111115] p-3 text-white ring-1 ring-white/5 dark:bg-[#202029]">
+      <div className="rounded-card bg-[#111115] p-3 text-white ring-1 ring-white/5 dark:bg-[#202029]">
         <label className="relative mb-2 block"><span className="sr-only">Search the logs</span>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the logs" className="h-9 w-full rounded-full bg-white/8 px-4 text-[13px] text-white outline-none placeholder:text-white/45 focus-visible:ring-2 focus-visible:ring-lime" />
         </label>
@@ -305,8 +305,8 @@ function Deploys({ x, p, human }: { x: Xray; p: XPart; human: boolean }) {
   const live = list?.find((d) => d.status === 'finished' && !d.preview);
   return (
     <Section id="deploys" title="Deploys" icon={<Rocket size={14} />} right={<Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} onClick={load}>Refresh</Button>}>
-      {!list ? <div className="skeleton h-28 rounded-[16px]" /> : err ? <p className="text-[13px] text-muted">{err}</p> : !list.length ? <p className="text-[13px] text-muted">No deploys yet.</p> : (
-        <ul className="divide-y divide-line rounded-[18px] border border-line">
+      {!list ? <div className="skeleton h-28 rounded-tile" /> : err ? <p className="text-[13px] text-muted">{err}</p> : !list.length ? <p className="text-[13px] text-muted">No deploys yet.</p> : (
+        <ul className="divide-y divide-line rounded-tile border border-line">
           {list.map((d, i) => {
             const [tn, word] = DEP[d.status ?? ''] ?? ['idle', (d.status ?? 'unknown').replace(/_/g, ' ')];
             const back = human && canDeploy(x) && d.status === 'finished' && d !== live && !!d.commit && !d.preview;

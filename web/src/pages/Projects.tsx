@@ -91,7 +91,7 @@ export function Projects() {
         actions={<><ClientFilter /><Button variant="secondary" icon={<Sparkles size={15} />} onClick={() => setCleaning(true)}>Clean up</Button><Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen(true)}>New project</Button></>} />
       {!graph.data ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 min-[105rem]:grid-cols-4" aria-busy="true" aria-label="Loading projects">
-          <Skeleton className="h-[244px] rounded-[24px] lg:col-span-2" /><Skeleton className="h-[244px] rounded-[24px]" /><Skeleton className="h-[244px] rounded-[24px]" />
+          <Skeleton className="h-[244px] rounded-card lg:col-span-2" /><Skeleton className="h-[244px] rounded-card" /><Skeleton className="h-[244px] rounded-card" />
         </div>
       ) : everything.length === 0 ? (
         <Empty art={<Illustration name="projects" size={112} />} title="No projects yet" body="A project holds one app: its live site, a test copy and a place to try things." action={<Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen(true)}>Create your first project</Button>} />
@@ -118,7 +118,7 @@ export function Projects() {
               {shown.map((s, i) => (isFound(s) ? <FoundCard key={s.p.id} s={s} big={i === 0 && shown.length >= 3} onChanged={graph.reload} />
                 : <ProjectCard key={s.p.id} s={s} big={i === 0 && shown.length >= 3} audit={audit.data} onChanged={graph.reload} />))}
               <button type="button" onClick={() => setOpen(true)}
-                className="illo-host lift group flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-dashed border-line-strong p-5 text-muted transition-colors hover:border-blue hover:text-blue-text">
+                className="illo-host lift group flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong p-5 text-muted transition-colors hover:border-blue hover:text-blue-text">
                 <Illustration name="projects" size={80} />
                 <span className="mt-1 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-ink group-hover:text-blue-text"><Plus size={16} aria-hidden />New project</span>
                 <span className="max-w-[240px] text-center text-[12.5px]">From GitHub, a folder, or start empty.</span>
@@ -159,7 +159,7 @@ function ProjectCard({ s, big, audit, onChanged, archived }: { s: Summary; big: 
     moveToClientItem(() => setMoving(true)),
   ];
   return (
-    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-[24px] border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2', archived && 'border-dashed bg-surface/70 shadow-none [&_h2]:text-ink-2')}>
+    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2', archived && 'border-dashed bg-surface/70 shadow-none [&_h2]:text-ink-2')}>
       <div className="flex items-start gap-3.5">
         <span className="relative shrink-0">
           <LogoTile id={s.main ? stackLogo(s.main) : undefined} size={big ? 56 : 48}>{!s.main && <FolderKanban size={20} className="text-muted" />}</LogoTile>
@@ -168,7 +168,7 @@ function ProjectCard({ s, big, audit, onChanged, archived }: { s: Summary; big: 
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 className={cx('truncate font-semibold tracking-[-0.025em]', big ? 'text-[22px]' : 'text-[18px]')}>
-            <A href={`/projects/${p.id}`} className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{p.name}</A>
+            <A href={`/projects/${p.id}`} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{p.name}</A>
             <KeepStar k={p.id} className="ml-1.5 align-[3px]" />
           </h2>
           {s.domain ? (
@@ -189,7 +189,7 @@ function ProjectCard({ s, big, audit, onChanged, archived }: { s: Summary; big: 
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {s.envs.length ? s.envs.map((e: any) => <EnvPill key={e.id} e={e} />) : (
-          <p className="relative z-10 w-full rounded-[16px] bg-raised px-4 py-3 text-[13px] text-ink-2">
+          <p className="relative z-10 w-full rounded-tile bg-raised px-4 py-3 text-[13px] text-ink-2">
             An empty project. <A href={`/projects/${p.id}`} className="font-medium text-blue-text hover:underline">Add an environment</A>, then deploy into it.
           </p>
         )}
@@ -236,7 +236,7 @@ function FoundCard({ s, big, onChanged }: { s: Found; big: boolean; onChanged: (
     moveToClientItem(() => setMoving(true)),
   ];
   return (
-    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-[24px] border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2')}>
+    <article className={cx('lift relative flex min-w-0 min-h-[200px] has-[[aria-expanded=true]]:z-30 flex-col rounded-card border border-line bg-surface p-5 shadow-soft md:p-6', big && 'md:col-span-2')}>
       <div className="flex items-start gap-3.5">
         <span className="relative shrink-0">
           <LogoTile id={s.logo} size={big ? 56 : 48} />
@@ -244,7 +244,7 @@ function FoundCard({ s, big, onChanged }: { s: Found; big: boolean; onChanged: (
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 className={cx('truncate font-semibold tracking-[-0.025em]', big ? 'text-[22px]' : 'text-[18px]')}>
-            <A href={href} className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:ring-2 focus-visible:after:ring-blue">{f.name}</A>
+            <A href={href} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-blue">{f.name}</A>
             <KeepStar k={f.id} className="ml-1.5 align-[3px]" />
           </h2>
           {domain ? (
@@ -356,7 +356,7 @@ export function ProjectDetail({ id }: { id: string }) {
   const wantEnv = q.get('env'), wantTab = q.get('tab');
   useEffect(() => { if (wantEnv) setEnvId(wantEnv); }, [wantEnv]);
   useEffect(() => { if (s && wantTab === 'variables') requestAnimationFrame(() => document.getElementById('variables')?.scrollIntoView({ behavior: 'smooth' })); }, [!!s, wantEnv, wantTab]);
-  if (graph.loading && !s) return <div className="space-y-4"><Skeleton className="h-[230px] rounded-[24px]" /><Skeleton className="h-[300px] rounded-[24px]" /></div>;
+  if (graph.loading && !s) return <div className="space-y-4"><Skeleton className="h-[230px] rounded-card" /><Skeleton className="h-[300px] rounded-card" /></div>;
   if (!s) return <Empty title="Project not found" body="It may have been deleted, or it belongs to another organization." action={<A href="/projects" className="font-medium text-blue-text hover:underline">Back to projects</A>} />;
   const p = s.p;
   const env = s.envs.find((e: any) => e.id === envId);
@@ -399,7 +399,7 @@ export function ProjectDetail({ id }: { id: string }) {
               <div className="stagger space-y-4 lg:col-span-4">
                 <ReadinessCard projectId={p.id} />
                 <AutonomyCard env={env} onRules={() => setPanel('rules')} />
-                <div id="env-domains" className="scroll-mt-24 rounded-[24px]"><EnvDomains env={env} projectId={p.id} /></div>
+                <div id="env-domains" className="scroll-mt-24 rounded-card"><EnvDomains env={env} projectId={p.id} /></div>
                 <EnvAccountsCard env={env} onChange={() => setPanel('accounts')} />
               </div>
             </div>
@@ -461,7 +461,7 @@ function ProjectHero({ s, env, menu, item, onIssue }: { s: Summary; env: any; me
           <LifecycleMenu item={item} items={menu} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-b-[23px] border-t border-line bg-raised/40 px-5 py-5 md:px-7">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-b-card border-t border-line bg-raised/40 px-5 py-5 md:px-7">
         <div className="flex items-center gap-3.5">
           <StatusMark state={s.svcs.length ? MARK[tone] : 'off'} size={48} solid={tone === 'ok' || tone === 'bad'} label={s.svcs.length ? STATUS[tone] : 'Empty'} />
           <div>
@@ -532,7 +532,7 @@ function EnvDomains({ env, projectId }: { env: any; projectId: string }) {
     <Card className="p-5">
       <CardHeader icon={<Globe size={19} />} title="Domains" sub={rows.length ? `${rows.length} in ${env.name}` : `None in ${env.name}`} />
       {rows.length === 0 ? (
-        <div className="mt-4 rounded-[16px] bg-raised px-4 py-3">
+        <div className="mt-4 rounded-tile bg-raised px-4 py-3">
           <p className="text-[13px] text-muted">{env.services.some((x: any) => !isDb(x.kind)) ? 'Give it a real address. Unit7 sets up DNS and HTTPS for you.' : 'Once an app runs here, it can get its own address.'}</p>
           {env.services.some((x: any) => !isDb(x.kind)) && <AskButton className="mt-2.5" label="Connect a domain" prompt={`Connect a domain to ${env.services.find((x: any) => !isDb(x.kind))?.name ?? 'my app'} in ${env.name}`} />}
         </div>
@@ -542,7 +542,7 @@ function EnvDomains({ env, projectId }: { env: any; projectId: string }) {
             const instant = isInstant(d.hostname);
             const st = d.status === 'broken' ? ['bad', 'Broken'] : d.status !== 'active' ? ['warn', 'Setting up'] : d.tls !== 'active' ? ['warn', 'HTTPS soon'] : ['ok', 'Working'];
             return (
-              <li key={d.id} className="-mx-2 flex items-center gap-3 rounded-[14px] px-2 py-2 hover:bg-raised">
+              <li key={d.id} className="-mx-2 flex items-center gap-3 rounded-control px-2 py-2 hover:bg-raised">
                 <LogoTile id={instant ? 'unit7' : dns} size={32}>{!instant && !dns && <Globe size={15} className="text-muted" />}</LogoTile>
                 <div className="min-w-0 flex-1">
                   <a href={urlOf(d)} target="_blank" rel="noopener" className="block truncate text-[13.5px] font-medium hover:underline">{d.hostname}</a>
@@ -619,12 +619,12 @@ export function EnvVars({ scope, projectId, envName }: { scope: Record<string, s
         <Button size="sm" variant="primary" icon={<Plus size={13} />} onClick={() => setEdit({ key: '', value: '', secret: false })}>Add</Button>
       </div>
       {!data ? <Skeleton className="mt-5 h-32" /> : data.variables.length === 0 ? (
-        <p className="mt-5 rounded-[16px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">No variables yet. Add one, or paste your .env file: secrets are spotted and locked away automatically.</p>
+        <p className="mt-5 rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">No variables yet. Add one, or paste your .env file: secrets are spotted and locked away automatically.</p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {data.variables.map((v: any) => (
             <li key={v.key} className="flex items-center gap-3 py-2.5">
-              <span className={cx('grid size-8 shrink-0 place-items-center rounded-[10px]', v.secret ? 'bg-ink text-bg' : 'bg-raised text-muted')}>{v.secret ? <Lock size={13} /> : <KeyRound size={13} />}</span>
+              <span className={cx('grid size-8 shrink-0 place-items-center rounded-control', v.secret ? 'bg-ink text-bg' : 'bg-raised text-muted')}>{v.secret ? <Lock size={13} /> : <KeyRound size={13} />}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Mono className="truncate text-[13px] font-medium text-ink">{v.key}</Mono>
@@ -693,7 +693,7 @@ function EnvAccounts({ env }: { env: any }) {
           {providers.map((prov) => {
             const bound = env.accounts.find((a: any) => a.provider === prov);
             return (
-              <li key={prov} className="flex items-center gap-3 rounded-[16px] bg-raised p-2.5">
+              <li key={prov} className="flex items-center gap-3 rounded-tile bg-raised p-2.5">
                 <LogoTile id={prov} size={36} className="bg-surface" />
                 <span className="w-24 truncate text-[13.5px] font-medium">{providerName(prov)}</span>
                 <Select className="min-w-0 flex-1" value={bound?.id ?? ''} onChange={async (accountId) => { if (accountId && await act('account.bind', { environmentId: env.id, accountId }, { success: 'Saved' })) void load(); }}
@@ -756,11 +756,11 @@ function ProjectSettings({ p, env, blocked, onDelete }: { p: any; env: any; bloc
       </section>
       <section>
         <h3 className="mb-2 text-[13px] font-medium text-muted">IDs, for your AI or scripts</h3>
-        <ul className="divide-y divide-line rounded-[18px] bg-raised">
+        <ul className="divide-y divide-line rounded-tile bg-raised">
           {ids.map(([k, v]) => <li key={k} className="flex items-center gap-3 px-4 py-2.5"><span className="w-36 shrink-0 text-[12.5px] text-muted">{k}</span><Mono className="min-w-0 flex-1 truncate">{v}</Mono><CopyButton text={v} /></li>)}
         </ul>
       </section>
-      <section className="rounded-[20px] border border-bad/25 p-4">
+      <section className="rounded-card border border-bad/25 p-4">
         <h3 className="text-[14px] font-semibold">Danger zone</h3>
         <p className="mt-1 text-[13px] text-muted">{blocked ? 'Production is live, so deleting stops it first, then deletes everything. You see what goes and what stays before anything happens.' : 'Deletes the project and everything in it. Your servers and your code stay.'}</p>
         <Button className="mt-3" variant="danger" size="sm" icon={<Trash2 size={13} />} onClick={onDelete}>Delete project…</Button>

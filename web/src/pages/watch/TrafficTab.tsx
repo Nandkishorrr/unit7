@@ -58,7 +58,7 @@ const RANGES: TrafficRange[] = ['24h', '7d', '30d'];
 const share = (a: number, b: number) => (b ? (100 * a) / b : 0);
 function Big({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' }) {
   return (
-    <div className="min-w-0 rounded-[22px] border border-line bg-surface px-4 py-3.5 shadow-soft">
+    <div className="min-w-0 rounded-card border border-line bg-surface px-4 py-3.5 shadow-soft">
       <p className="truncate text-[12.5px] text-muted">{label}</p>
       <p className={cx('tabular mt-0.5 text-[28px] font-semibold leading-tight tracking-[-0.035em]', tone === 'bad' ? 'text-bad' : tone === 'warn' ? 'text-warn' : 'text-ink')}>{value}</p>
       {sub && <p className="truncate text-[12px] text-muted" title={sub}>{sub}</p>}
@@ -87,7 +87,7 @@ export function ServerTrafficTab({ serverId }: { serverId: string }) {
   const s = useTrafficSeries(serverId, range, nonce);
   const [steps, setSteps] = useState(false);
   const d = s.data;
-  if (!d && !s.err) return <div className="grid gap-4 lg:grid-cols-12" aria-busy="true" aria-label="Loading traffic"><Skeleton className="h-[340px] rounded-[24px] lg:col-span-8" /><Skeleton className="h-[340px] rounded-[24px] lg:col-span-4" /></div>;
+  if (!d && !s.err) return <div className="grid gap-4 lg:grid-cols-12" aria-busy="true" aria-label="Loading traffic"><Skeleton className="h-[340px] rounded-card lg:col-span-8" /><Skeleton className="h-[340px] rounded-card lg:col-span-4" /></div>;
   if (!d) return <Empty icon={<Globe size={24} />} title="Traffic didn’t load" body={tidy(s.err ?? '')} action={<Button variant="soft" icon={<RefreshCw size={14} />} onClick={() => setNonce((n) => n + 1)}>Try again</Button>} />;
   const t = last.data;
   // nothing counted in this range, and the last check couldn't read any access log (or there's no check yet)
@@ -103,7 +103,7 @@ export function ServerTrafficTab({ serverId }: { serverId: string }) {
           {f?.fix && <FixAction fix={f.fix} strong onDetails={() => setSteps((v) => !v)} onDone={() => void last.refresh().then(() => setNonce((n) => n + 1))} />}
           <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} loading={last.busy} onClick={() => void last.refresh().then(() => setNonce((n) => n + 1))}>Check again</Button>
         </div>
-        {steps && f?.fix && 'manual' in f.fix && <ol className="mx-auto mt-4 max-w-md list-decimal space-y-1.5 rounded-[18px] bg-raised py-3 pl-9 pr-4 text-left text-[13px] text-ink-2 animate-pop">{f.fix.manual.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>}
+        {steps && f?.fix && 'manual' in f.fix && <ol className="mx-auto mt-4 max-w-md list-decimal space-y-1.5 rounded-tile bg-raised py-3 pl-9 pr-4 text-left text-[13px] text-ink-2 animate-pop">{f.fix.manual.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>}
       </Card>
     );
   }

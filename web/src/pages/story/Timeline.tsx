@@ -84,7 +84,7 @@ export function Details({ it }: { it: Item }) {
 
 export function Line({ it, onOpen, onUndo, compact }: { it: Item; onOpen: (it: Item) => void; onUndo: (it: Item) => void; compact?: boolean }) {
   return (
-    <li className={cx('relative flex items-start gap-3 rounded-[18px] p-2 transition-colors animate-rise', it.culprit ? 'bg-bad/[0.06] ring-1 ring-bad/25' : 'hover:bg-raised')}>
+    <li className={cx('relative flex items-start gap-3 rounded-tile p-2 transition-colors animate-rise', it.culprit ? 'bg-bad/[0.06] ring-1 ring-bad/25' : 'hover:bg-raised')}>
       {!compact && <time dateTime={it.at} className="tabular w-[60px] shrink-0 whitespace-nowrap pt-[7px] text-right text-[12px] text-muted">{hhmm(it.at)}</time>}
       <span className="relative z-10 rounded-full ring-4 ring-surface"><KindIcon it={it} size={30} /></span>
       <div className="min-w-0 flex-1 pt-0.5">
@@ -111,7 +111,7 @@ export function ItemModal({ it, onClose, onUndo }: { it: Item | null; onClose: (
       {it && (
         <div className="space-y-4">
           <div className="flex items-center gap-3"><KindIcon it={it} size={40} /><div className="min-w-0"><p className="text-[13.5px] font-medium">{KIND[it.kind].word}</p><p className="text-[12.5px] text-muted">{longWhen(it.at)}</p></div></div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[18px] bg-raised p-4 text-[13px]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-tile bg-raised p-4 text-[13px]">
             <dt className="text-muted">Who</dt><dd className="min-w-0"><WhoChip who={it.who} /> <span className="text-muted">· {WHO[it.who.kind].word.toLowerCase()}</span></dd>
             {it.detail?.map((d, i) => <Fragment key={i}><dt className="text-muted">{i === 0 ? 'Details' : ''}</dt><dd className="min-w-0 break-words">{rawWords(d)}</dd></Fragment>)}
             {it.culprit && <><dt className="text-muted">Why it’s marked</dt><dd>The closest change before it stopped working{it.kind === 'deploy' ? ', and a deploy' : ''}.</dd></>}
@@ -120,7 +120,7 @@ export function ItemModal({ it, onClose, onUndo }: { it: Item | null; onClose: (
             <ul className="space-y-1">{it.children.map((c) => <Line key={c.id} it={c} compact onOpen={() => undefined} onUndo={onUndo} />)}</ul>
           )}
           {it.undo ? (
-            <div className="rounded-[18px] border border-line p-4">
+            <div className="rounded-tile border border-line p-4">
               <p className="text-[13.5px] font-medium">{it.undo.label}</p>
               <p className="mt-0.5 text-[12.5px] text-muted">Unit7 already keeps this undo. It runs through the same rules as everything else, so it may wait for your OK.</p>
               <Button className="mt-3" variant="primary" size="sm" icon={<Undo2 size={13} />} onClick={() => onUndo(it)}>{it.undo.label}</Button>
@@ -142,7 +142,7 @@ function HealthBanner({ d }: { d: TimelineOut }) {
     : h.failingSince ? [`Working now`, <>The last problem began at {hhmm(h.failingSince)}{h.recoveredAt ? ` and cleared at ${hhmm(h.recoveredAt)}` : ''}. Below: what changed before it.</>]
     : ['Everything works', 'Nothing failed in the last 30 days, so there’s no last-worked moment to start from.'];
   return (
-    <div className={cx('mt-4 flex items-start gap-3 rounded-[18px] p-3.5', tone === 'bad' ? 'bg-bad/[0.07]' : 'bg-ok/10')} role="status">
+    <div className={cx('mt-4 flex items-start gap-3 rounded-tile p-3.5', tone === 'bad' ? 'bg-bad/[0.07]' : 'bg-ok/10')} role="status">
       <IconCircle size={32} tone={tone}>{tone === 'bad' ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}</IconCircle>
       <div className="min-w-0"><p className="text-[14px] font-semibold">{title}</p><p className="text-[12.5px] text-ink-2">{sub}</p></div>
     </div>
@@ -191,8 +191,8 @@ export function Timeline({ serverId, projectId, serviceId, className, title = 'W
         </span>
       </div>
       {mode === 'healthy' && t.data && <HealthBanner d={t.data} />}
-      {t.error ? <p className="mt-5 rounded-[16px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Couldn’t read the changes: {t.error}</p>
-        : !t.data ? <div className="mt-5 space-y-3" aria-busy="true">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 rounded-[16px]" />)}</div>
+      {t.error ? <p className="mt-5 rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">Couldn’t read the changes: {t.error}</p>
+        : !t.data ? <div className="mt-5 space-y-3" aria-busy="true">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 rounded-tile" />)}</div>
         : (
           <>
             {culprit && (
@@ -202,7 +202,7 @@ export function Timeline({ serverId, projectId, serviceId, className, title = 'W
               </div>
             )}
             {!rest.length ? (
-              <p className="mt-5 rounded-[16px] bg-raised px-4 py-6 text-center text-[13.5px] text-muted">
+              <p className="mt-5 rounded-tile bg-raised px-4 py-6 text-center text-[13.5px] text-muted">
                 {kind !== 'all' || who !== 'all' ? 'Nothing like that in this range.' : mode === 'healthy' ? (culprit ? 'Nothing else changed since then.' : 'Nothing changed since it last worked.') : 'Nothing changed in the last 7 days.'}
               </p>
             ) : (

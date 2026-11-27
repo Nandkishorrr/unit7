@@ -31,7 +31,7 @@ const said = {
 };
 
 interface Bubble { key: string; text: string; tone: 'ok' | 'warn' | 'bad' | 'info' | 'hello'; action?: { label: string; run: () => unknown }; ms?: number }
-const DOT: Record<Bubble['tone'], string> = { ok: 'bg-lime', warn: 'bg-[#f59e0b]', bad: 'bg-bad-solid', info: 'bg-blue', hello: 'bg-lime' };
+const DOT: Record<Bubble['tone'], string> = { ok: 'bg-lime', warn: 'bg-warn-solid', bad: 'bg-bad-solid', info: 'bg-blue', hello: 'bg-lime' };
 // live events that mean Warden (or a deploy it watches) is busy, and the ones that say it's done
 const WORK_START = new Set(['deployment.started', 'deployment.healing', 'sync.started', 'backup.started', 'agent.claimed']);
 const WORK_END = new Set(['deployment.succeeded', 'deployment.failed', 'deployment.healed', 'sync.done', 'backup.done', 'agent.done']);
@@ -166,7 +166,7 @@ export function WardenMascot() {
     <div ref={box} className={cx('fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-3 z-40 flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 ease-out-soft lg:bottom-5 lg:right-5',
       typing && !open && 'max-lg:hidden', path === '/' && !open && 'max-lg:hidden', tucked && !open && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0')}>
       {open && (
-        <div role="dialog" aria-label="Warden" className="animate-pop w-[340px] max-w-[calc(100vw-24px)] origin-bottom-right overflow-hidden rounded-[24px] border border-line bg-surface shadow-float">
+        <div role="dialog" aria-label="Warden" className="animate-pop w-[340px] max-w-[calc(100vw-24px)] origin-bottom-right overflow-hidden rounded-card border border-line bg-surface shadow-float">
           <div className="flex items-center gap-3 px-4 pb-2 pt-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-raised"><Face mood={mood} size={32} /></span>
             <div className="min-w-0 flex-1">
@@ -182,9 +182,9 @@ export function WardenMascot() {
             {items.map((s) => {
               const a = s.actions[0];
               return (
-                <li key={s.id} className="group/row rounded-[16px] px-2.5 py-2.5 transition hover:bg-raised">
+                <li key={s.id} className="group/row rounded-tile px-2.5 py-2.5 transition hover:bg-raised">
                   <div className="flex gap-2.5">
-                    <span aria-hidden className={cx('mt-[7px] size-2 shrink-0 rounded-full', s.severity === 'alert' ? 'bg-bad-solid' : s.severity === 'warn' ? 'bg-[#f59e0b]' : 'bg-blue')} />
+                    <span aria-hidden className={cx('mt-[7px] size-2 shrink-0 rounded-full', s.severity === 'alert' ? 'bg-bad-solid' : s.severity === 'warn' ? 'bg-warn-solid' : 'bg-blue')} />
                     <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">{s.text}</p>
                     <span className="-mr-1 -mt-1 opacity-60 transition group-hover/row:opacity-100 focus-within:opacity-100"><SnoozeMenu id={s.id} title={s.text} kind="suggestion" iconOnly onDone={sugg.reload} /></span>
                   </div>
@@ -205,7 +205,7 @@ export function WardenMascot() {
       {talking && (
         // the speech bubble: one short line; the line opens the panel, its button does the one thing, × lets it go
         <div role="status" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
-          className="warden-bubble relative mr-1 flex max-w-[min(300px,calc(100vw-72px))] items-center gap-1 rounded-[18px] border border-line bg-surface py-1.5 pl-3 pr-1.5 text-[13px] text-ink shadow-float">
+          className="warden-bubble relative mr-1 flex max-w-[min(300px,calc(100vw-72px))] items-center gap-1 rounded-tile border border-line bg-surface py-1.5 pl-3 pr-1.5 text-[13px] text-ink shadow-float">
           <button type="button" onClick={() => { setBubble(null); setOpen(true); }} className="flex min-w-0 items-center gap-2 py-1 text-left outline-none focus-visible:underline">
             <span aria-hidden className={cx('size-2 shrink-0 rounded-full', DOT[bubble.tone])} />
             <span className="min-w-0">{bubble.text}</span>
@@ -221,7 +221,7 @@ export function WardenMascot() {
         className={cx('relative grid size-10 place-items-center rounded-full border border-line bg-surface shadow-float transition duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift', open && 'ring-4 ring-blue-soft', pop && 'warden-pop')}>
         <Face mood={mood} size={36} bob={working || !!busy} />
         {todo > 0 && (
-          <span className={cx('absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10.5px] font-semibold tabular ring-2 ring-bg', alerts ? 'bg-bad-solid text-white' : 'bg-[#f59e0b] text-[#1f1300]')}>{todo}</span>
+          <span className={cx('absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10.5px] font-semibold tabular ring-2 ring-bg', alerts ? 'bg-bad-solid text-white' : 'bg-warn-solid text-warn-ink')}>{todo}</span>
         )}
       </button>
     </div>
@@ -247,7 +247,7 @@ export function SuggestionItems({ items, busy, run, dismiss }: { items: Suggesti
       {items.map((s) => (
         <div key={s.id} className="px-4 py-3">
           <div className="flex gap-2">
-            <span className={cx('mt-[7px] size-2 shrink-0 rounded-full', s.severity === 'alert' ? 'bg-bad-solid' : s.severity === 'warn' ? 'bg-[#f59e0b]' : 'bg-blue')} />
+            <span className={cx('mt-[7px] size-2 shrink-0 rounded-full', s.severity === 'alert' ? 'bg-bad-solid' : s.severity === 'warn' ? 'bg-warn-solid' : 'bg-blue')} />
             <p className="text-[13.5px] leading-snug text-ink">{s.text}</p>
           </div>
           {s.explain?.why && <ExplainBlock compact className="mt-1.5 pl-4" e={{ ...s.explain, what: '', advanced: undefined }} />}
@@ -279,7 +279,7 @@ export function ProjectWarden({ projectId }: { projectId: string }) {
   if (!sugg.data) return null;
   return (
     <div className="mb-8 grid gap-4 lg:grid-cols-[1fr_340px]">
-      <div className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-soft">
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-soft">
         <div className="flex items-center gap-2.5 border-b border-line px-5 py-3.5">
           <Face mood={items.some((s) => s.severity === 'alert') ? 'alert' : items.some((s) => s.severity === 'warn') ? 'working' : 'calm'} size={24} />
           <p className="flex-1 text-[15px] font-medium">Warden’s suggestions</p>
@@ -288,7 +288,7 @@ export function ProjectWarden({ projectId }: { projectId: string }) {
         {items.length ? <div className="divide-y divide-line"><SuggestionItems items={items} busy={busy} run={run} dismiss={dismiss} /></div>
           : <p className="flex items-center gap-2 px-4 py-4 text-[13px] text-muted"><StatusMark state="ok" size={18} label="All good" />This project is secure. Nothing needs you right now.</p>}
       </div>
-      <div className="rounded-[24px] border border-line bg-surface p-5 shadow-soft">
+      <div className="rounded-card border border-line bg-surface p-5 shadow-soft">
         <p className="text-[15px] font-medium">What Unit7 knows</p>
         {profile.length ? <ul className="mt-2 space-y-2 text-[12.5px] leading-snug text-muted">{profile.map((p) => <li key={p}>{p.split(' · ').map((part, i) => <span key={i} className={i === 0 ? 'block font-medium text-ink-2' : ''}>{i > 0 && '· '}{part} </span>)}</li>)}</ul>
           : <p className="mt-2 text-[12.5px] text-muted">Deploy it once and Unit7 reads the code: framework, database, settings it needs, and whether it can run as several copies.</p>}

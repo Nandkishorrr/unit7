@@ -61,7 +61,7 @@ export function AddPage() {
           </>
         )} />
       {err && <Note tone="bad">{err}</Note>}
-      {!cat && !err && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[105rem]:grid-cols-4">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[188px] rounded-[24px]" />)}</div>}
+      {!cat && !err && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[105rem]:grid-cols-4">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[188px] rounded-card" />)}</div>}
       {cat && !cat.server && <Empty art={<Illustration name="add-server" size={104} />} title="Connect a server first" body="The tools run on your server. Connect one and they’re a click away." action={<Button variant="primary" onClick={() => navigate('/servers')}>Go to Servers</Button>} />}
       {cat?.server && (
         <>
@@ -115,7 +115,7 @@ function AddonCard({ a, free, onInstall, onRemove, onKeys, instead, onInstead, o
       <div className="mt-4 flex items-center gap-2">
         {a.memoryMb > 0 && <HoverCard content={<div className="w-[220px]"><RoomMeter needMb={a.memoryMb} freeMb={free} fits={a.fits} label="Uses about" /><p className="mt-2 text-[12px] text-muted">{a.how === 'coolify' ? 'Added as Coolify’s own one-click service.' : a.how === 'unit7' ? 'Unit7 runs it, with its own database.' : a.off}</p></div>}>
           <button type="button" className={cx('inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium tabular', a.fits === false ? 'bg-warn/12 text-warn' : 'bg-raised text-ink-2')}>
-            <span aria-hidden className={cx('size-1.5 rounded-full', a.fits === false ? 'bg-[#f59e0b]' : 'bg-ok')} />{size(a.memoryMb)}{a.fits === false && <span className="sr-only">, more than the free room</span>}
+            <span aria-hidden className={cx('size-1.5 rounded-full', a.fits === false ? 'bg-warn-solid' : 'bg-ok')} />{size(a.memoryMb)}{a.fits === false && <span className="sr-only">, more than the free room</span>}
           </button>
         </HoverCard>}
         <span className="ml-auto flex items-center gap-1.5">
@@ -217,7 +217,7 @@ function KeysInline({ serverId, addon, labels }: { serverId: string; addon: stri
     if (r.ok) setShown(r.ok.items); else toast('bad', 'Couldn’t show its keys', r.why);
   };
   return (
-    <div className="rounded-[16px] border border-line px-3.5 py-3">
+    <div className="rounded-tile border border-line px-3.5 py-3">
       <div className="flex items-center gap-3">
         <KeyRound size={16} aria-hidden className="shrink-0 text-muted" />
         <p className="min-w-0 flex-1 text-[13px] text-ink-2">{labels?.length ? `${labels.join(', ')} ${labels.length === 1 ? 'is' : 'are'} in your vault.` : 'Its keys are in your vault.'} Only you can see them.</p>
@@ -243,7 +243,7 @@ function Unlock({ serverId, addon, name }: { serverId: string; addon: string; na
   };
   if (done) return <Note>{name}’s extra password is gone. Its own sign-in protects it now.</Note>;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[16px] border border-line px-3.5 py-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-tile border border-line px-3.5 py-3">
       <p className="min-w-0 flex-1 text-[13px] text-ink-2">Made your own admin login in {name}? Then the extra password can go.</p>
       <Button size="sm" variant="soft" loading={busy} onClick={go}>I’ve finished setup</Button>
     </div>
@@ -269,9 +269,9 @@ function Wire({ wire, name }: { wire: NonNullable<Installed['wire']>; name: stri
     toast('ok', `${name} is wired in`, 'Your app gets it on its next deploy.');
   };
   return (
-    <div className="space-y-2.5 rounded-[16px] border border-line px-3.5 py-3">
+    <div className="space-y-2.5 rounded-tile border border-line px-3.5 py-3">
       <p className="text-[13px] text-ink-2">{wire.note}</p>
-      {wire.snippet && <div className="flex items-start gap-2 rounded-[12px] bg-[#111115] px-3 py-2.5"><code className="min-w-0 flex-1 break-all font-mono text-[12px] text-white/90">{wire.snippet}</code><CopyButton text={wire.snippet} className="text-white/60 hover:bg-white/10 hover:text-white" /></div>}
+      {wire.snippet && <div className="flex items-start gap-2 rounded-control bg-[#111115] px-3 py-2.5"><code className="min-w-0 flex-1 break-all font-mono text-[12px] text-white/90">{wire.snippet}</code><CopyButton text={wire.snippet} className="text-white/60 hover:bg-white/10 hover:text-white" /></div>}
       {!!wire.env?.length && apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <Select className="min-w-0 flex-1" value={app} onChange={setApp} options={[{ value: '', label: 'Add it to my app…' }, ...apps]} />
@@ -299,7 +299,7 @@ export function Monitors({ m: first, serverId, part }: { m: Monitored; serverId?
     if (r.ok?.synced) { setM(r.ok); toast('ok', r.ok.note); } else toast('bad', 'Unit7 couldn’t add them', r.ok?.note ?? r.why);
   };
   return (
-    <div className="rounded-[16px] border border-line px-3.5 py-3">
+    <div className="rounded-tile border border-line px-3.5 py-3">
       {m.synced ? (
         <div className="flex items-center gap-2.5">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-ok/12 text-ok"><Activity size={16} /></span>

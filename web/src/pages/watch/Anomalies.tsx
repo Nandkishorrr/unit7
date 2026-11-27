@@ -24,7 +24,7 @@ function Row({ a, showServer, onHide }: { a: WAlert; showServer?: boolean; onHid
   const I = SOURCE[a.source].icon;
   const sev = sevOf(a.severity);
   return (
-    <li className={cx('rounded-[20px] border p-4 animate-rise', SEV[sev]?.ring ?? 'border-line')}>
+    <li className={cx('rounded-card border p-4 animate-rise', SEV[sev]?.ring ?? 'border-line')}>
       <div className="flex items-start gap-3">
         <span className={cx('mt-[7px] size-2.5 shrink-0 rounded-full', SEV[sev]?.dot, (a.severity === 'critical') && 'animate-pulse')} aria-hidden />
         <div className="min-w-0 flex-1">
@@ -59,10 +59,10 @@ export function AnomalyList({ alerts: all, showServer, empty = 'Nothing unusual 
   return (
     <div>
       {!open.length ? (
-        <div className="flex items-center gap-3 rounded-[18px] bg-ok/[0.07] px-4 py-3.5"><StatusMark state="ok" size={32} solid label="All good" /><p className="text-[13px] text-ink">{empty}</p></div>
+        <div className="flex items-center gap-3 rounded-tile bg-ok/[0.07] px-4 py-3.5"><StatusMark state="ok" size={32} solid label="All good" /><p className="text-[13px] text-ink">{empty}</p></div>
       ) : <ul className="space-y-2.5" aria-label="Unusual right now">{open.map((a) => <Row key={a.id} a={a} showServer={showServer} onHide={() => setHidden((h) => new Set([...h, a.id]))} />)}</ul>}
       {cleared.length > 0 && (
-        <details className="group mt-3 rounded-[18px] border border-line px-4 py-2.5">
+        <details className="group mt-3 rounded-tile border border-line px-4 py-2.5">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[12.5px] font-medium text-ink-2"><ChevronRight size={14} className="transition-transform group-open:rotate-90" />Back to normal · {cleared.length}</summary>
           <ul className="mt-2 space-y-1.5">{cleared.map((a) => (
             <li key={a.id} className="flex items-start gap-2 text-[12.5px] text-muted"><Check size={13} className="mt-0.5 shrink-0 text-ok" /><span className="min-w-0 flex-1">{tidy(a.title)} <span className="text-faint">· cleared {timeAgo(a.cleared)}</span></span></li>

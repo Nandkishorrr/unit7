@@ -118,7 +118,7 @@ export function ReleaseTimeline({ deploymentId, serviceId, release: given, lanes
   const live = useRelease(given ? undefined : deploymentId, given ? undefined : serviceId);
   const r = given ?? live.release;
   if (lanes) return <Lanes lanes={lanes} className={className} />;
-  if (r === undefined) return <div className={cx('h-16 animate-pulse rounded-[16px] bg-raised/70', className)} aria-hidden />;
+  if (r === undefined) return <div className={cx('h-16 animate-pulse rounded-tile bg-raised/70', className)} aria-hidden />;
   if (!r || !r.steps.length || (running && !deploymentId && r.status !== 'building' && r.status !== 'deploying')) return <>{fallback ?? null}</>;
   return <Story r={r} reload={live.reload} compact={compact} className={className} />;
 }
@@ -157,7 +157,7 @@ function Story({ r, reload, compact, className }: { r: Release; reload: () => vo
               {i < steps.length - 1 && <span aria-hidden className={cx('absolute hidden h-0.5 @lg:block', 'left-[calc(50%+13px)] right-[calc(-50%+13px)] top-[11px] rounded-full', st.state === 'done' || st.state === 'skipped' ? 'bg-ok/45' : 'bg-line-strong')} />}
               <HoverCard content={<div className="max-w-[240px]"><p className="font-medium">{labelOf(st.key)}</p><p className="mt-0.5 text-[12.5px] text-ink-2">{saysOf(st.key)}</p>{st.note && <p className="mt-1.5 text-[12px] text-muted">{st.note}</p>}</div>}>
                 <button type="button" onClick={() => setPicked(on && picked ? null : st.key)} aria-pressed={on}
-                  className={cx('flex w-full min-w-0 items-center gap-2 rounded-[12px] px-1.5 py-1 text-left transition-colors @lg:flex-col @lg:gap-1 @lg:text-center', on ? 'bg-raised' : 'hover:bg-raised/60', st.state === 'todo' && 'opacity-50')}>
+                  className={cx('flex w-full min-w-0 items-center gap-2 rounded-control px-1.5 py-1 text-left transition-colors @lg:flex-col @lg:gap-1 @lg:text-center', on ? 'bg-raised' : 'hover:bg-raised/60', st.state === 'todo' && 'opacity-50')}>
                   <StatusMark state={MARK[st.state]} size={22} solid={st.state === 'done'} label={`${labelOf(st.key)}: ${st.state === 'todo' ? 'not yet' : st.state === 'skipped' ? 'nothing to do' : st.state}`} />
                   <span className="min-w-0 flex-1 @lg:flex-none">
                     <span className={cx('block truncate text-[12px] font-medium leading-tight', st.state === 'failed' ? 'text-bad' : st.state === 'active' ? 'text-ink' : 'text-ink-2')}>{labelOf(st.key)}</span>
@@ -189,7 +189,7 @@ function Focus({ r, st, steps, reload, compact }: { r: Release; st: Step; steps:
   const lines = st.line === undefined ? [] : r.lines.slice(st.line, nextLine ?? undefined).filter(Boolean);
   const failed = st.state === 'failed';
   return (
-    <div className={cx('mt-2 rounded-[14px] px-3 py-2.5 text-[12.5px]', failed ? 'bg-bad/8' : 'bg-raised/70')}>
+    <div className={cx('mt-2 rounded-control px-3 py-2.5 text-[12.5px]', failed ? 'bg-bad/8' : 'bg-raised/70')}>
       <p className={cx('flex flex-wrap items-center gap-x-2 gap-y-1', failed ? 'text-bad' : 'text-ink-2')}>
         <span className="font-medium">{labelOf(st.key)}</span>
         <span className="min-w-0 flex-1">{st.note || saysOf(st.key)}</span>
@@ -206,7 +206,7 @@ function Focus({ r, st, steps, reload, compact }: { r: Release; st: Step; steps:
       {/* the failed step's way forward, as buttons (a compact timeline sits in a card that has its own) */}
       {failed && !compact && <Choices className="mt-2.5" label="What to do now" onDone={reload}
         choices={r.choices?.length ? r.choices : deployChoices({ serviceId: r.serviceId, error: r.error ?? st.note, step: labelOf(st.key).toLowerCase(), service: r.service, number: r.number })} />}
-      {open && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-[12px] bg-[#111115] p-3 font-mono text-[11px] leading-relaxed text-white/80">{lines.join('\n')}</pre>}
+      {open && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-control bg-[#111115] p-3 font-mono text-[11px] leading-relaxed text-white/80">{lines.join('\n')}</pre>}
     </div>
   );
 }
@@ -219,7 +219,7 @@ function Watching({ r, now, reload }: { r: Release; now: number; reload: () => v
   const cur = pct(w.now), usual = pct(w.base);
   const go = async (what: string, fn: () => Promise<unknown>) => { setBusy(what); await fn(); setBusy(null); reload(); };
   return (
-    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-line px-3 py-2.5 text-[12.5px]">
+    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-line px-3 py-2.5 text-[12.5px]">
       <span className="relative flex size-2.5 shrink-0" aria-hidden><span className="absolute inset-0 animate-ping rounded-full bg-blue/50 motion-reduce:hidden" /><span className="relative size-2.5 rounded-full bg-blue" /></span>
       <p className="tabular min-w-0 flex-1 text-ink-2">
         Watching the new version · {Math.floor(left / 60_000)}:{String(Math.floor((left % 60_000) / 1000)).padStart(2, '0')} left
@@ -245,9 +245,9 @@ function Lanes({ lanes, className }: { lanes: Lane[]; className?: string }) {
             const steps = stepsOf({ steps: l.steps, status: '' });
             return (
               <tr key={l.key}>
-                <th scope="row" className="truncate rounded-l-[12px] bg-raised/60 px-2.5 py-1.5 text-left font-medium text-ink">{l.label}{l.note && <span className="block truncate text-[11px] font-normal text-muted">{l.note}</span>}</th>
+                <th scope="row" className="truncate rounded-l-control bg-raised/60 px-2.5 py-1.5 text-left font-medium text-ink">{l.label}{l.note && <span className="block truncate text-[11px] font-normal text-muted">{l.note}</span>}</th>
                 {steps.map((st, i) => (
-                  <td key={st.key} className={cx('bg-raised/60 py-1.5 text-center', i === steps.length - 1 && 'rounded-r-[12px]', st.state === 'todo' && 'opacity-50')}>
+                  <td key={st.key} className={cx('bg-raised/60 py-1.5 text-center', i === steps.length - 1 && 'rounded-r-control', st.state === 'todo' && 'opacity-50')}>
                     <span className="inline-flex flex-col items-center gap-0.5">
                       <StatusMark state={MARK[st.state]} size={18} solid={st.state === 'done'} label={`${labelOf(st.key)}: ${st.state}`} />
                       <span className="tabular min-h-[13px] text-[10.5px] text-muted">{st.state === 'done' || st.state === 'failed' ? dur(st.ms) : ''}</span>
@@ -281,7 +281,7 @@ export function HowReleases({ serviceId, worker, cfg, onChange, className }: { s
   return (
     <Card className={cx('p-5 md:p-6', className)}>
       <CardHeader icon={<ShieldCheck size={19} />} title="How releases work" sub="A new version takes over without dropping anyone" />
-      {line && <p className="mt-4 rounded-[16px] bg-ok/10 px-4 py-3 text-[13.5px] font-medium text-ok">{line}<span className="block text-[12px] font-normal text-muted">Counted from the proxy’s own log while visitors moved over.</span></p>}
+      {line && <p className="mt-4 rounded-tile bg-ok/10 px-4 py-3 text-[13.5px] font-medium text-ok">{line}<span className="block text-[12px] font-normal text-muted">Counted from the proxy’s own log while visitors moved over.</span></p>}
       <div className="mt-2 divide-y divide-line">
         {!worker && (
           <Row title="Let it finish" body={`Before the old version stops, it finishes what it’s doing: up to ${secs(cfg.drainSeconds)}${cfg.websockets ? ', longer because this app keeps live connections' : ''}.`}>

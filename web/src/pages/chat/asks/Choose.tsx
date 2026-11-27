@@ -115,11 +115,11 @@ function Cards({ spec, askId, busy, error, send }: KindProps<'choose'>) {
       )}
       {!list && !loadError && (
         <div className="grid grid-cols-1 gap-2 @md:grid-cols-2" aria-busy="true" aria-label={`Loading your ${words[1]}`}>
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[74px] rounded-[18px]" />)}
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[74px] rounded-tile" />)}
         </div>
       )}
       {loadError && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-[16px] bg-bad/8 px-3.5 py-3 text-[13px] text-bad">
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-bad/8 px-3.5 py-3 text-[13px] text-bad">
           <span className="flex-1">Couldn’t load your {words[1]}: {loadError}</span>
           <Button size="sm" variant="secondary" icon={<RotateCw size={13} />} onClick={retry}>Try again</Button>
         </div>
@@ -136,9 +136,9 @@ function Cards({ spec, askId, busy, error, send }: KindProps<'choose'>) {
             {spec.allowNew && (
               <button type="button" role="option" aria-selected={sel[0] === NEW} aria-label={spec.allowNew.label} tabIndex={ids.length - 1 === focusable ? 0 : -1}
                 ref={(el) => { refs.current[ids.length - 1] = el; }} onClick={(e) => { e.currentTarget.focus(); toggle(NEW); }} onKeyDown={(e) => onKey(e, ids.length - 1)}
-                className={cx('flex min-h-[74px] w-full items-center gap-3 rounded-[18px] border border-dashed p-3 text-left outline-none transition-[border,background,transform] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft active:scale-[0.99]',
+                className={cx('flex min-h-[74px] w-full items-center gap-3 rounded-tile border border-dashed p-3 text-left outline-none transition-[border,background,transform] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft active:scale-[0.99]',
                   sel[0] === NEW ? 'border-blue bg-blue-soft' : 'border-line-strong hover:border-blue/60 hover:bg-blue-soft/50')}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-blue-soft text-blue-text"><Plus size={18} /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-control bg-blue-soft text-blue-text"><Plus size={18} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-medium text-blue-text">{spec.allowNew.label}</span>
                   {spec.allowNew.hint && <span className="block truncate text-[12.5px] text-muted">{spec.allowNew.hint}</span>}
@@ -166,10 +166,10 @@ function OptionCard({ o, source, on, multiple, tab, onPick, onKey, ref }: CardPr
   return (
     <button type="button" role="option" aria-selected={on} aria-label={[o.label, o.recommended && 'recommended', line, o.state?.text, count].filter(Boolean).join(', ')} tabIndex={tab ? 0 : -1} ref={ref} data-recommended={o.recommended || undefined}
       onClick={(e) => { e.currentTarget.focus(); onPick(); }} onKeyDown={onKey}
-      className={cx('group flex min-h-[74px] w-full items-center gap-3 rounded-[18px] border p-3 text-left outline-none transition-[border,background,box-shadow,transform] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft active:scale-[0.99]',
+      className={cx('group flex min-h-[74px] w-full items-center gap-3 rounded-tile border p-3 text-left outline-none transition-[border,background,box-shadow,transform] duration-200 focus-visible:ring-4 focus-visible:ring-blue-soft active:scale-[0.99]',
         on ? 'border-blue bg-blue-soft/70 shadow-[inset_0_0_0_1px_var(--blue)]' : 'border-line bg-surface hover:border-line-strong hover:bg-raised/70')}>
       {(logo || source) && (
-        <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-raised text-ink">
+        <span className="grid size-10 shrink-0 place-items-center rounded-control bg-raised text-ink">
           {logo ? <BrandLogo id={logo} size={21} /> : <Globe size={18} className="text-muted" />}
         </span>
       )}
