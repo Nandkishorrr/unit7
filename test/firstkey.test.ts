@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ssh2 from 'ssh2';
-import { testApp, testOrg, ok } from './helpers.ts';
+import { testApp, testOrg, ok, edKeyPair } from './helpers.ts';
 import { all, get, id, json, run } from '../src/db.ts';
 import { fingerprint, ssh, type ExecOptions } from '../src/connectors/ssh.ts';
 import { buildInventory } from '../src/discovery/xray.ts';
@@ -57,7 +57,7 @@ function machine(app: App, xray: string) {
   return seen;
 }
 const events = (app: App, type: string) => all<{ message: string; data: string }>(app.db, 'SELECT message, data FROM events WHERE type = ?', type);
-const KEY = () => ssh2.utils.generateKeyPairSync('ed25519').private;
+const KEY = () => edKeyPair().private;
 
 test('a person connects a fresh box: Unit7 prepares it by itself, as that person, with live progress', async () => {
   const app = testApp(); const o = await testOrg(app);
@@ -117,7 +117,7 @@ test('an AI’s connect follows its autonomy: at "Ask first" the preparation wai
 const PASSWORD = 'Corr3ct-r00t-Passw0rd!';
 const SHARED_XRAY = NODE_ON_3000;
 async function sshServer(home: string) {
-  const hostKey = ssh2.utils.generateKeyPairSync('ed25519').private;
+  const hostKey = edKeyPair().private;
   const stats = { passwords: 0, wrong: 0, keyLogins: 0 };
   const file = join(home, '.ssh', 'authorized_keys');
   const srv = new ssh2.Server({ hostKeys: [hostKey] }, (client) => {
@@ -166,7 +166,7 @@ test('the root password, once: fingerprint first, key added once, proven, passwo
   const home = mkdtempSync(join(tmpdir(), 'unit7-root-'));
   const mac = mkdtempSync(join(tmpdir(), 'unit7-mac-'));
   mkdirSync(join(mac, '.ssh'));
-  const macPub = ssh2.utils.generateKeyPairSync('ed25519', { comment: 'sam@laptop' }).public;
+  const macPub = edKeyPair({ comment: 'sam@laptop' }).public;
   writeFileSync(join(mac, '.ssh', 'id_ed25519.pub'), `${macPub}\n`);
   const realHome = process.env.HOME;
   process.env.HOME = mac;
@@ -247,8 +247,8 @@ test('three wrong passwords in 10 minutes and Unit7 stops trying; it never retri
 
 test('the key script is idempotent: no duplicates, a last line without a newline kept whole, keys matched by their body', async () => {
   const home = mkdtempSync(join(tmpdir(), 'unit7-keys-'));
-  const k1 = ssh2.utils.generateKeyPairSync('ed25519', { comment: 'unit7@box' }).public.trim();
-  const k2 = ssh2.utils.generateKeyPairSync('ed25519', { comment: 'sam@laptop' }).public.trim();
+  const k1 = edKeyPair({ comment: 'unit7@box' }).public.trim();
+  const k2 = edKeyPair({ comment: 'sam@laptop' }).public.trim();
   mkdirSync(join(home, '.ssh'));
   writeFileSync(join(home, '.ssh', 'authorized_keys'), `${k2.replace('sam@laptop', 'old-comment')}`); // no final newline, another comment
   const runIt = () => new Promise<string>((resolve) => {

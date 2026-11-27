@@ -5,7 +5,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type AddressInfo } from 'node:net';
 import ssh2 from 'ssh2';
-import { testApp, testOrg, ok } from './helpers.ts';
+import { testApp, testOrg, ok, edKeyPair } from './helpers.ts';
 import { get, run } from '../src/db.ts';
 import { ssh } from '../src/connectors/ssh.ts';
 
@@ -16,7 +16,7 @@ after(() => ssh(app).closeAll());
 // an SSH server that refuses every key, counting connections that tried to sign in
 async function refusingServer() {
   const seen = new Set<object>();
-  const srv = new ssh2.Server({ hostKeys: [ssh2.utils.generateKeyPairSync('ed25519').private] }, (client) => {
+  const srv = new ssh2.Server({ hostKeys: [edKeyPair().private] }, (client) => {
     client.on('authentication', (a) => { seen.add(client); a.reject(['publickey']); }).on('error', () => undefined);
   });
   await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
@@ -76,7 +76,7 @@ test('a server that doesn’t answer is tried after 20 seconds, then 1, 5 and 15
   Date.now = () => realNow() + offset;
   try {
     const o = await testOrg(app);
-    const key = ssh2.utils.generateKeyPairSync('ed25519').private;
+    const key = edKeyPair().private;
     const c = await o.h('server.connect', { name: 'Gone', host: '127.0.0.1', port, privateKey: key });
     assert.equal((c as any).error.code, 'unreachable');
     const srv = get<{ id: string }>(app.db, `SELECT id FROM servers WHERE org_id = ? AND name = 'gone'`, o.orgId)!.id;

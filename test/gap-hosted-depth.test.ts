@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ssh2 from 'ssh2';
-import { testApp, testOrg, ok } from './helpers.ts';
+import { testApp, testOrg, ok, edKeyPair } from './helpers.ts';
 import { fakeApi, account, type Req } from './clouds-fakes.ts';
 import { all, get, id, run } from '../src/db.ts';
 import { ssh } from '../src/connectors/ssh.ts';
@@ -597,7 +597,7 @@ function droplets(st: any) {
   };
 }
 async function dropletWorld(st: any) {
-  const w = await world({ do: droplets(st) }), acc = w.acc('digitalocean'), sid = id('srv'), keys = ssh2.utils.generateKeyPairSync('ed25519');
+  const w = await world({ do: droplets(st) }), acc = w.acc('digitalocean'), sid = id('srv'), keys = edKeyPair();
   st.box ??= { size_slug: 's-1vcpu-2gb', disk: 50, status: 'active', region: { slug: 'nyc3' } };
   w.app.vault.put(w.o.orgId, 'credential://ssh/drop/private-key', keys.private, { kind: 'ssh_key', by: 'test' });
   run(w.app.db, `INSERT INTO servers (id, org_id, name, host, username, key_ref, status, facts, provider_ref, account_id) VALUES (?, ?, 'drop', '203.0.113.9', 'root', 'credential://ssh/drop/private-key', 'ready', ?, 'digitalocean:droplet:9', ?)`, sid, w.o.orgId, JSON.stringify({ sudo: 'root', cpus: 1, mem_total: 2e9, mem_available: 1e9, disk_total: 50e9, disk_used: 10e9 }), acc);

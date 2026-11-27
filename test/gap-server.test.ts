@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import ssh2 from 'ssh2';
-import { testApp, testOrg, ok } from './helpers.ts';
+import { testApp, testOrg, ok, edKeyPair } from './helpers.ts';
 import { fakeApi, account, type Req } from './clouds-fakes.ts';
 import { makeBox, realShell, stubDir } from './fake-box.ts';
 import { COOLIFY_HOST } from './xray-fixtures.ts';
@@ -34,7 +34,7 @@ vpsTiming.pollMs = 1; vpsTiming.waitMs = 200;
 const apps: App[] = [];
 after(() => { for (const a of apps) hostinger(a).closeAll(); });
 const bin = stubDir();
-const pair = (comment?: string) => ssh2.utils.generateKeyPairSync('ed25519', comment ? { comment } : {});
+const pair = (comment?: string) => edKeyPair(comment ? { comment } : {});
 async function setup() {
   const app = testApp(); apps.push(app);
   const o = await testOrg(app);

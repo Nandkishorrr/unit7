@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { testApp, testOrg, ok } from './helpers.ts';
+import { testApp, testOrg, ok, edKeyPair } from './helpers.ts';
 import { account, fakeApi, type Req } from './clouds-fakes.ts';
 import { ssh, type ExecOptions } from '../src/connectors/ssh.ts';
 import { get, id, json, run } from '../src/db.ts';
@@ -248,7 +248,7 @@ test('connecting a Coolify server: ready at once, shared, and nothing on it chan
     if (command.includes('os_id=')) return done(FACTS('coolify=Up 3 days\nweb=coolify-proxy|traefik:v3.6'));
     return String(e.stdin ?? '') === XRAY_PROBE ? done(COOLIFY_HOST) : done();
   };
-  const r = ok(await o.h('server.connect', { name: 'vps', host: '203.0.113.9', privateKey: ssh2.utils.generateKeyPairSync('ed25519').private }));
+  const r = ok(await o.h('server.connect', { name: 'vps', host: '203.0.113.9', privateKey: edKeyPair().private }));
   assert.equal(r.status, 'ready');
   await preparing.get(r.serverId);
   assert.equal(get<{ status: string }>(app.db, 'SELECT status FROM servers WHERE id = ?', r.serverId)!.status, 'ready');

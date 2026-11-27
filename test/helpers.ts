@@ -9,6 +9,7 @@ import { execute, type Actor } from '../src/tools/runtime.ts';
 import { run } from '../src/db.ts';
 import type { Role } from '../src/policy.ts';
 import '../src/tools/index.ts';
+import ssh2 from 'ssh2';
 
 // tests must never find (and write test backups into) the real Google Drive / Dropbox on this computer
 process.env.UNIT7_SYNC_HOME ??= mkdtempSync(join(tmpdir(), 'unit7-synchome-'));
@@ -51,3 +52,12 @@ export function fakeBucket() {
   return new Promise<{ endpoint: string; objects: Map<string, Buffer>; close: () => void }>((r) => server.listen(0, '127.0.0.1', () => r({ endpoint: `http://127.0.0.1:${(server.address() as { port: number }).port}`, objects, close: () => server.close() })));
 }
 
+
+// An ed25519 key pair from ssh2 for tests. ssh2's generator makes one its own parser can't read about 1 time in 400
+// (8 of 3,000 here), which failed CI at random. Unit7 itself makes keys with ssh-keygen, so this is test-only.
+export function edKeyPair(o: { comment?: string } = {}) {
+  for (;;) {
+    const k = ssh2.utils.generateKeyPairSync('ed25519', o);
+    if (!(ssh2.utils.parseKey(k.private) instanceof Error) && !(ssh2.utils.parseKey(k.public) instanceof Error)) return k;
+  }
+}
