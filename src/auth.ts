@@ -55,11 +55,24 @@ export function actorOf(p: Principal, agent?: string): Actor {
 
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'org';
 
-export async function signup(db: DB, i: { email: string; name: string; password: string; orgName?: string }) {
+// The person who set this Unit7 up: the first account. Things that reach the computer Unit7 runs on (its folders,
+// its CLI sign-ins, its Terminal) and making new organizations are theirs alone, whatever role someone else holds
+// in whichever organization. Older installs have no record, so there it's the first user ever made.
+export function instanceOwner(db: DB): string | undefined {
+  return get<{ value: string }>(db, `SELECT value FROM instance WHERE key = 'owner'`)?.value
+    ?? get<{ id: string }>(db, 'SELECT id FROM users ORDER BY rowid LIMIT 1')?.id;
+}
+
+// firstOnly: this sign-up is the set-up of a new Unit7. Checked inside the same transaction that makes the account,
+// so two sign-ups racing on an empty install can't both win.
+export async function signup(db: DB, i: { email: string; name: string; password: string; orgName?: string }, o: { firstOnly?: boolean } = {}) {
   if (!validPassword(i.password)) throw new Unit7Error('weak_password', 'Use a password of at least 10 characters.');
   if (get(db, 'SELECT 1 FROM users WHERE email = ?', i.email)) throw new Unit7Error('email_taken', 'That email already has an account. Sign in instead.', 409);
   const passwordHash = await hashPassword(i.password);
   return tx(db, () => {
+    const first = !get(db, 'SELECT 1 FROM users LIMIT 1');
+    if (o.firstOnly && !first) throw new Unit7Error('forbidden', 'This Unit7 is already set up. Ask an admin for an invite.', 403);
+    if (get(db, 'SELECT 1 FROM users WHERE email = ?', i.email)) throw new Unit7Error('email_taken', 'That email already has an account. Sign in instead.', 409);
     const userId = id('usr');
     const orgId = id('org');
     let slug = slugOf(i.orgName ?? i.name);
@@ -67,6 +80,7 @@ export async function signup(db: DB, i: { email: string; name: string; password:
     run(db, 'INSERT INTO users (id, email, name, password_hash) VALUES (?, ?, ?, ?)', userId, i.email, i.name, passwordHash);
     run(db, 'INSERT INTO orgs (id, name, slug) VALUES (?, ?, ?)', orgId, i.orgName ?? `${i.name}'s workspace`, slug);
     run(db, 'INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, ?)', orgId, userId, 'owner');
+    if (first) run(db, `INSERT INTO instance (key, value) VALUES ('owner', ?) ON CONFLICT (key) DO NOTHING`, userId);
     return { userId, orgId };
   });
 }

@@ -3,6 +3,7 @@
 // restore. Every message passes the secret scrubber first, and one kind of alert about one thing is
 // sent at most once per 10 minutes.
 import type { App } from '../app.ts';
+import { safeFetch } from '../netguard.ts';
 import type { Unit7Event } from '../events.ts';
 import { all, json } from '../db.ts';
 import { Redactor } from '../redact.ts';
@@ -125,7 +126,7 @@ const recent = new Map<string, number>(); // `${org}:${type}:${resource}` -> las
 
 type Send = (url: string, init: RequestInit) => Promise<unknown>;
 
-export async function deliver(app: App, e: Unit7Event, send: Send = (u, i) => fetch(u, { ...i, signal: AbortSignal.timeout(10_000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; })) {
+export async function deliver(app: App, e: Unit7Event, send: Send = (u, i) => safeFetch(u, { ...i, signal: AbortSignal.timeout(10_000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; })) {
   const kind = ALERTS[e.type];
   if (!kind || e.live) return 0;
   // quiet hours (the server watch's setting): its non-critical alerts stay in Activity, off the phone

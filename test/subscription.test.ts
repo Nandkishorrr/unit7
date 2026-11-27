@@ -162,9 +162,10 @@ test('a subscription is one person’s: not a teammate’s, not a token’s, not
     const st = (await mate('GET', '/api/agent/status')).body;
     assert.equal(st.brain, null);
     assert.equal(st.brains.find((b: any) => b.id === 'claude').state, 'taken');
+    // the Claude sign-in on this Mac belongs to the person who set Unit7 up here: a teammate can't take it, taken or not
     const no = await mate('POST', '/api/agent/brain', { brain: 'claude' });
-    assert.equal(no.status, 409);
-    assert.match(no.body.error.message, /Use an API key or your own AI/);
+    assert.equal(no.status, 403);
+    assert.match(no.body.error.message, /from the Mac where Unit7 runs/);
     const sent = (await mate('POST', '/api/agent/conversations', { message: 'What servers do I have?' })).body;
     assert.equal(sent.via, 'rules', 'with no AI of their own they get the plain answer, not Sam’s');
     await new Promise((r) => setTimeout(r, 150));

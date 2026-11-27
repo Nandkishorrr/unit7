@@ -71,12 +71,13 @@ export function decide(p: PolicyInput): { decision: Decision; why: string } {
   // Agents act within the environment's autonomy level. No environment = org-level resource,
   // treated like production (the safest reading) — except bookkeeping that touches no
   // infrastructure, like creating a project or remembering a fact.
-  if ((!env || env.orgWide) && p.risk === 'write' && ORG_BOOKKEEPING.has(p.action)) return { decision: 'allow', why: 'bookkeeping' };
   const level = env?.autonomy ?? 2;
   const prod = !env || env.kind === 'production';
+  // Observe means look only: checked first, so not even bookkeeping gets through
   if (level <= 0) {
     return p.risk === 'read' ? { decision: 'allow', why: 'observe' } : { decision: 'deny', why: `Autonomy${where} is set to Observe: the agent can look but not act.` };
   }
+  if ((!env || env.orgWide) && p.risk === 'write' && ORG_BOOKKEEPING.has(p.action)) return { decision: 'allow', why: 'bookkeeping' };
   if (p.risk === 'read') return { decision: 'allow', why: 'read' };
   if (rule === 'restricted') return { decision: 'approve', why: `${p.action.replace(/_/g, ' ')}${where} is restricted, so a human must approve it.` };
   if (p.green && p.risk === 'write') return { decision: 'allow', why: 'it only creates or copies, so nothing that exists changes' };

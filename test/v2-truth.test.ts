@@ -191,6 +191,9 @@ test('T23: a backup never fills the disk: machines keep 15% free, a person can g
   assert.equal(roomVerdict(`${200 * GB} ${181 * GB}`, false), undefined);
   assert.match(roomVerdict(`${200 * GB} ${20 * GB}`, false)!, /only 20\.0 GB free, and Unit7 keeps 30\.0 GB free/);
   assert.equal(roomVerdict(`${200 * GB} ${20 * GB}`, true), undefined, 'a person may need that copy before a risky change');
+  // a big disk: 15% of 1 TB is 150 GB, but the reserve stops at 50 GB, so 120 GB free is plenty and 40 GB isn't
+  assert.equal(roomVerdict(`${1000 * GB} ${120 * GB}`, false), undefined);
+  assert.match(roomVerdict(`${1000 * GB} ${40 * GB}`, false)!, /only 40\.0 GB free, and Unit7 keeps 50\.0 GB free/);
   assert.match(roomVerdict(`${200 * GB} ${0.4 * GB}`, true)!, /only 0\.4 GB/);
   assert.equal(roomVerdict('', false), undefined, 'unreadable: the dump itself will say');
   // the probe walks up to a folder that exists, because the backup folder may not yet

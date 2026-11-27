@@ -4,7 +4,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { createGzip } from 'node:zlib';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 import type { App } from '../app.ts';
@@ -25,17 +25,27 @@ export function chooseFolder(): Promise<string | undefined> {
 
 // A real folder, and never one whose contents mustn't leave this computer: the whole disk, your home folder,
 // or anything holding Unit7's own data.
-export function checkFolder(path: string, unit7Home: string): string {
-  const raw = path.trim().replace(/^~(?=\/|$)/, homedir());
+export function checkFolder(path: string, unit7Home: string, userHome = homedir()): string {
+  const raw = path.trim().replace(/^~(?=\/|$)/, userHome);
   if (!isAbsolute(raw)) throw new Unit7Error('bad_folder', 'Give the full path, like ~/code/shop.', 400);
-  const dir = resolve(raw);
+  const given = resolve(raw);
   let isDir = false;
-  try { isDir = statSync(dir).isDirectory(); } catch { /* missing */ }
-  if (!isDir) throw new Unit7Error('bad_folder', `${dir} isn’t a folder on this computer.`, 400);
+  try { isDir = statSync(given).isDirectory(); } catch { /* missing */ }
+  if (!isDir) throw new Unit7Error('bad_folder', `${given} isn’t a folder on this computer.`, 400);
+  // judged by where it really is (a link named like a project can point anywhere); handed back as it was given
+  const real = (p: string) => { try { return realpathSync(p); } catch { return resolve(p); } };
+  const dir = real(given);
   const inside = (a: string, b: string) => { const r = relative(a, b); return !r.startsWith('..') && !isAbsolute(r); };
-  if (dir === '/' || dir === homedir() || inside(dir, resolve(unit7Home))) throw new Unit7Error('bad_folder', 'Pick your project’s own folder, not one that holds your whole computer or Unit7’s data.', 400);
-  return dir;
+  const home = real(userHome), data = real(unit7Home);
+  // the whole disk, the home folder, anything holding Unit7's data, and anything inside it (other people's uploads and exports)
+  if (dir === '/' || dir === home || dir === real(homedir()) || inside(dir, data) || inside(data, dir)) throw new Unit7Error('bad_folder', 'Pick your project’s own folder, not one that holds your whole computer or Unit7’s data.', 400);
+  // where keys and sign-ins live: the hidden folders straight under home (.ssh, .aws, .config, .gnupg, .kube, .docker…),
+  // the Mac's Library, and the system's own folders. A project never lives there, and packing one would carry keys off.
+  const top = inside(home, dir) ? relative(home, dir).split(/[\\/]/)[0]! : '';
+  if (top.startsWith('.') || top === 'Library' || SYSTEM_DIRS.some((s) => dir === s || dir.startsWith(`${s}/`))) throw new Unit7Error('bad_folder', 'That folder holds keys or system files, not a project. Pick your project’s own folder.', 400);
+  return given;
 }
+const SYSTEM_DIRS = ['/etc', '/private/etc', '/root', '/var/root', '/boot', '/proc', '/sys', '/dev', '/usr', '/bin', '/sbin', '/System', '/Library'];
 
 const SKIP = new Set(['node_modules', '.git', 'dist', '.next']);
 // folders that never go into a site: whatever builds it makes them again, or they're only this computer's business

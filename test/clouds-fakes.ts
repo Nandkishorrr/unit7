@@ -22,7 +22,9 @@ export async function fakeApi(handler: (r: Req) => unknown) {
 export function account(app: App, orgId: string, provider: string, value: string, name = provider) {
   const id = `acc_${randomBytes(6).toString('hex')}`, slug = `${provider}-${id.slice(4, 10)}`, ref = `credential://${provider}/${slug}/token`;
   run(app.db, `INSERT INTO accounts (id, org_id, provider, name, slug, meta, status) VALUES (?, ?, ?, ?, ?, ?, 'verified')`, id, orgId, provider, name, slug, JSON.stringify({ ref }));
-  app.vault.put(orgId, ref, value, { kind: 'token', accountId: id });
+  // a value that names a CLI sign-in is stored the way the one-click sign-in stores it (connectors/oneclick.ts): only
+  // then is it honoured as one (S-05 in docs/SECURITY_AUDIT.md)
+  app.vault.put(orgId, ref, value, { kind: /^\s*\{\s*"cli"/.test(value) ? 'cli_signin' : 'token', accountId: id });
   return id;
 }
 

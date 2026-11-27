@@ -6,6 +6,17 @@ import { execFile } from 'node:child_process';
 import { Unit7Error } from '../errors.ts';
 import { assertReachable } from '../netguard.ts';
 
+// A stored secret may say "use this computer's CLI sign-in" instead of holding a key. That is honoured only when the
+// one-click sign-in stored it (kind cli_signin, written on this computer by connectors/oneclick.ts). The same words
+// pasted as a key are just a bad key: otherwise anyone who can paste a key could borrow the host's cloud sign-in.
+export function cliMarker<T extends { cli?: string }>(ctx: { app: { vault: { kindOf(orgId: string, ref: string): string | undefined } }; orgId: string }, ref: string, value: string): T | undefined {
+  let m: T | undefined;
+  try { m = JSON.parse(value) as T; } catch { return undefined; }
+  if (!m || typeof m !== 'object' || !('cli' in m)) return undefined;
+  if (ctx.app.vault.kindOf(ctx.orgId, ref) !== 'cli_signin') throw new Unit7Error('bad_key', 'This account’s key isn’t valid. Connect it again from Connections.', 400);
+  return m;
+}
+
 export type Tool = 'gcloud' | 'firebase' | 'aws' | 'az';
 const NAME: Record<Tool, string> = { gcloud: 'gcloud', firebase: 'the Firebase CLI', aws: 'the AWS CLI', az: 'the Azure CLI' };
 const LOGIN: Record<Tool, string> = { gcloud: 'gcloud auth login', firebase: 'firebase login', aws: 'aws sso login (or aws configure)', az: 'az login' };

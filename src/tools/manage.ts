@@ -324,12 +324,14 @@ export async function quarantinePath(ctx: Ctx, s: ServerRow, p: Part, path: stri
 // Goes inside an `sh -c '…'`, so no single quotes; YAML's own quoting ('' for ') keeps any password intact.
 export const mongoAs = (tool: string) => `if [ -n "$MONGO_INITDB_ROOT_USERNAME" ]; then f=$(mktemp); chmod 600 "$f"; q=$(printf "\\047"); { printf "password: %s" "$q"; printf %s "$MONGO_INITDB_ROOT_PASSWORD" | sed "s/$q/$q$q/g"; printf "%s\\n" "$q"; } > "$f"; ${tool} --username="$MONGO_INITDB_ROOT_USERNAME" --authenticationDatabase=admin --config="$f"; r=$?; rm -f "$f"; exit $r; fi; exec ${tool}`;
 // A backup must never be what fills the disk. Before writing one, Unit7 reads the room where it goes: a machine keeps 15%
-// of the disk free, a person at the keyboard can go down to 1 GB (they may need that copy before a risky change).
+// of the disk free, but never asks for more than 50 GB (on a 1 TB disk 15% is 150 GB: with 120 GB free it refused every
+// automatic copy, which protects nothing). A person at the keyboard can go down to 1 GB (they may need that copy before
+// a risky change).
 export const ROOM_PROBE = 'd="$1"; while [ ! -d "$d" ]; do d=$(dirname "$d"); done; df -Pk "$d" | awk \'NR==2{printf "%.0f %.0f\\n", $2*1024, $4*1024}\'';
 export function roomVerdict(out: string, person: boolean, gb = 1e9): string | undefined {
   const [total, free] = out.trim().split(/\s+/).map(Number);
   if (!total || !Number.isFinite(free)) return undefined; // couldn't read it: the dump's own failure says more
-  const need = person ? gb : Math.max(0.15 * total, 2 * gb);
+  const need = person ? gb : Math.max(Math.min(0.15 * total, 50e9), 2 * gb);
   return free! < need ? `there’s only ${(free! / 1e9).toFixed(1)} GB free, and Unit7 keeps ${(need / 1e9).toFixed(1)} GB free so a backup can’t fill the disk` : undefined;
 }
 export async function freshBackup(ctx: Ctx, s: ServerRow, p: Part, why: string) {

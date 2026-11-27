@@ -21,6 +21,7 @@ const lastChain = new Map<string, string>();
 // which deletes wait (ops/index.ts): an AI's goes through a person at any autonomy, then the wait starts
 let holds: { isHeld(tool: string, input: Record<string, unknown>, actor: Actor): boolean; hold(app: App, orgId: string, a: { id: string; tool: string; actor: Actor; by: string }): string } | undefined;
 export const setHolds = (h: typeof holds) => { holds = h; };
+export const holdsFor = () => holds; // for tests: the rule as it's registered
 export const gateRules: ((db: DB, orgId: string, input: Record<string, unknown>) => string | undefined)[] = [];
 
 export interface Actor {
@@ -264,7 +265,14 @@ export function openInput(app: App, orgId: string, approvalId: string, stored: s
     return [k, v.json ? JSON.parse(open) : open];
   }));
 }
-export const viewInput = (stored: string) => Object.fromEntries(Object.entries(json<Record<string, unknown>>(stored, {})).map(([k, v]) => [k, isSealed(v) ? v.view ?? '[sensitive]' : v]));
+// What a person or an AI sees of a waiting action: sensitive fields masked, and anything that looks like a secret
+// taken out of the rest (a password typed into a command). The stored copy is untouched, so what runs is exactly
+// what was asked.
+export const viewInput = (stored: string) => {
+  const r = new Redactor();
+  // a sealed field shows what its tool chose to show (names without values, say), as it is; every other field is scrubbed
+  return Object.fromEntries(Object.entries(json<Record<string, unknown>>(stored, {})).map(([k, v]) => [k, isSealed(v) ? v.view ?? '[sensitive]' : (r.redactDeep({ [k]: v }) as Record<string, unknown>)[k]]));
+};
 
 // Tools whose job is to show a person a value wrap it as { __reveal: value }. Only a human caller
 // gets it back; audit rows, events and agents get a placeholder. Everything else is redacted.
@@ -444,7 +452,8 @@ async function runTool(app: App, orgId: string, actor: Actor, name: string, rawI
     const decided = held && plain.decision === 'allow' ? { decision: 'approve' as const, why: 'An AI’s delete waits for a person at any autonomy, then 48 hours more.' }
       : o.askFirst && plain.decision === 'allow' ? { decision: 'approve' as const, why: typeof o.askFirst === 'string' ? o.askFirst : 'Seven asks before doing this.' } : fix && plain.decision === 'allow' ? { decision: 'approve' as const, why: 'You asked for this fix from your phone, so it waits for your OK.' } : plain;
     // an approval card shows the tier, what happens, and the literal command
-    const d = assessed?.shows || assessed?.impact ? { ...decided, why: [decided.why, `${TIER_NAMES[assessed.tier]}.`, assessed.impact, assessed.shows && `Runs: ${assessed.shows}`].filter(Boolean).join(' ') } : decided;
+    // the reason is stored, listed and sent to a phone: a secret typed into the command doesn't go with it
+    const d = assessed?.shows || assessed?.impact ? { ...decided, why: redactor.redact([decided.why, `${TIER_NAMES[assessed.tier]}.`, assessed.impact, assessed.shows && `Runs: ${assessed.shows}`].filter(Boolean).join(' ')) } : decided;
     if (d.decision === 'deny') return { status: 'denied', why: d.why, auditId: audit('denied', { error: d.why }) };
     if (o.approvalId) {
       // single use: the status flip is the lock; the action must be exactly the one approved

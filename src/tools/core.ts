@@ -14,6 +14,11 @@ import { hostinger } from '../connectors/hostinger.ts';
 import { keptMarks } from '../kept.ts';
 import { foundProjects } from './xray.ts';
 
+// the fields account.connect takes from a caller, per provider (see its run)
+const CONNECT_META: Record<string, Record<string, RegExp>> = { coolify: { serverId: /^srv_[\w-]{12}$/, apiPort: /^\d{1,5}$/ } };
+// a stored secret that says "use this computer's own CLI sign-in" ({"cli":"gcloud"…}) instead of holding a key
+export const isCliMarker = (value: string) => { try { const v = JSON.parse(value); return !!v && typeof v === 'object' && 'cli' in v; } catch { return false; } };
+
 export const PROVIDERS = ['ssh', 'smtp', 'generic', 'coolify', ...CATALOG.map((p) => p.id)] as [string, ...string[]];
 const ENV_KINDS = ['development', 'staging', 'production', 'custom'] as const;
 const ruleSchema = z.record(z.string().regex(/^[a-z_]+$/), z.enum(['allowed', 'restricted', 'prohibited']));
@@ -165,15 +170,26 @@ defineTool({
 defineTool({
   name: 'account.connect', title: 'Connect a provider account', risk: 'write', action: 'vault_write', sensitive: ['token'], peopleOnly: true,
   description: 'Connect an identity at a provider by storing its API token in the vault. People only. The name is automatic unless given.',
-  input: z.object({ provider: z.enum(PROVIDERS), name: name.optional(), token: z.string().trim().min(8).max(20_000), meta: z.record(z.string(), z.string()).optional() }),
+  input: z.object({ provider: z.enum(PROVIDERS), name: name.optional(), token: z.string().trim().min(8).max(20_000), meta: z.record(z.string(), z.string()).optional().describe('Only for coolify: serverId and apiPort') }),
   async run(ctx, i) {
     requireHuman(ctx, 'paste a provider credential');
+    // What a caller may say about an account besides its key: the few fields a provider needs, checked, and nothing else.
+    // An account's other settings (where its secret lives, who approves from a phone, how it signed in) are written by
+    // Unit7's own code, never taken from input: a caller who could set them could point the account at someone else's
+    // secret or name themselves an approver.
+    const allowed = CONNECT_META[i.provider] ?? {};
+    for (const [k, v] of Object.entries(i.meta ?? {})) {
+      if (!allowed[k]?.test(v)) throw new Unit7Error('invalid_input', allowed[k] ? `meta.${k} isn’t valid.` : `${i.provider} accounts don’t take meta.${k}.`);
+    }
+    // a "key" that only names a sign-in on the computer Unit7 runs on isn't a key: those are made by the one-click
+    // sign-in, on that computer, and nowhere else
+    if (isCliMarker(i.token)) throw new Unit7Error('bad_key', 'That isn’t a key. Paste the provider’s own key or token.', 400);
     const n = accountName(ctx.app, ctx.orgId, i.provider, i.name ?? CATALOG.find((p) => p.id === i.provider)?.name ?? i.provider[0]!.toUpperCase() + i.provider.slice(1));
     const ref = makeRef(i.provider, n.slug, 'token');
     const accountId = id('acc');
     tx(ctx.db, () => {
       run(ctx.db, 'INSERT INTO accounts (id, org_id, provider, name, slug, meta) VALUES (?, ?, ?, ?, ?, ?)',
-        accountId, ctx.orgId, i.provider, n.name, n.slug, JSON.stringify({ ref, ...i.meta }));
+        accountId, ctx.orgId, i.provider, n.name, n.slug, JSON.stringify({ ...i.meta, ref }));
       ctx.app.vault.put(ctx.orgId, ref, i.token, { kind: 'api_token', accountId, by: ctx.actor.name });
     });
     ctx.redactor.add(i.token, ref);

@@ -16,7 +16,9 @@ export function untrusted(source: string, text: string) {
 
 const ACTOR: Actor = { kind: 'agent', id: 'warden', userId: null, name: 'Warden', role: 'agent', agent: 'Warden' };
 
-export async function escalate(app: App, orgId: string, title: string, brief: string): Promise<{ conversationId: string; via: 'unit7' | 'your-ai' }> {
+// readOnly: the brain may only look. Said to the gate (a look-only role), not just asked of the model in words:
+// the brief is built from logs and alerts, which is text anyone who can reach the app can write.
+export async function escalate(app: App, orgId: string, title: string, brief: string, o: { readOnly?: boolean } = {}): Promise<{ conversationId: string; via: 'unit7' | 'your-ai' }> {
   const { agentStatus, runAgent } = await import('./brain.ts');
   brief += (await import('../story/replay.ts')).storyNote(app.db, orgId, brief); // what changed and the likely cause, so the AI starts from the story
   const conversationId = id('cnv');
@@ -30,6 +32,6 @@ export async function escalate(app: App, orgId: string, title: string, brief: st
     run(app.db, `INSERT INTO messages (id, conversation_id, role, content, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET content = excluded.content`, m.id, conversationId, m.role, JSON.stringify(m.content), m.created_at);
     app.events.emit(orgId, 'agent.message', '', { live: true, data: { conversationId, message: m } });
   };
-  void runAgent({ app, orgId, actor: ACTOR, conversationId, message: brief, emit: emit as never }).catch((e) => console.error('escalation', e));
+  void runAgent({ app, orgId, actor: o.readOnly ? { ...ACTOR, role: 'readonly' } : ACTOR, conversationId, message: brief, emit: emit as never }).catch((e) => console.error('escalation', e));
   return { conversationId, via: 'unit7' };
 }

@@ -46,6 +46,10 @@ export async function serve(o: ServeOptions) {
     }
     const url = process.env.UNIT7_URL ?? `${tls ? 'https' : 'http'}://${o.host === '0.0.0.0' ? 'localhost' : o.host}:${info.port}`;
     console.log(`Unit7 is running at ${url}`);
+    // a new Unit7 others can reach: the first account needs this code, so it can't go to whoever finds the address first
+    void Promise.resolve(http.fetch(new Request('http://localhost/api/setup'))).then((r) => r.json() as Promise<{ needsCode?: boolean }>).then((s) => {
+      if (s.needsCode) console.log(`\nSetup code: ${app.services.setupCode as string}\nType it when you create the first account. It is only needed once.\n`);
+    }).catch(() => {});
     if (!tls && o.host !== '127.0.0.1' && o.host !== 'localhost') {
       console.warn('Warning: listening beyond localhost without TLS. Put Unit7 behind HTTPS (Caddy) or pass --tls-cert/--tls-key.');
     }

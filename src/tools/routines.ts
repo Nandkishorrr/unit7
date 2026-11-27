@@ -114,6 +114,10 @@ export function nextRun(spec: Schedule, after: Date, tzIn?: string | null): Date
 
 // --- who a run is ----------------------------------------------------------------------------------------------
 export const ROUTINE_AGENT = 'Routine';
+// A routine written as a question ("every Monday, look at X and tidy up") is answered by a model, and what it then
+// does is an AI deciding, not a step the person saved. It keeps the routine's limits (insideRoutine knows it by its
+// conversation) but not the exemption a saved step has from the 48-hour hold on deletes (ops/index.ts).
+export const ROUTINE_AI = 'Routine AI';
 // a run acts for its owner like their AI would: autonomy and approvals apply; someone who may only look stays look-only
 export const routineActor = (r: { name: string; owner_id: string }, role: Role): Actor =>
   ({ kind: 'agent', id: r.owner_id, userId: r.owner_id, name: `Routine “${r.name}”`, role: role === 'readonly' || role === 'auditor' ? role : 'agent', agent: ROUTINE_AGENT });
@@ -459,7 +463,7 @@ async function runAsk(app: App, r: Row, owner: Principal, runId: string, why: 's
   routineChats.set(convId, r.id);
   try {
     if (brain.kind === 'subscription') { const { runCli } = await import('../agent/subscription.ts'); await runCli({ app, p: owner, cli: brain.cli, conversationId: convId, message, emit }); }
-    else { const { runAgent } = await import('../agent/brain.ts'); await runAgent({ app, orgId: r.org_id, actor: routineActor(r, owner.role), conversationId: convId, message, emit, principal: owner }); }
+    else { const { runAgent } = await import('../agent/brain.ts'); await runAgent({ app, orgId: r.org_id, actor: { ...routineActor(r, owner.role), agent: ROUTINE_AI }, conversationId: convId, message, emit, principal: owner }); }
   } finally { routineChats.delete(convId); }
   const clip = (s: string) => (s.length > 400 ? `${s.slice(0, 400)}…` : s);
   if (failed) return { status: 'failed', summary: clip(failed), conversationId: convId };

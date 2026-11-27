@@ -3,15 +3,14 @@
 // bill). Azure Resource Manager over REST, read-only. UNIT7_AZURE_API / UNIT7_AZURE_LOGIN point at fakes in tests.
 import type { Ctx } from '../tools/runtime.ts';
 import { Unit7Error } from '../errors.ts';
-import { cached, call, cliJson } from './cloudcli.ts';
+import { cached, call, cliJson, cliMarker } from './cloudcli.ts';
 
 const ARM = () => process.env.UNIT7_AZURE_API ?? 'https://management.azure.com';
 const LOGIN = () => process.env.UNIT7_AZURE_LOGIN ?? 'https://login.microsoftonline.com';
 
 export async function azureToken(ctx: Ctx, acc: string): Promise<string> {
-  const { value } = ctx.credentialFor('azure', acc);
-  let marker: { cli?: string; subscription?: string } | undefined;
-  try { marker = JSON.parse(value); } catch { /* a service principal */ }
+  const { value, ref } = ctx.credentialFor('azure', acc);
+  const marker = cliMarker<{ cli?: string; subscription?: string }>(ctx, ref, value); // undefined: a service principal
   const token = await cached(`azure:${acc}`, async () => {
     if (marker?.cli === 'az') {
       const r = await cliJson<{ accessToken: string; expires_on?: number }>('az', ['account', 'get-access-token', '--resource', 'https://management.azure.com/', ...(marker.subscription ? ['--subscription', marker.subscription] : []), '--output', 'json']);

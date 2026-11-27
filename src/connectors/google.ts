@@ -6,7 +6,7 @@ import { createSign } from 'node:crypto';
 import type { Ctx } from '../tools/runtime.ts';
 import { get } from '../db.ts';
 import { Unit7Error } from '../errors.ts';
-import { cached, call, cli, cliJson } from './cloudcli.ts';
+import { cached, call, cli, cliJson, cliMarker } from './cloudcli.ts';
 
 const G = (svc: string) => (process.env.UNIT7_GOOGLE_API ? `${process.env.UNIT7_GOOGLE_API}/${svc}` : `https://${svc}.googleapis.com`);
 type Cred = { cli: 'gcloud' | 'firebase'; account?: string } | { type: 'service_account'; client_email: string; private_key: string; project_id?: string };
@@ -14,12 +14,14 @@ type Cred = { cli: 'gcloud' | 'firebase'; account?: string } | { type: 'service_
 // the account's own provider (a Google sign-in can sit on the Google Cloud tile or the Firebase one)
 export function googleCred(ctx: Ctx, acc: string): Cred {
   const provider = get<{ provider: string }>(ctx.db, 'SELECT provider FROM accounts WHERE id = ? AND org_id = ?', acc, ctx.orgId)?.provider ?? 'gcp';
-  return parseGoogleKey(ctx.credentialFor(provider, acc).value);
+  const { value, ref } = ctx.credentialFor(provider, acc);
+  // a CLI sign-in counts only when the one-click sign-in stored it (cloudcli.ts cliMarker): pasted, it's a bad key
+  return parseGoogleKey(value, !!cliMarker(ctx, ref, value));
 }
-export function parseGoogleKey(value: string): Cred {
+export function parseGoogleKey(value: string, cliSignIn = false): Cred {
   let c: any;
   try { c = JSON.parse(value); } catch { throw new Unit7Error('bad_key', 'That isn’t a Google service account key. Paste the whole .json file (it starts with {).', 400); }
-  if (c?.cli === 'gcloud' || c?.cli === 'firebase') return c;
+  if (cliSignIn && (c?.cli === 'gcloud' || c?.cli === 'firebase')) return c;
   if (c?.type !== 'service_account' || !c.client_email || !c.private_key) throw new Unit7Error('bad_key', 'That JSON isn’t a service account key (it needs "type": "service_account", a client_email and a private_key).', 400);
   return c;
 }

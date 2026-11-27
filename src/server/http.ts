@@ -11,7 +11,8 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { createReadStream, existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { redact } from '../redact.ts';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import type { App } from '../app.ts';
@@ -37,7 +38,7 @@ import { agentList, connectAgent, disconnectAgent } from '../agents/connect.ts';
 import { suggestions } from '../suggestions.ts';
 import { finishOAuth } from '../connectors/mcp-oauth.ts';
 import { MANIFEST_SCRIPT_HASH, connections, connectGithubCli, githubCliReady, cloudClis, connectCloudCli, cliSignIns, addCliSignIn, setupNtfy, startConnect, finishOpenRouter, githubManifestPage, githubCreated, githubInstalled, githubSignIn, githubAuthorized, provider as catalogProvider } from '../connectors/oneclick.ts';
-import { handleMcp } from '../mcp/server.ts';
+import { handleMcp, shiftLimited } from '../mcp/server.ts';
 import { answerAsk, optionsFor } from '../agent/asks.ts';
 import { chooseFolder, inspectFolder } from '../connectors/folder.ts';
 import { formParts, readZip, saveDrop, saveFolder } from '../live/upload.ts';
@@ -45,6 +46,8 @@ import { allHosts } from '../live/hosts.ts';
 import { SETUP_COMMANDS, openTerminal, terminalCommand } from '../agent/brain-setup.ts';
 
 type Env = { Variables: { principal?: auth.Principal } };
+// how many rows a list returns: 1 to 500, 100 when it isn't said or isn't a number (SQLite reads -1 as "all of them")
+const pageSize = (q: string | undefined) => Math.max(1, Math.min(Math.trunc(Number(q)) || 100, 500));
 const WEB = fileURLToPath(new URL('../../dist/web', import.meta.url));
 const COOKIE = 'unit7_session';
 
@@ -57,14 +60,17 @@ export function rateLimit(key: string, perMinute: number) {
   if (b.tokens < 1) throw new Unit7Error('rate_limited', 'Too many attempts. Wait a minute and try again.', 429);
   b.tokens -= 1;
   buckets.set(key, b);
-  if (buckets.size > 50_000) buckets.clear(); // ponytail: crude cap; per-key LRU if this ever matters
+  // a Map keeps insertion order: past the cap the oldest keys go, never all of them at once (clearing everything
+  // would hand every caller a fresh allowance, the login limits included)
+  if (buckets.size > 50_000) { let n = 5_000; for (const k of buckets.keys()) { buckets.delete(k); if (!--n) break; } }
 }
 
 export const resetRateLimits = () => buckets.clear();
 
 // X-Forwarded-For is only believed behind a proxy we were told about; otherwise anyone could
 // send a fresh fake address with every request and walk straight past the rate limits.
-const ip = (c: Context) => (process.env.UNIT7_TRUST_PROXY === '1' && c.req.header('x-forwarded-for')?.split(',')[0]?.trim())
+// Behind that proxy, the entry it appended is the last one: anything before it is whatever the client typed.
+const ip = (c: Context) => (process.env.UNIT7_TRUST_PROXY === '1' && c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim())
   || (c.env as { incoming?: { socket?: { remoteAddress?: string } } })?.incoming?.socket?.remoteAddress || 'local';
 
 export function rpOf(c: Context): auth.RP {
@@ -72,9 +78,17 @@ export function rpOf(c: Context): auth.RP {
   return { id: base.hostname, name: 'Unit7', origin: base.origin };
 }
 
+// headers a proxy or tunnel adds when it passes a request along
+const FORWARDED = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'true-client-ip', 'tailscale-user-login', 'via'];
+const LOOPBACK_NAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
+// UNIT7_URL names another address: Unit7 is published there, so a loopback connection is most likely its proxy
+const publishedElsewhere = () => { try { return !!process.env.UNIT7_URL && !LOOPBACK_NAMES.has(new URL(process.env.UNIT7_URL).hostname.replace(/^\[?::1\]?$/, '[::1]')); } catch { return true; } };
+
 export function createHttp(app: App) {
   const http = new Hono<Env>();
   const { db } = app;
+  // can someone other than the person at this computer reach it? Listening beyond loopback, or published at another address
+  const exposed = () => !['127.0.0.1', 'localhost', '::1'].includes((app.services.listen as { host?: string } | undefined)?.host ?? '127.0.0.1') || publishedElsewhere();
 
   const headers = secureHeaders({
     contentSecurityPolicy: {
@@ -236,14 +250,26 @@ export function createHttp(app: App) {
   });
 
   // --- account & session ---
-  http.get('/api/setup', (c) => c.json({ needsSetup: !get(db, 'SELECT 1 FROM users LIMIT 1'), openSignup: process.env.UNIT7_OPEN_SIGNUP === '1' }));
+  // A new Unit7 that anyone on a network can reach must not belong to whoever finds it first: there the first
+  // account needs the setup code Unit7 prints when it starts (or UNIT7_SETUP_CODE). On your own computer, where only
+  // you can reach it, there's no code.
+  const setupCode = (): string | undefined => {
+    if (get(db, 'SELECT 1 FROM users LIMIT 1') || !exposed()) return undefined;
+    return (app.services.setupCode as string | undefined) ?? (app.services.setupCode = process.env.UNIT7_SETUP_CODE?.trim() || randomBytes(6).toString('hex').replace(/(.{4})(?=.)/g, '$1-'));
+  };
+  http.get('/api/setup', (c) => c.json({ needsSetup: !get(db, 'SELECT 1 FROM users LIMIT 1'), openSignup: process.env.UNIT7_OPEN_SIGNUP === '1', needsCode: !!setupCode() }));
 
   http.post('/api/auth/signup', async (c) => {
     rateLimit(`signup:${ip(c)}`, 5);
-    const i = await body(c, z.object({ email: z.email().max(200), name: z.string().trim().min(1).max(80), password: z.string(), orgName: z.string().trim().max(80).optional() }));
+    const i = await body(c, z.object({ email: z.email().max(200), name: z.string().trim().min(1).max(80), password: z.string(), orgName: z.string().trim().max(80).optional(), setupCode: z.string().trim().max(64).optional() }));
     // Self-hosted: the first person sets Unit7 up. After that, people join by invite unless open signup is on.
     if (get(db, 'SELECT 1 FROM users LIMIT 1') && process.env.UNIT7_OPEN_SIGNUP !== '1') throw forbidden('This Unit7 is already set up. Ask an admin for an invite.');
-    const { userId, orgId } = await auth.signup(db, i);
+    const code = setupCode();
+    if (code) {
+      const got = Buffer.from((i.setupCode ?? '').toLowerCase()), want = Buffer.from(code.toLowerCase());
+      if (got.length !== want.length || !timingSafeEqual(got, want)) throw new Unit7Error('setup_code', 'Type the setup code Unit7 printed when it started. It’s in the server’s log (docker logs, or unit7.log).', 403);
+    }
+    const { userId, orgId } = await auth.signup(db, i, { firstOnly: process.env.UNIT7_OPEN_SIGNUP !== '1' });
     startSession(c, userId);
     authAudit({ orgId, userId, name: i.name }, 'auth.signup');
     return c.json({ ok: true });
@@ -268,7 +294,7 @@ export function createHttp(app: App) {
   http.get('/api/me', (c) => {
     const p = me(c);
     return c.json({
-      user: p.user, org: p.org, role: p.role, via: p.via,
+      user: p.user, org: p.org, role: p.role, via: p.via, canCreateOrg: canCreateOrg(p),
       orgs: all(db, 'SELECT o.id, o.name, o.slug, m.role FROM memberships m JOIN orgs o ON o.id = m.org_id WHERE m.user_id = ? ORDER BY o.name', p.user.id),
       passkeys: all(db, 'SELECT id, name, created_at, last_used_at FROM passkeys WHERE user_id = ?', p.user.id),
     });
@@ -282,9 +308,14 @@ export function createHttp(app: App) {
     return c.json({ ok: true });
   });
 
+  // A new organization makes its creator an owner of it. So only the person who set this Unit7 up can make one
+  // (or anyone, on a Unit7 run for many with UNIT7_OPEN_SIGNUP=1): otherwise someone invited to look could make
+  // themselves an owner on the same install.
+  const canCreateOrg = (p: auth.Principal) => p.via === 'session' && (process.env.UNIT7_OPEN_SIGNUP === '1' || auth.instanceOwner(db) === p.user.id);
   http.post('/api/orgs', async (c) => {
     const p = me(c);
     if (p.via !== 'session') throw forbidden('Create organizations from the web app.');
+    if (!canCreateOrg(p)) throw forbidden('Only the person who set this Unit7 up can add an organization.');
     const { name } = await body(c, z.object({ name: z.string().trim().min(1).max(80) }));
     const orgId = `org_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
     const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'org'}-${orgId.slice(-4).toLowerCase()}`;
@@ -411,7 +442,7 @@ export function createHttp(app: App) {
     const p = me(c);
     rateLimit(`tools:${p.org.id}`, 600);
     const i = await body(c, z.object({ input: z.unknown().optional(), dryRun: z.boolean().optional(), reason: z.string().max(500).optional() }));
-    const r = await execute(app, p.org.id, auth.actorOf(p), c.req.param('name'), i.input ?? {}, { dryRun: i.dryRun, reason: i.reason, signal: c.req.raw.signal });
+    const r = await execute(app, p.org.id, shiftLimited(app, p, auth.actorOf(p)), c.req.param('name'), i.input ?? {}, { dryRun: i.dryRun, reason: i.reason, signal: c.req.raw.signal });
     const status = r.status === 'approval_required' ? 202 : r.status === 'denied' ? 403
       : r.status === 'error' ? (r.error.code === 'not_found' || r.error.code === 'unknown_tool' ? 404 : r.error.code === 'forbidden' ? 403 : r.error.code === 'internal' ? 500 : 400) : 200;
     return c.json(r, status);
@@ -434,10 +465,22 @@ export function createHttp(app: App) {
   // --- AI agents on this computer: one-click connect ---
   // Only when Unit7 runs on the user's own machine (bound to loopback) and the browser is on that
   // machine too: these buttons edit config files of apps installed on the computer Unit7 runs on.
+  // "On this computer" has to be true of the person, not just of the connection: behind a proxy or tunnel on the
+  // same machine every visitor's connection comes from 127.0.0.1. So it also takes a request addressed to this
+  // computer by a loopback name, with no sign of having been passed along, on a Unit7 not published at another address.
   const local = (c: Context) => {
     const bind = (app.services.listen as { host?: string } | undefined)?.host ?? '127.0.0.1';
     const from = (c.env as { incoming?: { socket?: { remoteAddress?: string } } })?.incoming?.socket?.remoteAddress ?? '';
-    return ['127.0.0.1', 'localhost', '::1'].includes(bind) && /^(127\.|::1$|::ffff:127\.)/.test(from || '127.0.0.1');
+    if (!['127.0.0.1', 'localhost', '::1'].includes(bind) || !/^(127\.|::1$|::ffff:127\.)/.test(from || '127.0.0.1')) return false;
+    if (FORWARDED.some((h) => c.req.header(h) !== undefined)) return false;
+    const host = (c.req.header('host') ?? new URL(c.req.url).host).toLowerCase().replace(/:\d+$/, '');
+    return LOOPBACK_NAMES.has(host) && !publishedElsewhere();
+  };
+  // ...and the things that reach into this computer (its folders, its CLI sign-ins, its Terminal, its AI apps'
+  // settings) are for the person who set Unit7 up here, not for whoever holds an admin role in some organization.
+  const hostOwner = (c: Context, p: auth.Principal) => {
+    if (auth.instanceOwner(db) !== p.user.id) throw forbidden('Only the person who set this Unit7 up can use things on the computer it runs on.');
+    return p;
   };
   const unit7Url = () => process.env.UNIT7_URL ?? `http://127.0.0.1:${(app.services.listen as { port?: number } | undefined)?.port ?? 4800}`;
   http.get('/api/agents', (c) => {
@@ -450,6 +493,7 @@ export function createHttp(app: App) {
     if (p.via !== 'session') throw forbidden('Connect agents from the web app, not with a token.');
     if (!isAdmin(p.role)) throw forbidden('Only owners and admins can connect AI agents.');
     if (!local(c)) throw forbidden('One-click connect works when Unit7 runs on this computer. Otherwise run `unit7 connect` there.');
+    hostOwner(c, p);
     const r = c.req.param('action') === 'connect' ? connectAgent(db, p, c.req.param('id'), unit7Url()) : disconnectAgent(db, p, c.req.param('id'));
     authAudit({ orgId: p.org.id, userId: p.user.id, name: p.user.name }, `agent.${c.req.param('action')}`, r.status === 'failed' ? 'error' : 'success', { agent: r.client, status: r.status });
     if (r.status === 'failed') throw new Unit7Error('connect_failed', `${r.client}: ${r.note ?? 'failed'}`, 500);
@@ -485,25 +529,24 @@ export function createHttp(app: App) {
   // phone alerts in one click (a private ntfy channel), and a test for every alert channel
   http.post('/api/connect/ntfy/setup', async (c) => { const p = connector(c); return c.json(setupNtfy(app, p.org.id, p.user.id)); });
   http.post('/api/alerts/test', async (c) => { const p = connector(c); return c.json({ sent: await testAlerts(app, p.org.id) }); });
+  // this computer's own CLI sign-ins (GitHub, gcloud, AWS, Azure): for the person who set Unit7 up, sitting at it
+  const cliHere = (c: Context) => { const p = connector(c); if (!local(c)) throw forbidden('This only works when Unit7 runs on your own computer.'); return hostOwner(c, p); };
   // GitHub with zero browser steps: reuse this Mac's GitHub CLI sign-in (only when Unit7 runs here)
   http.post('/api/connect/github/cli', async (c) => {
-    const p = connector(c);
-    if (!local(c)) throw forbidden('This only works when Unit7 runs on your own computer.');
+    const p = cliHere(c);
     const r = await connectGithubCli(app, p.org.id);
     authAudit({ orgId: p.org.id, userId: p.user.id, name: p.user.name }, 'account.github_cli_connected', 'success', { account: r.name });
     return c.json(r);
   });
   // Google Cloud, Firebase, AWS and Azure the same way: their own CLI's sign-in on this Mac (connectors/cloudcli.ts)
   http.post('/api/connect/:provider/cli', async (c) => {
-    const p = connector(c);
-    if (!local(c)) throw forbidden('This only works when Unit7 runs on your own computer.');
+    const p = cliHere(c);
     const r = await connectCloudCli(app, p.org.id, c.req.param('provider'));
     authAudit({ orgId: p.org.id, userId: p.user.id, name: p.user.name }, 'account.cli_connected', 'success', { account: r.name });
     return c.json(r);
   });
   // which of those sign-ins to use (several Google accounts in gcloud, several AWS profiles…), one picked by name, and
   // "Sign in with another Google account" (gcloud's own browser sign-in on this Mac; waits for it)
-  const cliHere = (c: Context) => { const p = connector(c); if (!local(c)) throw forbidden('This only works when Unit7 runs on your own computer.'); return p; };
   http.get('/api/connect/:provider/signins', async (c) => c.json(await cliSignIns(app, cliHere(c).org.id, c.req.param('provider'))));
   http.post('/api/connect/:provider/signin', async (c) => {
     const p = cliHere(c);
@@ -605,7 +648,7 @@ export function createHttp(app: App) {
   http.post('/api/agent/brain', async (c) => {
     const p = me(c);
     const { brain } = await body(c, z.object({ brain: z.enum(['claude']).nullable() }));
-    await setBrain(app, p, brain, local(c));
+    await setBrain(app, p, brain, local(c) && auth.instanceOwner(db) === p.user.id);
     authAudit({ orgId: p.org.id, userId: p.user.id, name: p.user.name }, 'agent.brain', 'success', { brain });
     return c.json({ ok: true, ...(await brainStatus(app, p)) });
   });
@@ -644,11 +687,11 @@ export function createHttp(app: App) {
     if (p.via !== 'session') throw forbidden('Set up Claude or Gemini in the web app, signed in. API tokens can’t.');
     if (!isAdmin(p.role)) throw forbidden('Only owners and admins can install or sign in to an AI on this computer.');
     if (!local(c)) throw forbidden('This works only when Unit7 runs on this computer. Copy the command and run it there.');
-    return p;
+    return hostOwner(c, p);
   };
   http.get('/api/agent/setup', (c) => {
     const p = me(c);
-    return c.json({ canOpen: process.platform === 'darwin' && p.via === 'session' && isAdmin(p.role) && local(c), commands: SETUP_COMMANDS });
+    return c.json({ canOpen: process.platform === 'darwin' && p.via === 'session' && isAdmin(p.role) && local(c) && auth.instanceOwner(db) === p.user.id, commands: SETUP_COMMANDS });
   });
   http.post('/api/agent/setup', async (c) => {
     const p = setupPerson(c);
@@ -669,7 +712,7 @@ export function createHttp(app: App) {
 
   http.get('/api/audit', (c) => {
     const p = me(c);
-    const limit = Math.min(Number(c.req.query('limit') ?? 100), 500);
+    const limit = pageSize(c.req.query('limit'));
     const before = c.req.query('before') ?? '9999';
     return c.json(all(db, `SELECT id, actor_kind, actor_name, agent, tool, action, risk, reason, input, output, result, error, duration_ms, resources,
       project_id, environment_id, approval_id, created_at FROM audit WHERE org_id = ? AND created_at < ?
@@ -679,7 +722,7 @@ export function createHttp(app: App) {
 
   http.get('/api/events', (c) => {
     const p = me(c);
-    const limit = Math.min(Number(c.req.query('limit') ?? 100), 500);
+    const limit = pageSize(c.req.query('limit'));
     return c.json(all(db, `SELECT id, type, severity, message, project_id, environment_id, resource, data, created_at FROM events
       WHERE org_id = ? AND (? IS NULL OR project_id = ?) ORDER BY created_at DESC LIMIT ?`,
       p.org.id, c.req.query('projectId') ?? null, c.req.query('projectId') ?? null, limit).map((e: any) => ({ ...e, data: json(e.data, {}), ...(EVENT_WORDS[e.type] && { explain: explainEvent(e.type, e.message) }) })));
@@ -723,7 +766,7 @@ export function createHttp(app: App) {
     if (p.via !== 'session') throw forbidden('Pick a folder in the web app, signed in. API tokens can’t.');
     if (!isAdmin(p.role)) throw forbidden('Only owners and admins can use a folder on this computer.');
     if (!local(c)) throw forbidden('This works only when Unit7 runs on this computer.');
-    return p;
+    return hostOwner(c, p);
   };
   // no path: open the Mac's folder window; a typed path (other computers, or by hand): just check it
   http.post('/api/local/choose-folder', async (c) => {
@@ -759,7 +802,7 @@ export function createHttp(app: App) {
 
   http.onError((e, c) => {
     if (e instanceof Unit7Error) return c.json({ error: { code: e.code, message: e.message } }, e.status as 400);
-    console.error(e);
+    console.error(redact(String((e as Error)?.stack ?? e))); // the log is a file on disk: no secrets in it either
     return c.json({ error: { code: 'internal', message: 'Something went wrong inside Unit7. The error is in the server log.' } }, 500);
   });
 

@@ -147,6 +147,6 @@ export const PROFILES: Record<string, string[]> = {
 Object.assign(scopes, PROFILES);
 export function findTools(query: string, limit = 8) {
   const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
-  return allTools().map((t) => ({ t, score: words.reduce((n, w) => n + (t.name.includes(w) ? 3 : 0) + (t.title.toLowerCase().includes(w) ? 2 : 0) + (t.description.toLowerCase().includes(w) ? 1 : 0), 0) })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, limit).map(({ t }) => ({ name: t.name, title: t.title, what: t.description.slice(0, 160) }));
+  return allTools().map((t) => ({ t, score: words.reduce((n, w) => n + (t.name.includes(w) ? 3 : 0) + (t.title.toLowerCase().includes(w) ? 2 : 0) + (t.description.toLowerCase().includes(w) ? 1 : 0), 0) })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, limit).map(({ t }) => ({ name: t.name, call: t.name.replace(/\./g, '_'), title: t.title, what: t.description.slice(0, 160), ...(t.peopleOnly === true && { peopleOnly: true }) }));
 }
 defineTool({ name: 'tools.find', title: 'Find a tool', risk: 'read', action: 'read', description: 'Search all of Unit7’s tools by what you want to do. A small profile only lists some: this shows the rest, and which a fuller key would need.', input: z.object({ query: z.string().min(2).max(200) }), run: (_ctx, i) => { const t = findTools(i.query); return { tools: t, ...(!t.length && { none: 'No tool does this. Say so plainly, say why, and offer the closest way that works.' }) }; } });

@@ -2,6 +2,7 @@
 // tap on "It worked" (sentinel/phone.ts) or the person saying "I got it" here. A Slack or Discord link counts once a
 // test message was taken (a 2xx). The topics and links themselves stay in the vault and never appear in any output.
 import { z } from 'zod';
+import { safeFetch } from '../netguard.ts';
 import { defineTool, type Ctx } from './runtime.ts';
 import { verifiers } from './core.ts';
 import { get, json } from '../db.ts';
@@ -41,8 +42,9 @@ defineTool({
 verifiers.webhook = async (ctx, a, url) => {
   const discord = /discord(?:app)?\.com\/api\/webhooks/.test(url), slack = /hooks\.slack\.com\//.test(url);
   const text = 'Unit7 test: alerts that need you will show up here.';
-  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(discord ? { content: `**${text}**` } : { text: `*${text}*` }), signal: AbortSignal.timeout(10_000) })
-    .catch(() => { throw new Error('Unit7 couldn’t reach that link'); });
+  // a reserved address (a cloud's own metadata service) is refused before anything is sent; a redirect isn't followed
+  const r = await safeFetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(discord ? { content: `**${text}**` } : { text: `*${text}*` }), signal: AbortSignal.timeout(10_000) })
+    .catch((e) => { throw e instanceof Unit7Error && e.code !== 'bad_host' ? new Error(e.code === 'blocked_host' ? 'Unit7 doesn’t send to that kind of address' : e.code === 'redirected' ? 'that link redirects somewhere else: use the final address' : 'that isn’t a web link') : new Error('Unit7 couldn’t reach that link'); });
   if (!r.ok) throw new Error(`it answered HTTP ${r.status}`);
   missed(ctx.app, ctx.orgId, a.id, null);
   return { label: discord ? 'Discord' : slack ? 'Slack' : 'Webhook', testedAt: new Date().toISOString() };

@@ -195,6 +195,11 @@ export class Vault {
     return value;
   }
 
+  // what kind of secret sits at a reference ('api_token', 'cli_signin', 'ssh_key'…): set by the code that stored it
+  kindOf(orgId: string, ref: string): string | undefined {
+    return get<{ kind: string }>(this.db, 'SELECT kind FROM secrets WHERE org_id = ? AND ref = ? AND retired_at IS NULL', orgId, ref)?.kind;
+  }
+
   has(orgId: string, ref: string) {
     return !!get(this.db, 'SELECT 1 FROM secrets WHERE org_id = ? AND ref = ? AND retired_at IS NULL', orgId, ref);
   }

@@ -8,13 +8,12 @@ import type { Ctx } from '../tools/runtime.ts';
 import { Unit7Error } from '../errors.ts';
 import { assertReachable } from '../netguard.ts';
 import { signV4 } from './s3.ts';
-import { cached, cliJson } from './cloudcli.ts';
+import { cached, cliJson, cliMarker } from './cloudcli.ts';
 
 type Creds = { accessKeyId: string; secret: string; token?: string };
 export async function awsCreds(ctx: Ctx, acc: string): Promise<Creds> {
-  const { value } = ctx.credentialFor('aws', acc);
-  let marker: { cli?: string; profile?: string } | undefined;
-  try { marker = JSON.parse(value); } catch { /* a pasted key */ }
+  const { value, ref } = ctx.credentialFor('aws', acc);
+  const marker = cliMarker<{ cli?: string; profile?: string }>(ctx, ref, value); // undefined: a pasted key
   if (marker?.cli === 'aws') {
     const raw = await cached(`aws:${acc}`, async () => {
       const r = await cliJson<{ AccessKeyId: string; SecretAccessKey: string; SessionToken?: string; Expiration?: string }>('aws', ['configure', 'export-credentials', '--profile', marker!.profile ?? 'default', '--format', 'process']);

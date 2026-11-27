@@ -111,16 +111,24 @@ function tokenize(src: string): Tok[] {
 interface Simple { words: Word[]; redirs: Redir[] }
 const RESERVED = new Set(['{', '}', '!', 'time', 'if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'select', 'function']);
 const FLOW = new Set(['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'select', 'function']);
-// pipelines of simple commands; ( and ) only group, so they're dropped
+// pipelines of simple commands; ( and ) only group, so they're dropped.
+// What this reader doesn't model, it refuses (the caller turns that into "can't be read safely", which waits for a
+// person): a "(" right after a word is a function being defined, and a bare { or } anywhere but first is a body it
+// would otherwise read as that word's arguments. Either way the words that would run aren't the ones it would judge.
 function parse(toks: Tok[]) {
   const pipes: Simple[][] = [];
   let pipe: Simple[] = [], cur: Simple = { words: [], redirs: [] }, bg = false, flow = false;
   const endCmd = () => { if (cur.words.length || cur.redirs.length) pipe.push(cur); cur = { words: [], redirs: [] }; };
   const endPipe = () => { endCmd(); if (pipe.length) pipes.push(pipe); pipe = []; };
   for (const t of toks) {
-    if ('op' in t) { if (t.op === '|') endCmd(); else if (t.op !== '(' && t.op !== ')') { if (t.op === '&') bg = true; endPipe(); } continue; }
+    if ('op' in t) {
+      if (t.op === '(' && cur.words.length) throw new Error('it defines a function, or groups commands in a way Unit7 doesn’t read');
+      if (t.op === '|') endCmd(); else if (t.op !== '(' && t.op !== ')') { if (t.op === '&') bg = true; endPipe(); }
+      continue;
+    }
     if ('redir' in t) { cur.redirs.push(t); continue; }
     if (!cur.words.length && t.w.raw === t.w.v && RESERVED.has(t.w.v)) { if (FLOW.has(t.w.v)) flow = true; continue; }
+    if (cur.words.length && t.w.raw === t.w.v && (t.w.v === '{' || t.w.v === '}')) throw new Error('it has a { } block where Unit7 expected a plain command');
     cur.words.push(t.w);
   }
   endPipe();
@@ -158,6 +166,23 @@ const pos = (a: string[], valued: Set<string> = NONE) => {
   }
   return out;
 };
+// A program with sub-commands is judged by its sub-command, so Unit7 has to be sure which word that is. An option in
+// front of it that Unit7 doesn't know might take a value, and then the word Unit7 took for the sub-command is only
+// that option's value and the real one comes after. So: every option before the sub-command must be one Unit7 knows
+// (it takes a value, it's written --name=value, or it's on this short list of plain switches), or the command can't
+// be called a read, or a small change: it waits for a person.
+const PLAIN_SWITCH = new Set(['--no-pager', '--no-legend', '--plain', '--full', '--all', '--quiet', '--user', '--system', '--failed', '--version', '--help', '--json', '--global', '--long', '--no-color', '-h', '-a', '-q', '-l', '-g', '-V']);
+const UNSURE = (prog: string) => R(3, `${base(prog)} has an option before its sub-command that Unit7 doesn’t know, so it can’t tell what would run`);
+const strangeLead = (a: string[], valued: Set<string> = NONE) => {
+  for (let k = 0; k < a.length; k++) {
+    const x = a[k]!;
+    if (x === '--' || !x.startsWith('-') || x === '-') return false; // reached the sub-command
+    if (valued.has(x)) { k++; continue; }
+    if (PLAIN_SWITCH.has(x) || /^--[\w-]+=/.test(x)) continue;
+    return true;
+  }
+  return false;
+};
 const has = (a: string[], re: RegExp) => a.some((x) => re.test(x));
 const T0: Rule = () => READS;
 // a program that prints files: never secret ones, never ones picked by a pattern (that could match a secret)
@@ -173,6 +198,7 @@ const sub = (read: string[], o: { valued?: string[]; t4?: Record<string, string>
   const p = pos(a.slice(1), new Set(o.valued));
   const s = p[0] ?? '';
   if (o.t4?.[s]) return R(4, o.t4[s]!);
+  if (strangeLead(a.slice(1), new Set(o.valued))) return UNSURE(a[0]!);
   if (!s || read.includes(s)) return READS;
   if (o.t3?.includes(s) || (o.t3 && !o.t3.length)) return R(3, o.why3 ?? `${base(a[0]!)} ${s} is hard to undo`);
   return R(2, o.why2 ?? `${base(a[0]!)} ${s} changes something`);
@@ -247,9 +273,11 @@ const RULES: Record<string, Rule> = {
   dmesg: (a) => (has(a, /^(-[a-zA-Z]*[cCDEn]|--(clear|read-clear|console))/) ? R(2, 'changes the kernel log') : READS),
   systemctl: (a) => {
     if (has(a, /^(-H|--host|-M|--machine)/)) return R(2, 'reaches another machine');
-    const p = pos(a.slice(1), new Set(['-p', '--property', '-t', '--type', '--state', '-n', '--lines', '-o', '--output']));
+    const valued = new Set(['-p', '--property', '-t', '--type', '--state', '-n', '--lines', '-o', '--output']);
+    const p = pos(a.slice(1), valued);
     const s = p[0] ?? '';
     if (s === 'show-environment') return R(4, 'would show secret values');
+    if (strangeLead(a.slice(1), valued)) return UNSURE(a[0]!);
     if (s === 'cat' || (s === 'show' && (!has(a, /^(-p|--property)/) || has(a, /Environment/)))) return R(2, 'prints settings, values included'); // a unit's Environment= lines, as docker inspect
     if (!s || ['status', 'show', 'list-units', 'list-unit-files', 'list-timers', 'list-sockets', 'list-dependencies', 'list-jobs', 'list-machines', 'is-active', 'is-enabled',
       'is-failed', 'is-system-running', 'cat', 'help', 'get-default'].includes(s)) return READS;
@@ -264,7 +292,9 @@ const RULES: Record<string, Rule> = {
   },
   docker: (a) => {
     if (has(a, /^(-H|--host|-c|--context|--config)(=|$)/)) return R(2, 'reaches another Docker');
-    const p = pos(a.slice(1), new Set(['-l', '--log-level', '-p', '--project-name', '-f', '--file', '--project-directory', '--env-file', '--profile', '--ansi', '--progress', '--format', '-n', '--tail', '--since', '--until', '--filter']));
+    const valued = new Set(['-l', '--log-level', '-p', '--project-name', '-f', '--file', '--project-directory', '--env-file', '--profile', '--ansi', '--progress', '--format', '-n', '--tail', '--since', '--until', '--filter']);
+    if (strangeLead(a.slice(1), valued)) return UNSURE(a[0]!);
+    const p = pos(a.slice(1), valued);
     const [s = '', t = ''] = p, two = `${s} ${t}`;
     if (s === 'inspect' || two === 'container inspect') return R(2, 'prints settings, values included');
     if (!s || ['ps', 'logs', 'stats', 'images', 'version', 'info', 'top', 'port', 'diff', 'history', 'events', 'search'].includes(s)) return READS;
@@ -281,7 +311,9 @@ const RULES: Record<string, Rule> = {
     if (has(a, /^--no-i/)) return R(2, 'reads files outside the repository');
     if (has(a, /^(--outp|--ext|--op|--config-env|-O|--upload-pack|--receive-pack|--exec|-u$)/)) return has(a, /^(--upload-pack|--receive-pack|--exec)/) ? R(3, 'runs a command Unit7 can’t read') : R(2, 'writes files or runs a program');
     if (has(a, /^-c$/)) return R(2, 'changes git’s settings for this run');
-    const p = pos(a.slice(1), new Set(['-C', '--git-dir', '--work-tree', '-n', '--max-count', '--format', '--pretty', '--since', '--until', '--author']));
+    const valued = new Set(['-C', '--git-dir', '--work-tree', '-n', '--max-count', '--format', '--pretty', '--since', '--until', '--author']);
+    if (strangeLead(a.slice(1), valued)) return UNSURE(a[0]!);
+    const p = pos(a.slice(1), valued);
     const [s = '', ...rest] = p;
     if (!s || ['status', 'log', 'diff', 'show', 'rev-parse', 'describe', 'ls-files', 'ls-tree', 'ls-remote', 'blame', 'shortlog', 'cat-file', 'grep', 'whatchanged', 'rev-list',
       'name-rev', 'for-each-ref', 'show-ref', 'count-objects', 'version', 'help'].includes(s)) return READS;

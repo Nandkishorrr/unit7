@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import type { App } from '../app.ts';
 import type { Principal } from '../auth.ts';
+import type { Actor } from '../tools/runtime.ts';
+import { liftDryRun } from '../agent/brain.ts';
 import { actorOf } from '../auth.ts';
 import { execute, tools as allTools, getTool } from '../tools/runtime.ts';
 import { conversationOfToken } from '../agent/asks.ts';
@@ -18,6 +20,7 @@ const ICON = `data:image/svg+xml;base64,${readFileSync(new URL('../../web/public
 
 // Written for small, fast models (Sonnet 5.5, Gemini 3.8 Flash): a short, fixed way of working.
 export const INSTRUCTIONS = `Unit7 runs real infrastructure (servers, apps, databases, domains) for the user. Work like this:
+0. Any tool takes dryRun: true beside its own arguments: it then shows what it would do and changes nothing. Use it when the person asks what would happen.
 1. Call graph_get first. It shows every server, project, environment, app, database and domain. Reuse what exists.
 2. Use ONE specific tool per step: server_connect then server_bootstrap (new server), project_create, service_create then deployment_create (deploy), database_create (with injectInto to wire DATABASE_URL), domain_point, deployment_rollback, deployment_logs, server_metrics, server_harden, backup_create. Prefer these over server_exec.
 3. To deploy the folder the user is in, run this in their terminal: unit7 deploy --service <serviceId>
@@ -117,10 +120,19 @@ const unwire = (name: string) => {
 export function toolList(askBox = false, only?: readonly string[]) {
   return allTools().filter((t) => (askBox || !t.name.startsWith('ui.')) && (!only || only.includes(t.name))).map((t) => ({
     name: wire(t.name),
+    title: t.title,
     description: `${t.description} (risk: ${typeof t.risk === 'string' ? t.risk : 'varies'})`,
     inputSchema: z.toJSONSchema(t.input, { io: 'input', unrepresentable: 'any' }),
+    // the protocol's own hints, so a client can show "only reads" or ask before a delete. Hints only: the gate decides.
+    // A tool whose risk depends on its input says neither.
+    ...(typeof t.risk === 'string' && { annotations: { title: t.title, readOnlyHint: t.risk === 'read', destructiveHint: t.risk === 'destructive' } }),
   }));
 }
+
+// While this person's Claude Code holds one of Seven's shifts, its key can only look (TRUST.md): on every route, not
+// just this one, or the same key would do through /api/tools what it can't do here.
+export const shiftLimited = (app: App, p: Principal, actor: Actor): Actor =>
+  (p.via === 'token' && !actor.only && onShift(app, p.org.id, p.user.id) ? { ...actor, only: ON_SHIFT } : actor);
 
 // Handle one JSON-RPC message. `principal` is already authenticated (token or session).
 export async function handleMcp(app: App, principal: Principal, msg: JsonRpc): Promise<JsonRpc | undefined> {
@@ -142,16 +154,24 @@ export async function handleMcp(app: App, principal: Principal, msg: JsonRpc): P
     const name = unwire(params?.name ?? '');
     // act as the token's real role (an agent-role token is an agent; a readonly token can only read)
     // a subscription run's token answers its own conversation (ui.* tools ask the person there)
-    const actor = actorOf(principal);
-    const r = await execute(app, principal.org.id, !actor.only && onShift(app, principal.org.id, principal.user.id) ? { ...actor, only: ON_SHIFT } : actor, name, params?.arguments ?? {}, { reason: 'mcp (external agent)', conversationId: conversationOfToken(principal.tokenId) });
+    // Whatever role the key was given, what speaks MCP is a program acting for someone, so it is an AI to the gate:
+    // autonomy, approvals, the pause and "ask a person" all apply. (A key made as a person's own still acts as one on
+    // the REST API and the CLI, where a person runs each command.)
+    const actor = shiftLimited(app, principal, actorOf(principal, principal.tokenName ?? 'MCP client'));
+    // "dryRun": true beside a tool's own arguments: show what it would do, change nothing (agent/brain.ts liftDryRun)
+    const known = getTool(name);
+    const lifted = known ? liftDryRun(known, params?.arguments ?? {}) : { input: params?.arguments ?? {}, dryRun: false };
+    const r = await execute(app, principal.org.id, actor, name, lifted.input, { ...(lifted.dryRun && { dryRun: true }), reason: 'mcp (external agent)', conversationId: conversationOfToken(principal.tokenId) });
     const payload =
       r.status === 'ok' ? { ok: true, output: r.output }
-      : r.status === 'dry_run' ? { ok: true, dryRun: true, plan: r.plan }
+      : r.status === 'dry_run' ? { ok: true, dryRun: true, changedNothing: true, plan: r.plan }
       : r.status === 'approval_required' ? { ok: false, approvalRequired: true, approvalId: r.approvalId, why: r.why, note: 'A person must approve this in Unit7 before it runs. Tell the user and stop.' }
       : r.status === 'denied' ? { ok: false, denied: true, why: r.why }
       : { ok: false, error: r.error.message, code: r.error.code };
     return ok(id, { content: [{ type: 'text', text: JSON.stringify(payload) }], isError: r.status === 'error' });
   }
+  // a notification (no id) never gets an answer, known or not: the protocol says so, and a reply with no id confuses clients
+  if (id === undefined || id === null) return undefined;
   return err(id, -32601, `Method not found: ${method}`);
 }
 

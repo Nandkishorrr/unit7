@@ -53,7 +53,9 @@ test('one-click agent connect is refused when Unit7 is not on this computer', as
     const set = r.headers.get('set-cookie'); bind = r.headers.get('x-unit7-bind') ?? bind; if (set) cookie = set.split(';')[0]!;
     return { status: r.status, body: await r.json() as any };
   };
-  await call('POST', '/api/auth/signup', { email: 'a@x.com', name: 'A', password: 'correct horse battery' });
+  // a Unit7 others can reach asks for its setup code at the first sign-up (S-08 in docs/SECURITY_AUDIT.md)
+  assert.equal((await call('GET', '/api/setup')).body.needsCode, true);
+  assert.equal((await call('POST', '/api/auth/signup', { email: 'a@x.com', name: 'A', password: 'correct horse battery', setupCode: app.services.setupCode })).status, 200);
   assert.equal((await call('GET', '/api/agents')).body.local, false);
   assert.equal((await call('POST', '/api/agents/cursor/connect', {})).status, 403);
   const sug = (await call('GET', '/api/suggestions')).body;
