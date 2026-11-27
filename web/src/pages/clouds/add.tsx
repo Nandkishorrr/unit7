@@ -71,7 +71,7 @@ export function AddDialog({ what, add, app, onClose, onDone }: { what: keyof Add
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
             {p?.paid ? <HoldButton size="md" loading={busy} disabled={!ready} icon={<Plus size={14} />} onConfirm={() => void go()}>Add it</HoldButton>
-              : <Button variant="primary" loading={busy} disabled={!ready} icon={<Plus size={14} />} onClick={() => void go()}>Add it</Button>}
+              : <Button variant="primary" loading={busy} disabled={!ready} icon={<Plus size={14} />} onClick={() => go()}>Add it</Button>}
           </div>
         </div>
       )}

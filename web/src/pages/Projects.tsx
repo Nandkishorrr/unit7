@@ -452,7 +452,7 @@ function ProjectHero({ s, env, menu, item, onIssue }: { s: Summary; env: any; me
               <Rocket size={15} />Deploy<ChevronDown size={14} />
             </Menu>
           ) : (
-            deployable.length ? <Button variant="primary" icon={<Rocket size={15} />} onClick={() => void deploy(deployable[0])}>Deploy</Button>
+            deployable.length ? <Button variant="primary" icon={<Rocket size={15} />} onClick={() => deploy(deployable[0])}>Deploy</Button>
               : <AiButton strong title={`Nothing runs in ${env?.name ?? 'this project'} yet. Unit7 can put your app here.`}
                   onClick={() => askOnHome(`Deploy ${p.repo ?? p.name} to ${(env?.name ?? 'production').toLowerCase()} and give me the link`)}>Deploy here</AiButton>
           )}

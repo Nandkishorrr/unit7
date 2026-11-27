@@ -33,9 +33,11 @@ const SHAPES: [RegExp, string][] = [
   [/\bpscale_tkn_[A-Za-z0-9_-]{20,}/g, 'planetscale token'],
   [/\bpscale_pw_[A-Za-z0-9_-]{20,}/g, 'planetscale password'],
   [/\bsntry[us]_[A-Za-z0-9_-]{20,}/g, 'sentry token'],
+  [/\bBasic (?=[A-Za-z0-9+/]*[0-9+/=])[A-Za-z0-9+/]{12,}={0,2}/g, 'basic auth'], // user:password, base64'd into an Authorization header
 ];
-// scheme://user:PASSWORD@host — keep everything but the password
-const URL_PASSWORD = /\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]*:)([^\s@/]+)(@)/gi;
+// scheme://user:PASSWORD@host — keep everything but the password. A password may hold "/" (O-6); it ends at the last "@"
+// before a space or quote, so a "host:port/path@…" can be hidden too: hiding too much beats leaking.
+const URL_PASSWORD = /\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@"'<>]*:)([^\s"'<>]+)(@)/gi;
 
 // Env var names that hold secrets even when the value doesn't look like one.
 const SECRET_NAME = /(SECRET|TOKEN|PASSWORD|PASSWD|PASS$|PRIVATE|API_?KEY|ACCESS_?KEY|DSN|DATABASE_URL|REDIS_URL|MONGO(DB)?_URI|CREDENTIAL|AUTH|SALT|SIGNING|ENCRYPTION|JWT|COOKIE|SESSION|(^|_)KEY$|KEY_?BASE|(^|_)PW$|(^|_)PWD$)/i;
@@ -69,7 +71,11 @@ export class Redactor {
 
   // label is shown in place of the value, e.g. the credential:// reference it came from
   add(value: string, label = 'secret') {
-    if (value && value.length >= 6) this.known.set(value, label);
+    if (!value || value.length < 6) return;
+    this.known.set(value, label);
+    // the same value as it often travels: base64 (plain and URL-safe) and URL-encoded (O-6)
+    const b64 = Buffer.from(value).toString('base64');
+    for (const v of [b64, b64.replace(/=+$/, ''), Buffer.from(value).toString('base64url'), encodeURIComponent(value)]) if (v !== value) this.known.set(v, label);
   }
 
   redact(text: string): string {

@@ -90,7 +90,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] S-10 the command reader refuses what it can't follow
 - [ ] Command execution, SSH and Docker: full audit by a person
 - [x] O-1 (approvals of people and keys that lost access), O-4, O-5 closed after the audit, with tests
-- [ ] O-1's replay part, O-2, O-3, O-6, O-7, and pinning the connection for O-5
+- [x] O-1's replay part and O-6 closed, with tests
+- [ ] O-2, O-3, O-7, and pinning the connection for O-5
 
 ### Reliability
 - [x] R-01 the disk reserve for automatic backups stops at 50 GB (was 15% of any disk)
@@ -98,7 +99,8 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] A load that fails says so, with Try again
 - [x] The live stream skips a broken line instead of stopping
 - [x] One thing's data is never shown under another's address
-- [ ] Buttons that can be pressed twice (55 found) and forms with no busy state (31)
+- [x] Buttons can't be pressed twice: a button whose click returns a promise stays busy until it settles (`ui.tsx`), and 73 handlers that threw their promise away with `void` now return it. Three fast clicks on Sync now sent 3 syncs before, 1 now.
+- [ ] Forms with no busy state (31): a form's submit isn't a button click, so it isn't covered yet
 - [ ] Pages that run a tool directly and treat a failed load as "nothing here"
 
 ### Design and navigation
@@ -137,7 +139,7 @@ Not there, and not built in this pass: one page each for all deployments, all da
 - [x] Pages load when first opened, then quietly in the background
 - [x] First-load JavaScript: 2,270 kB to 1,555 kB (663 to 490 kB gzip)
 - [ ] Chat card families and the logo set loaded on demand (the next large saving)
-- [ ] `/api/graph` fetched once per page, not three times
+- [x] `/api/graph` fetched once per page: `useApi` shares a load that's already on its way (Home: 8 requests before, 1 now); an explicit reload always fetches fresh
 
 ### Engineering
 - [x] CI: actions pinned to commits, web build, weekly `npm audit`
@@ -156,5 +158,5 @@ Not there, and not built in this pass: one page each for all deployments, all da
 3. ~~Close O-1 to O-5.~~ O-1, O-4 and O-5 done; O-2 and O-3 need a decision first.
 4. Redesign Connections, Home and the server page by hand against DESIGN_SYSTEM.md.
 5. One page each for deployments, databases and domains.
-6. Double-press and busy states, starting with the app page and Settings.
+6. ~~Double-press~~ done; busy states on forms are next.
 7. Lint in CI.

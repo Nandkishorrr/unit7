@@ -146,7 +146,7 @@ function ConnectOne({ req, onClose, onRemove }: { req: ConnectReq; onClose: () =
       <div className="flex justify-end gap-2 pt-1">
         {said ? <Button variant="dark" onClick={onClose}>Done</Button> : <>
           <Button variant="ghost" onClick={() => setSure(false)}>Back</Button>
-          <Button variant="primary" loading={busy} onClick={() => void go()}>Connect</Button>
+          <Button variant="primary" loading={busy} onClick={() => go()}>Connect</Button>
         </>}
       </div>
     </div>
@@ -241,7 +241,7 @@ function ConnectAll({ req, onClose, onRemove }: { req: ConnectReq; onClose: () =
       <div className="flex items-center justify-end gap-2 pt-1">
         {ran ? <Button variant="dark" onClick={onClose}>Done</Button> : <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={busy} disabled={!n && !r} onClick={() => void go()}>
+          <Button variant="primary" loading={busy} disabled={!n && !r} onClick={() => go()}>
             {n ? `Connect ${n}` : ''}{n && r ? ` and remove ${r}` : r ? `Remove ${r}` : ''}{!n && !r ? 'Pick at least one' : ''}
           </Button>
         </>}

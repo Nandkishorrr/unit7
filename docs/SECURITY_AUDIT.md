@@ -44,10 +44,8 @@ Two existing tests were changed on purpose, because the behaviour changed: `test
 
 | ID | Severity | What | Why it's still open | What limits it |
 |---|---|---|---|---|
-| O-1 | Low | A replay the gate refuses leaves the approval marked approved. (The rest of O-1 is fixed: see Closed after the audit.) | Needs a small lifecycle change in the gate. | The approval can't be used twice. |
 | O-2 | Low | Uploads that are never used are never deleted, so a key that may upload can fill the disk. | Deleting by age could remove a source a redeploy needs. It needs a "is this referenced" check. | 100 MB each, 60 a minute per organization. |
 | O-3 | Low | A tool that crashes returns its own error text to the caller. | Many tools use plain errors as the words a person reads. | The text passes the secret scrubber. |
-| O-6 | Info | The secret scrubber misses a URL password that contains `/`, and values that were base64- or URL-encoded. | Not done in this pass. | Known values are matched exactly, and key names are masked in the audit log. |
 | O-7 | Info | Control borders (inputs, the off switch) are fainter than the 3:1 contrast usually asked of them. | Raising it changes the look of every form, so it wasn't changed in this pass. | Focus rings and labels carry the meaning. |
 
 ## Closed after the audit (2026-11-27, second pass)
@@ -57,6 +55,8 @@ Two existing tests were changed on purpose, because the behaviour changed: `test
 | O-1 | When a person approves, or a held delete's 48 hours end, Unit7 checks that whoever asked still has access: their membership in the organization, and the key they used (not revoked, not expired). If not, the approval is closed as expired, or the held delete is cancelled with a warning, and nothing runs. | `test/core.test.ts` "O-1" |
 | O-4 | A GitHub install link that carries no state of Unit7's connects nothing and writes no audit row; it just opens Connections. | `test/oneclick.test.ts` |
 | O-5 | The takeover check, the framework version probe (including the script it reads from the page, which had no check before), the outside heartbeat (now checked on every ping, not only when it was set), cloud API calls and event webhooks all go through `safeFetch`. It can follow a redirect when asked, checking every hop the same way, at most five. Still open: the name is resolved again by `fetch` itself, so a name that changes its answer between the check and the connection can slip through; pinning needs a custom dispatcher. | `test/transform-security.test.ts` "O-5" |
+| O-1 (replay) | If the gate refuses an approved action after the yes (Autopilot paused since, a rule added), the approval is closed with the reason, not left "approved" to run later. The same goes for a held delete when its wait ends. | `test/core.test.ts` "O-1" |
+| O-6 | The scrubber hides a URL password that contains `/` (up to the last `@` before a space or quote, so it can hide a little too much, never too little), a `Basic` Authorization header, and every known value also as base64, URL-safe base64 and URL-encoded. | `test/transform-security.test.ts` "O-6" |
 | — | O-2 and O-3 stay open on purpose: deleting unused uploads by age could remove a source a redeploy needs, and hiding every tool's crash text would blank the plain messages many tools give people. Both need a design decision first. | |
 
 

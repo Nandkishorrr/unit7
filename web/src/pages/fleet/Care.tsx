@@ -25,7 +25,7 @@ export function CareNotes({ serviceId, className }: { serviceId: string; classNa
         <div className="flex flex-wrap items-center gap-3 rounded-tile bg-warn/10 px-4 py-3">
           <StatusMark state="warn" size={18} label="Needs a look" />
           <p className="min-w-0 flex-1 text-[13px] text-ink"><span className="font-medium">Not all on the same settings.</span> <span className="text-ink-2">{data.settings.words}. Each server out of rotation in turn, so nobody notices.</span></p>
-          <Button size="sm" variant="dark" icon={<RefreshCcw size={13} />} loading={busy} onClick={() => void sync()}>Bring them together</Button>
+          <Button size="sm" variant="dark" icon={<RefreshCcw size={13} />} loading={busy} onClick={() => sync()}>Bring them together</Button>
         </div>
       )}
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted">

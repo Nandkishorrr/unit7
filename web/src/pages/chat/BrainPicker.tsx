@@ -104,9 +104,9 @@ function BrainRow({ b, brains, dense }: { b: NonNullable<BrainStatus['brains']>[
         </div>
         {b.state === 'ready'
           ? current ? <span className="inline-flex h-8 items-center gap-1 px-2 text-[12.5px] font-medium text-blue-text"><Check size={14} strokeWidth={2.6} />In use</span>
-            : <Button size="sm" variant="soft" onClick={() => void brains.choose(b.id)}>Use</Button>
+            : <Button size="sm" variant="soft" onClick={() => brains.choose(b.id)}>Use</Button>
           : b.state === 'taken' ? <Lock size={15} aria-label="Taken" className="mx-2 text-faint" />
-          : step && setup?.canOpen && !wait ? <Button size="sm" variant="primary" loading={busy === b.id} icon={step === 'install' ? <Download size={13} /> : <LogIn size={13} />} onClick={() => void brains.start(b.id, step)}>{step === 'install' ? 'Install' : 'Sign in'}</Button>
+          : step && setup?.canOpen && !wait ? <Button size="sm" variant="primary" loading={busy === b.id} icon={step === 'install' ? <Download size={13} /> : <LogIn size={13} />} onClick={() => brains.start(b.id, step)}>{step === 'install' ? 'Install' : 'Sign in'}</Button>
           : null}
       </div>
       {wait && <p className="mt-2 rounded-control bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text animate-pop">Finish {wait === 'install' ? 'installing and signing in' : 'signing in'} in the Terminal window that opened. This updates by itself.</p>}

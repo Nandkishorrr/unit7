@@ -165,7 +165,7 @@ export function MapPage({ me }: { me: Me }) {
     // the Overview opens the section it's in and brings it into view itself
   };
 
-  if (err && !m) return <><MapHeader /><Empty icon={<AlertTriangle size={26} />} title="The map didn’t load" body={err} action={<Button variant="dark" onClick={() => void load()}>Try again</Button>} /></>;
+  if (err && !m) return <><MapHeader /><Empty icon={<AlertTriangle size={26} />} title="The map didn’t load" body={err} action={<Button variant="dark" onClick={() => load()}>Try again</Button>} /></>;
   if (!v || !ctx) return <MapSkeleton />;
 
   const outside = v.accounts.filter((a) => a.provider !== 'unit7');
@@ -184,14 +184,14 @@ export function MapPage({ me }: { me: Me }) {
           </span>
           {admin && m!.autoSync && <span className="hidden lg:block"><ChipSelect label="Auto-sync" value={m!.autoSync.every} onChange={(x) => void setEvery(x)} options={AUTO_SYNC.map((o) => ({ value: o.value, label: `Auto-sync: ${o.label.toLowerCase()}` }))} /></span>}
           <ClientFilter />
-          <Button variant="dark" size="sm" loading={!!progress} icon={<RefreshCw size={14} />} onClick={() => void sync()}><span className="max-sm:sr-only">{progress ? 'Syncing' : 'Sync now'}</span></Button>
+          <Button variant="dark" size="sm" loading={!!progress} icon={<RefreshCw size={14} />} onClick={() => sync()}><span className="max-sm:sr-only">{progress ? 'Syncing' : 'Sync now'}</span></Button>
           <Tabs value={view} onChange={(x) => setParams({ view: x === home ? null : x })}
             tabs={[{ value: 'map', label: <><MapIcon size={15} /><span className="sr-only sm:not-sr-only">Map</span></> }, { value: 'overview', label: <><LayoutGrid size={15} /><span className="sr-only sm:not-sr-only">Overview</span></> },
               { value: 'list', label: <><List size={15} /><span className="sr-only sm:not-sr-only">List</span></> }]} />
         </MapHeader>
 
         {empty ? (
-          outside.length ? <Empty art={<Illustration name="map" size={120} />} title="Nothing synced yet" body="Sync reads every account you’ve connected and draws what’s connected to what." action={<Button variant="primary" onClick={() => void sync()}>Sync now</Button>} />
+          outside.length ? <Empty art={<Illustration name="map" size={120} />} title="Nothing synced yet" body="Sync reads every account you’ve connected and draws what’s connected to what." action={<Button variant="primary" onClick={() => sync()}>Sync now</Button>} />
             : <FirstRun onSync={() => void sync()} />
         ) : (
           <div className={cx('relative min-h-0 flex-1 rounded-panel border border-line bg-surface shadow-soft', view === 'map' ? 'overflow-hidden' : 'flex flex-col overflow-hidden')}>

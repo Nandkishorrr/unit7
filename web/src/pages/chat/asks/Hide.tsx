@@ -34,7 +34,7 @@ export function Hide({ spec, askId, busy, error, send }: KindProps<'hide'>) {
     <AskFrame icon={<EyeOff size={17} />} tone={serious ? 'bad' : 'soft'} title={`Hide “${clip(spec.what)}” ${pick.until}?`} note={spec.note} titleId={`${askId}-t`}
       footer={(
         <Footer onSkip={() => send({ cancelled: true }, 'Kept it showing')} skipLabel="Keep showing it" busy={busy || working} error={error}>
-          <Button variant="primary" icon={<EyeOff size={15} />} loading={busy || working} onClick={() => void go()} className="min-w-[124px]">Hide it</Button>
+          <Button variant="primary" icon={<EyeOff size={15} />} loading={busy || working} onClick={() => go()} className="min-w-[124px]">Hide it</Button>
         </Footer>
       )}>
       <div role="radiogroup" aria-label="For how long" className="flex flex-wrap gap-1.5">

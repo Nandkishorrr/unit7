@@ -41,7 +41,7 @@ export function UpdatesCard({ serviceId, className }: { serviceId: string; class
   // the first time the card shows, look (a GitHub app nobody looked at yet)
   useEffect(() => { if (v && v.state === 'unchecked' && v.source === null) void check(); }, [v?.serviceId, v?.state]);
   const check = async () => { setChecking(true); await act('fresh.plan', { serviceId, refresh: true }, { success: 'Checked' }); setChecking(false); void s.reload(); };
-  if (!v && s.error) return <Card className={cx('p-5 md:p-6', className)}><CardHeader icon={<Sparkles size={19} />} tone="grad" title="Updates" sub="Couldn’t load them just now" actions={<Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} onClick={() => void s.reload()}>Try again</Button>} /></Card>;
+  if (!v && s.error) return <Card className={cx('p-5 md:p-6', className)}><CardHeader icon={<Sparkles size={19} />} tone="grad" title="Updates" sub="Couldn’t load them just now" actions={<Button size="sm" variant="ghost" icon={<RefreshCw size={13} />} onClick={() => s.reload()}>Try again</Button>} /></Card>;
   if (!v) return <Card className={cx('p-5 md:p-6', className)}><Skeleton className="h-6 w-40 rounded-full" /><Skeleton className="mt-4 h-20 rounded-tile" /><Skeleton className="mt-3 h-10 rounded-full" /></Card>;
   // a batch at work shows its live steps; one waiting for a person is a row like the rest
   const cur = v.current?.status === 'running' ? v.current : null;

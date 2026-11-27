@@ -112,7 +112,7 @@ export function Overview({ sx, page, w, serverName, doctor, problem, onTab, onIt
   if (!x && sx.xErr) return (
     <div className="space-y-4">
       <Empty art={<Illustration name="offline" size={96} />} title="Unit7 couldn’t look inside yet" body={<>{tidy(sx.xErr).replace(/credential:\/\/\S+/g, 'its key')} It shows everything here once the server answers.</>}
-        action={<Button variant="dark" icon={<RefreshCw size={15} />} loading={sx.scanning} onClick={() => void sx.rescan()}>Try again</Button>} />
+        action={<Button variant="dark" icon={<RefreshCw size={15} />} loading={sx.scanning} onClick={() => sx.rescan()}>Try again</Button>} />
       {doctor}
     </div>
   );

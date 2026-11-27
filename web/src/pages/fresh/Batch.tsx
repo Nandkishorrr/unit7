@@ -287,7 +287,7 @@ export function BatchModal({ open, onClose, serviceId, app, planned, batchId, on
         {!isMajor && canRelease && (
           <Footer accept={view?.accept ?? planned?.accept}>
             <Button variant="secondary" icon={<CalendarClock size={15} />} onClick={() => setHold({})}>Pause this app…</Button>
-            <Button variant="primary" icon={<Rocket size={15} />} loading={busy || view?.status === 'running'} onClick={() => void release()}>{view?.status === 'waiting' && view.tests?.status === 'passed' ? 'Release' : 'Test and release'}</Button>
+            <Button variant="primary" icon={<Rocket size={15} />} loading={busy || view?.status === 'running'} onClick={() => release()}>{view?.status === 'waiting' && view.tests?.status === 'passed' ? 'Release' : 'Test and release'}</Button>
           </Footer>
         )}
       </div>

@@ -114,10 +114,10 @@ export function Choices({ choices, onPick, onDone, size = 'sm', label = 'Your ch
               className={cx(isRec ? 'ai-btn ai-btn-strong choice-rec max-sm:order-first' : 'border border-line-strong bg-surface text-ink hover:bg-raised', 'max-sm:w-full')} fillClassName={isRec ? 'bg-white/25' : 'bg-bad/15'}>{c.label}</HoldButton>
           );
           return isRec
-            ? <AiButton key={c.label} strong size={size} {...common} className={cx(common.className, 'choice-rec')} loading={loading} icon={ICON(c, size === 'md' ? 15 : 13)} onClick={() => void go(c, n)}>
+            ? <AiButton key={c.label} strong size={size} {...common} className={cx(common.className, 'choice-rec')} loading={loading} icon={ICON(c, size === 'md' ? 15 : 13)} onClick={() => go(c, n)}>
                 {c.label}{c.href && !c.setup && <ArrowUpRight size={12} />}{c.peopleOnly && <UserRound size={12} aria-hidden className="opacity-80" />}{hint}
               </AiButton>
-            : <Button key={c.label} size={size} variant="secondary" {...common} className={cx(common.className, h)} loading={loading} icon={ICON(c, 13)} onClick={() => void go(c, n)}>
+            : <Button key={c.label} size={size} variant="secondary" {...common} className={cx(common.className, h)} loading={loading} icon={ICON(c, 13)} onClick={() => go(c, n)}>
                 {c.label}{c.href && !c.setup && <ArrowUpRight size={12} className="text-muted" />}{c.peopleOnly && <UserRound size={12} aria-hidden className="text-muted" />}{hint}
               </Button>;
         })}

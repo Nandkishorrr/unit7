@@ -117,7 +117,7 @@ function Hero({ data, project, env, server, offline, onRemove, onChange }: { dat
           {/* a bad status always comes with the way out */}
           {st.tone === 'bad' && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {!db && previous && <Button size="sm" variant="dark" icon={<RotateCcw size={13} />} onClick={() => void act('deployment.rollback', { serviceId: data.id, deploymentId: previous.id }, { success: `Back on v${previous.number}` }).then(onChange)}>Go back to v{previous.number}</Button>}
+              {!db && previous && <Button size="sm" variant="dark" icon={<RotateCcw size={13} />} onClick={() => act('deployment.rollback', { serviceId: data.id, deploymentId: previous.id }, { success: `Back on v${previous.number}` }).then(onChange)}>Go back to v{previous.number}</Button>}
               <AskButton variant="primary" about={{ kind: db ? 'database' : 'app', id: data.id, name: data.name }} prompt={`${data.name}${project ? ` in ${project.name}` : ''} is ${st.word.toLowerCase()}. Find out why and fix it, and tell me what changes first.`} />
             </div>
           )}

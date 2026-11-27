@@ -40,7 +40,7 @@ function SignIn({ serverId, name }: { serverId: string; name: string }) {
             <li key={a.user} className="py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{a.user}{!a.canSignIn && <span className="font-normal text-muted"> · can’t sign in</span>}</p>
-                {a.user !== 'root' && <Button size="sm" variant="ghost" onClick={() => void removeUser(a.user)}>Take off</Button>}
+                {a.user !== 'root' && <Button size="sm" variant="ghost" onClick={() => removeUser(a.user)}>Take off</Button>}
               </div>
               {a.keys.length > 0 && (
                 <ul className="mt-1.5 space-y-1">
@@ -108,7 +108,7 @@ function Snapshots({ serverId, name }: { serverId: string; name: string }) {
   };
   return (
     <Card className="min-w-0 self-start p-5 md:p-6 lg:col-span-6">
-      <CardHeader icon={<Camera size={19} />} title="Snapshots" sub={data ? `Kept at ${data.provider}` : 'The whole server'} actions={data && <Button size="sm" variant="ghost" onClick={() => void take()}>Take one</Button>} />
+      <CardHeader icon={<Camera size={19} />} title="Snapshots" sub={data ? `Kept at ${data.provider}` : 'The whole server'} actions={data && <Button size="sm" variant="ghost" onClick={() => take()}>Take one</Button>} />
       {(data?.billed ?? data?.note) && <p className="mt-2 text-[12.5px] text-muted">{data?.billed ?? data?.note}</p>}
       {error ? <div className="mt-4"><Note>{tidy(error)}</Note></div> : !data ? <Skeleton className="mt-4 h-12" /> : !data.snapshots.length ? <p className="mt-4 text-[13px] text-muted">None yet.</p> : (
         <ul className="mt-3 divide-y divide-line">
@@ -116,7 +116,7 @@ function Snapshots({ serverId, name }: { serverId: string; name: string }) {
             <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-[13px]">
               <span className="min-w-0 flex-1 basis-[160px] truncate">{s.name}</span>
               <span className="text-[12.5px] text-muted">{s.at ? timeAgo(s.at) : ''}{s.sizeGb ? ` · ${s.sizeGb} GB` : ''}</span>
-              <Button size="sm" variant="ghost" onClick={() => void back(s.id, s.at)}>Go back to it</Button>
+              <Button size="sm" variant="ghost" onClick={() => back(s.id, s.at)}>Go back to it</Button>
             </li>
           ))}
         </ul>
@@ -141,7 +141,7 @@ function Size({ serverId }: { serverId: string }) {
   };
   return (
     <Card className="min-w-0 self-start p-5 md:p-6 lg:col-span-6">
-      <CardHeader icon={<Scaling size={19} />} title="Size and plan" sub="Does it still fit?" actions={<Button size="sm" variant="ghost" loading={busy} onClick={() => void look()}>{fit ? 'Look again' : 'See what fits'}</Button>} />
+      <CardHeader icon={<Scaling size={19} />} title="Size and plan" sub="Does it still fit?" actions={<Button size="sm" variant="ghost" loading={busy} onClick={() => look()}>{fit ? 'Look again' : 'See what fits'}</Button>} />
       {err && <div className="mt-4"><Note>{err}</Note></div>}
       {fit && (
         <>
@@ -174,9 +174,9 @@ function PowerCard({ serverId, name }: { serverId: string; name: string }) {
     <Card className="min-w-0 self-start p-5 md:p-6 lg:col-span-5">
       <CardHeader icon={<Power size={19} />} title="Power" sub="At Hetzner" />
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => void off()}>Turn off</Button>
-        <Button size="sm" onClick={() => void act('server.power', { serverId, op: 'on' }, { success: `${name} is turning on` })}>Turn on</Button>
-        <Button size="sm" variant="ghost" icon={<Trash2 size={13} />} onClick={() => void gone()}>Delete it</Button>
+        <Button size="sm" onClick={() => off()}>Turn off</Button>
+        <Button size="sm" onClick={() => act('server.power', { serverId, op: 'on' }, { success: `${name} is turning on` })}>Turn on</Button>
+        <Button size="sm" variant="ghost" icon={<Trash2 size={13} />} onClick={() => gone()}>Delete it</Button>
       </div>
     </Card>
   );
@@ -205,7 +205,7 @@ function Move({ serverId, others }: { serverId: string; others: { id: string; na
       {!others.length ? <p className="mt-4 text-[13px] text-muted">Add the new server first. It has to be empty.</p> : (
         <div className="mt-4 flex flex-wrap items-end gap-2">
           <div className="min-w-[200px] flex-1"><Field label="The new server"><Select className="w-full" value={to} onChange={(v) => { setTo(v); setPlan(null); setMoved(null); }} options={others.map((o) => ({ value: o.id, label: o.name }))} /></Field></div>
-          <Button loading={busy && !plan} onClick={() => void look()}>See the plan</Button>
+          <Button loading={busy && !plan} onClick={() => look()}>See the plan</Button>
         </div>
       )}
       {err && <div className="mt-4"><Note>{err}</Note></div>}
@@ -214,7 +214,7 @@ function Move({ serverId, others }: { serverId: string; others: { id: string; na
           <p>About {plan.about.minutes} minutes for {plan.about.gb} GB: {plan.moves.databases.length} database{plan.moves.databases.length === 1 ? '' : 's'}, {plan.moves.volumes.length} volume{plan.moves.volumes.length === 1 ? '' : 's'} and Coolify’s own files.</p>
           {[...(plan.problems ?? []), ...(plan.warnings ?? [])].map((p) => <Note key={p}>{tidy(p)}</Note>)}
           <div><p className="font-medium text-ink">What’s left behind</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">{plan.leftBehind.map((l) => <li key={l}>{l}</li>)}</ul></div>
-          <div className="flex justify-end"><Button variant="primary" loading={busy} disabled={plan.ready === false} onClick={() => void copy()}>Copy it to {plan.to}</Button></div>
+          <div className="flex justify-end"><Button variant="primary" loading={busy} disabled={plan.ready === false} onClick={() => copy()}>Copy it to {plan.to}</Button></div>
         </div>
       )}
       {moved && (

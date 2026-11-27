@@ -104,7 +104,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
           <p role="alert" className="rounded-control bg-bad/10 px-3.5 py-2.5 text-[13px] text-ink">{problem}</p>
           {out?.apiChange && <ApiChange text={out.apiChange} changeId={out.changeId} />}
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" size="sm" icon={<RefreshCw size={13} />} onClick={() => void connect()}>Try again</Button>
+            <Button variant="primary" size="sm" icon={<RefreshCw size={13} />} onClick={() => connect()}>Try again</Button>
             <button type="button" onClick={() => setPhase('paste')} className="text-[12.5px] font-medium text-blue-text underline-offset-2 hover:underline">Paste a token instead</button>
           </div>
         </div>
@@ -154,15 +154,15 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
             ? 'Unit7 can’t see setting values. Allowing it makes a new key that can, and deletes the old one. Values are only ever shown to people.'
             : 'This pasted token can’t read setting values. In Coolify, make a token with “read” and “read:sensitive” (or “root”) and paste it, or let Unit7 make its own key.'}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="primary" icon={<KeyRound size={13} />} onClick={() => void connect(true)}>{conn.automatic ? 'Allow Unit7 to see setting values' : 'Let Unit7 make its own key'}</Button>
+            <Button size="sm" variant="primary" icon={<KeyRound size={13} />} onClick={() => connect(true)}>{conn.automatic ? 'Allow Unit7 to see setting values' : 'Let Unit7 make its own key'}</Button>
             {!conn.automatic && <Button size="sm" variant="ghost" onClick={() => setPhase('paste')}>Paste a new token</Button>}
           </div>
         </div>
       )}
       {human && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="secondary" icon={<RefreshCw size={13} />} onClick={() => void connect(conn.abilities.includes('read:sensitive'))}>Make a new key</Button>
-          <Button size="sm" variant="ghost" loading={busy} icon={<Unplug size={13} />} onClick={() => void disconnect()}>Disconnect</Button>
+          <Button size="sm" variant="secondary" icon={<RefreshCw size={13} />} onClick={() => connect(conn.abilities.includes('read:sensitive'))}>Make a new key</Button>
+          <Button size="sm" variant="ghost" loading={busy} icon={<Unplug size={13} />} onClick={() => disconnect()}>Disconnect</Button>
         </div>
       )}
     </div>
@@ -179,7 +179,7 @@ export function ConnectFlow({ serverId, serverName, human, onConnected, paste: p
             <span>Let Unit7 read secret settings too (logs and setting values; values are only shown to people)</span>
           </label>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button variant="primary" icon={<Plug size={15} />} onClick={() => void connect()}>Connect automatically</Button>
+            <Button variant="primary" icon={<Plug size={15} />} onClick={() => connect()}>Connect automatically</Button>
             <button type="button" onClick={() => setPhase('paste')} className="text-[12.5px] font-medium text-muted underline-offset-2 transition hover:text-ink hover:underline">Paste a token instead</button>
           </div>
         </>

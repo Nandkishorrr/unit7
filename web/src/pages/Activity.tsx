@@ -252,7 +252,7 @@ function EventRow({ e, said, kind, where, place, href, times, latest, changeId, 
   const rp = replayFor(e);
   const replay = rp ? <ReplayButton {...rp} /> : null;
   const problem = said.tone === 'bad' || said.tone === 'warn';
-  const fine = hidden ? <Button size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => void bringBack(`event:${e.type}:${e.resource ?? ''}`)}>Bring back</Button>
+  const fine = hidden ? <Button size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => bringBack(`event:${e.type}:${e.resource ?? ''}`)}>Bring back</Button>
     : problem && e.type !== 'approval.requested' ? <SnoozeMenu id={`event:${e.type}:${e.resource ?? ''}`} title={said.text} kind="event" small /> : null;
   const step = undo || next || replay ? <>{undo}{replay}{next}{fine}</> : fine;
   const fresh = Date.now() - new Date(e.created_at).getTime() < 86_400_000;

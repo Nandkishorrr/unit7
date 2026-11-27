@@ -16,10 +16,31 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 // --- buttons & inputs ---
 // primary = blue (the thing to do), dark = black (strong second), soft = light grey, secondary = white outline
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'soft' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' | 'lg'; loading?: boolean; icon?: ReactNode };
-export const Button = forwardRef<HTMLButtonElement, BtnProps>(({ variant = 'secondary', size = 'md', loading, icon, className, children, disabled, ...rest }, ref) => (
+// A click whose handler returns a promise (an async handler) keeps its button busy until that settles, so a second press
+// does nothing: no double saves, double deploys or double approvals. The ref catches a fast double-click before React redraws.
+function useBusyClick(onClick: BtnProps['onClick']) {
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const click: BtnProps['onClick'] = onClick && ((e) => {
+    if (running.current) { e.preventDefault(); return; }
+    const r = onClick(e) as unknown;
+    if (r && typeof (r as PromiseLike<unknown>).then === 'function') {
+      running.current = true; setBusy(true);
+      const done = () => { running.current = false; setBusy(false); };
+      (r as PromiseLike<unknown>).then(done, done);
+    }
+  });
+  return [busy, click] as const;
+}
+
+export const Button = forwardRef<HTMLButtonElement, BtnProps>(({ variant = 'secondary', size = 'md', loading: shown, icon, className, children, disabled, onClick, ...rest }, ref) => {
+  const [busy, click] = useBusyClick(onClick);
+  const loading = shown || busy;
+  return (
   <button
     ref={ref}
     disabled={disabled || loading}
+    onClick={click}
     className={cx(
       'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background,border,color,box-shadow,transform] duration-150 select-none whitespace-nowrap active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none [&_svg]:shrink-0',
       size === 'sm' ? 'h-8 px-3.5 text-[12.5px]' : size === 'lg' ? 'h-12 px-6 text-[14.5px]' : 'h-10 px-4.5 text-[13.5px]',
@@ -36,7 +57,8 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(({ variant = 'seco
     {loading ? <Loader2 size={15} className="animate-spin" /> : icon}
     {children}
   </button>
-));
+  );
+});
 
 const field = 'w-full rounded-control border border-line-strong bg-surface text-[14px] text-ink placeholder:text-faint outline-none transition focus:border-blue focus:ring-4 focus:ring-blue-soft focus-visible:outline-none';
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...rest }, ref) => (
@@ -677,10 +699,14 @@ export function SearchInput({ value, onChange, placeholder = 'Search', label = '
 // The button for anything the AI does for you ("Deep check with AI", "Ask Unit7 to fix it"): a gradient ring that
 // turns slowly and a sparkle that twinkles, so it reads as special without shouting. strong: the filled one, for the
 // main next step. The look is .ai-btn in styles.css; it holds still under reduced motion.
-export const AiButton = forwardRef<HTMLButtonElement, Omit<BtnProps, 'variant'> & { strong?: boolean }>(({ strong, size = 'md', loading, icon, className, children, disabled, ...rest }, ref) => (
+export const AiButton = forwardRef<HTMLButtonElement, Omit<BtnProps, 'variant'> & { strong?: boolean }>(({ strong, size = 'md', loading: shown, icon, className, children, disabled, onClick, ...rest }, ref) => {
+  const [busy, click] = useBusyClick(onClick);
+  const loading = shown || busy;
+  return (
   <button
     ref={ref}
     disabled={disabled || loading}
+    onClick={click}
     className={cx(
       'ai-btn inline-flex items-center justify-center gap-2 rounded-full font-medium select-none whitespace-nowrap active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none [&_svg]:shrink-0',
       strong && 'ai-btn-strong',
@@ -692,7 +718,8 @@ export const AiButton = forwardRef<HTMLButtonElement, Omit<BtnProps, 'variant'> 
     {loading ? <Loader2 size={15} className="animate-spin" /> : icon ?? <AiSparkle size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16} />}
     {children}
   </button>
-));
+  );
+});
 
 // Unit7's AI mark: a four-point sparkle and two small twins that twinkle (gradient; white inside a strong button)
 export function AiSparkle({ size = 16, className, still }: { size?: number; className?: string; still?: boolean }) {

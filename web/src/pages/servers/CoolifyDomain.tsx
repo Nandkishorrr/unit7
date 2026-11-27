@@ -277,8 +277,8 @@ export function ClosedPorts({ serverId, className }: { serverId: string; classNa
               </div>
               <span className="ml-[34px] flex shrink-0 items-center gap-1 sm:ml-0">
                 {st === 'open' && <AiButton size="sm" onClick={() => askOnHome(`On my server, port ${c.port} (${c.what}) is closed at the firewall but still answers from outside. Look first, read-only, and tell me why and the fix.`, { send: true })}>Ask Unit7</AiButton>}
-                {st === 'gone' && c.again && <Button size="sm" variant="dark" onClick={() => void act(c.again!.tool, c.again!.input, { success: `Port ${c.port} closed again` }).then(load)}>{c.again.label}</Button>}
-                <Button size="sm" variant="ghost" loading={busy === c.port} icon={<RefreshCw size={13} />} onClick={() => void again(c.port)}>Check again</Button>
+                {st === 'gone' && c.again && <Button size="sm" variant="dark" onClick={() => act(c.again!.tool, c.again!.input, { success: `Port ${c.port} closed again` }).then(load)}>{c.again.label}</Button>}
+                <Button size="sm" variant="ghost" loading={busy === c.port} icon={<RefreshCw size={13} />} onClick={() => again(c.port)}>Check again</Button>
               </span>
             </li>
           );

@@ -169,7 +169,7 @@ export function IssueItem({ i, a, compact }: { i: Issue; a?: Asset; compact?: bo
             {i.hidden && <span className="text-[12px] font-normal text-muted">{i.until ? `Hidden until ${new Date(i.until).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}` : 'You said it’s fine'}</span>}</p>
           <p className="mt-0.5 text-[13px] text-ink-2">{tidy(i.text)}</p>
           {ctx.human && (i.hidden
-            ? <Button className="mt-3" size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => void bringBack(i.key).then(ctx.reload)}>Bring back</Button>
+            ? <Button className="mt-3" size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => bringBack(i.key).then(ctx.reload)}>Bring back</Button>
             : <Resolve className="mt-3" k={i.key} about={i.about} onResolved={done}
                 actions={alertActions({ text: i.text, fix: a ? fixesFor(i, a, ctx) : [], ask: a ? askFor(i, a, ctx) : undefined, open: openFor(i) })}
                 extra={<SnoozeMenu id={i.key} title={i.text} kind="alert" severity={i.severity} small onDone={done} />} />)}
@@ -194,7 +194,7 @@ function Issues({ a }: { a: Asset }) {
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-medium">Connect {s.fromName} to {s.toName}</p>
             <p className="mt-0.5 text-[13px] text-ink-2">{s.why}</p>
-            {ctx.human && <Button className="mt-3" size="sm" variant="primary" onClick={() => void act('link.create', { from: s.from, to: s.to }, { success: `${s.fromName} → ${s.toName} connected` }).then((r) => r && ctx.reload())}>Connect them</Button>}
+            {ctx.human && <Button className="mt-3" size="sm" variant="primary" onClick={() => act('link.create', { from: s.from, to: s.to }, { success: `${s.fromName} → ${s.toName} connected` }).then((r) => r && ctx.reload())}>Connect them</Button>}
           </div>
         </div>
       ))}
@@ -259,7 +259,7 @@ function Facts({ a }: { a: Asset }) {
   if (a.errors) rows.push(['Errors today', <span className="text-[13px]"><b className="font-semibold text-bad">{a.errors.hits}</b> <span className="text-muted">({a.errors.kinds} kind{a.errors.kinds === 1 ? '' : 's'})</span><code className="mt-1 block break-words rounded-control bg-raised px-2.5 py-1.5 font-mono text-[11.5px] text-ink-2">{a.errors.top}</code>
     {/* its way forward, like any problem: Unit7 finds the cause, or "This is fine" (Home's task for them hides with it) */}
     {ctx.human && (a.errors.hidden
-      ? <Button className="mt-2" size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => void bringBack(`remote:${a.id}`).then(ctx.reload)}>Bring back</Button>
+      ? <Button className="mt-2" size="sm" variant="ghost" icon={<Eye size={13} />} onClick={() => bringBack(`remote:${a.id}`).then(ctx.reload)}>Bring back</Button>
       : <span className="mt-2 flex flex-wrap items-center gap-2"><AskButton prompt={`Fix the errors on ${ctx.label(a)}: ${a.errors.hits} today. Find the cause in its logs and fix it, if it’s safe.`} />
           <SnoozeMenu id={`remote:${a.id}`} title={`Errors on ${ctx.label(a)}`} kind="task" small onDone={ctx.reload} /></span>)}</span>]);
   if (a.settings) rows.push(['Settings', <span className="text-[13px]">{a.settings} saved</span>]);
@@ -403,8 +403,8 @@ function Body({ a, onClose }: { a: Asset; onClose: () => void }) {
             {a.kind === 'domain' && !isRoot && <Button size="sm" variant="soft" icon={<Inbox size={15} />} onClick={() => navigate(`/email/${a.name}`)}>Email</Button>}
             {isRoot && g && <Button size="sm" variant="soft" icon={<Rocket size={15} />} onClick={() => { onClose(); openDomainLaunch({ domain: g.root, own: true }); }}>Set it up</Button>}
             {menu.map((m) => <Button key={m.label} size="sm" variant={m.danger ? 'secondary' : 'soft'} className={m.danger ? 'text-bad' : undefined} icon={m.icon} onClick={m.run}>{m.label}</Button>)}
-            {managed && <Button size="sm" variant="soft" onClick={() => void act('domain.check', { domainId: managed.id }).then((r) => r && ctx.reload())}>Check it now</Button>}
-            {managed && <Button size="sm" variant="secondary" className="text-bad" onClick={() => void stopServing(a.name, managed, () => { ctx.reload(); onClose(); })}>Stop serving it here</Button>}
+            {managed && <Button size="sm" variant="soft" onClick={() => act('domain.check', { domainId: managed.id }).then((r) => r && ctx.reload())}>Check it now</Button>}
+            {managed && <Button size="sm" variant="secondary" className="text-bad" onClick={() => stopServing(a.name, managed, () => { ctx.reload(); onClose(); })}>Stop serving it here</Button>}
           </div>
           {pointable(a) && adding && <div className="mt-2"><AddDomain a={a} onDone={() => setAdding(false)} /></div>}
         </section>

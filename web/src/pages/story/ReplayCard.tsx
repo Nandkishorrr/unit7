@@ -132,7 +132,7 @@ export function ReplayBody({ s, compact }: { s: StoryOut; compact?: boolean }) {
         <div className="flex flex-wrap items-center gap-3 rounded-tile border border-line p-3">
           <KindIcon it={cause} size={30} />
           <p className="min-w-[160px] flex-1 text-[13px]"><span className="font-medium">{rawWords(cause.text)}</span><br /><span className="text-muted">Unit7 can take this back.</span></p>
-          <Button size="sm" variant="primary" icon={<Undo2 size={13} />} className="max-sm:w-full" onClick={() => void undoItem(cause)}>{cause.undo.label}</Button>
+          <Button size="sm" variant="primary" icon={<Undo2 size={13} />} className="max-sm:w-full" onClick={() => undoItem(cause)}>{cause.undo.label}</Button>
         </div>
       )}
       {!compact && s.changes.length > 0 && (

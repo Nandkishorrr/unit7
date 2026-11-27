@@ -714,7 +714,7 @@ function SignInPicker({ c, onConnected, onKey }: { c: Conn; onConnected: (accoun
     setBusy(null);
   };
   const keyLink = <button type="button" onClick={onKey} className="rounded-full text-[13px] font-medium text-blue-text hover:underline">{google ? 'Use a service-account key instead' : 'Use a key instead'}</button>;
-  if (failed) return <div className="space-y-3"><p className="text-[13.5px] text-muted">Couldn’t read the sign-ins on this Mac.</p><div className="flex flex-wrap items-center gap-3"><Button size="sm" variant="soft" onClick={() => void load()}>Try again</Button>{keyLink}</div></div>;
+  if (failed) return <div className="space-y-3"><p className="text-[13.5px] text-muted">Couldn’t read the sign-ins on this Mac.</p><div className="flex flex-wrap items-center gap-3"><Button size="sm" variant="soft" onClick={() => load()}>Try again</Button>{keyLink}</div></div>;
   if (!data) return <div className="space-y-2" aria-busy="true"><Skeleton className="h-[60px] rounded-tile" /><Skeleton className="h-[60px] rounded-tile" /></div>;
   return (
     <div className="space-y-4">

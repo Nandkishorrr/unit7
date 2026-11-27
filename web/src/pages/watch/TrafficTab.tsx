@@ -101,7 +101,7 @@ export function ServerTrafficTab({ serverId }: { serverId: string }) {
         {f && <p className="mx-auto mt-1 max-w-md text-[13px] text-muted">{tidy(f.detail)}</p>}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {f?.fix && <FixAction fix={f.fix} strong onDetails={() => setSteps((v) => !v)} onDone={() => void last.refresh().then(() => setNonce((n) => n + 1))} />}
-          <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} loading={last.busy} onClick={() => void last.refresh().then(() => setNonce((n) => n + 1))}>Check again</Button>
+          <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} loading={last.busy} onClick={() => last.refresh().then(() => setNonce((n) => n + 1))}>Check again</Button>
         </div>
         {steps && f?.fix && 'manual' in f.fix && <ol className="mx-auto mt-4 max-w-md list-decimal space-y-1.5 rounded-tile bg-raised py-3 pl-9 pr-4 text-left text-[13px] text-ink-2 animate-pop">{f.fix.manual.map((m, i) => <li key={i}>{tidy(m)}</li>)}</ol>}
       </Card>
@@ -164,7 +164,7 @@ export function ServerTrafficTab({ serverId }: { serverId: string }) {
       </div>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[12px] text-muted">
         <span>{d.lastCheck ? `Last check ${timeAgo(d.lastCheck)}` : 'No check yet'}{read.length ? ` · from ${read.join(' and ')}` : ''}{t?.every ? ` · every ${t.every} minutes` : ''}{t?.stale ? ' · the server didn’t answer just now' : ''}</span>
-        <Button size="sm" variant="ghost" loading={last.busy} icon={<RefreshCw size={13} />} onClick={() => void last.refresh().then(() => setNonce((n) => n + 1))}>Check now</Button>
+        <Button size="sm" variant="ghost" loading={last.busy} icon={<RefreshCw size={13} />} onClick={() => last.refresh().then(() => setNonce((n) => n + 1))}>Check now</Button>
       </p>
     </div>
   );

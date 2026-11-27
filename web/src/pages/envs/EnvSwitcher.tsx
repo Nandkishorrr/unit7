@@ -79,7 +79,7 @@ export function EnvSwitcher({ project, envId, onSelect, appSlug, onChanged, clas
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {pairs.length > 0 && (current?.kind === 'staging' || current?.kind === 'production') && (
-          <Button size="sm" variant="primary" icon={<Rocket size={14} />} onClick={() => void promote(pairs, onChanged)}>
+          <Button size="sm" variant="primary" icon={<Rocket size={14} />} onClick={() => promote(pairs, onChanged)}>
             Promote Staging<ArrowRight size={13} aria-hidden className="-mx-0.5" />Production
           </Button>
         )}

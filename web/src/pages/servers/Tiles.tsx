@@ -266,7 +266,7 @@ export function RoomDetail({ sx, human }: { sx: ServerXray; human: boolean }) {
             <Legend bars={[mem, disk]} />
             <div className="flex flex-wrap items-center gap-3 rounded-tile bg-raised px-4 py-3">
               <p className="min-w-[200px] flex-1 text-[13px] text-ink-2">{roomLeft(full) ? `${roomLeft(full)}, at the rate it’s been growing.` : 'Unit7 says when the disk will fill up once it has a few days of measurements.'} <span className="text-muted">Usage {at}.</span></p>
-              <Button size="sm" variant="secondary" icon={<HardDrive size={13} />} loading={sx.measuring} onClick={() => void sx.measure()} title="Measures each project’s folders and databases. Takes a minute or two; read-only.">{disk.perProject ? 'Measure again' : 'Measure disk'}</Button>
+              <Button size="sm" variant="secondary" icon={<HardDrive size={13} />} loading={sx.measuring} onClick={() => sx.measure()} title="Measures each project’s folders and databases. Takes a minute or two; read-only.">{disk.perProject ? 'Measure again' : 'Measure disk'}</Button>
             </div>
           </>
         );

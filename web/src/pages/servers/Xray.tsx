@@ -270,7 +270,7 @@ export function ProjectCard({ c, ctx, compact }: { c: Card; ctx: CardCtx; compac
           {url && !c.domains.length && <a href={url} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-3 text-[12.5px] font-medium transition hover:bg-raised">Open<ArrowUpRight size={12} /></a>}
           {managed && <>
             <Button size="sm" variant="secondary" icon={<ScrollText size={13} />} onClick={() => ctx.open?.(c, 'logs')}>Logs</Button>
-            {!fix && <Button size="sm" variant="secondary" icon={<RotateCw size={13} />} loading={busy} disabled={!ctx.human || !!cool.busy} onClick={() => void cool.run(k, c.main!, 'restart')}>Restart</Button>}
+            {!fix && <Button size="sm" variant="secondary" icon={<RotateCw size={13} />} loading={busy} disabled={!ctx.human || !!cool.busy} onClick={() => cool.run(k, c.main!, 'restart')}>Restart</Button>}
             <Menu label={`More for ${c.name}`} className="grid size-8 place-items-center rounded-full border border-line-strong bg-surface text-ink transition hover:bg-raised" items={[
               ...(fix ? [{ label: 'Restart', icon: <RotateCw size={15} />, onSelect: () => void cool.run(k, c.main!, 'restart'), disabled: !ctx.human }] : []),
               { label: 'Deploy again', hint: 'Coolify builds and starts the latest version', icon: <Rocket size={15} />, onSelect: () => void cool.run(k, c.main!, 'deploy'), disabled: !ctx.human },

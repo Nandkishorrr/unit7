@@ -381,3 +381,15 @@ test('MCP: tools carry a title and read-only / destructive hints; a dry run chan
   assert.equal(await rpc('notifications/cancelled', { requestId: 1 }, null), undefined, 'a notification must never be answered');
   assert.equal((await rpc('no/such/method')).error.code, -32601);
 });
+
+// O-6: a URL password with "/", a Basic header, and known values once encoded
+test('O-6: the scrubber catches a URL password with a slash, a Basic header, and encoded known values', async () => {
+  const { redact, Redactor } = await import('../src/redact.ts');
+  assert.equal(redact('postgres://app:pa/ss@db:5432/x'), 'postgres://app:[redacted]@db:5432/x');
+  assert.equal(redact('"u":"postgres://app:pa/ss@db","to":"a@b.com"'), '"u":"postgres://app:[redacted]@db","to":"a@b.com"', 'stops at the quote');
+  assert.equal(redact('Authorization: Basic dXNlcjpodW50ZXIy'), 'Authorization: [redacted basic auth]');
+  assert.equal(redact('Basic configuration'), 'Basic configuration', 'plain words stay');
+  const r = new Redactor(); r.add('p@ss/w rd!');
+  const out = r.redact(`a ${Buffer.from('p@ss/w rd!').toString('base64')} b ${Buffer.from('p@ss/w rd!').toString('base64url')} c ${encodeURIComponent('p@ss/w rd!')}`);
+  assert.equal(out, 'a [redacted secret] b [redacted secret] c [redacted secret]');
+});

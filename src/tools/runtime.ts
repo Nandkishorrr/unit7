@@ -677,5 +677,12 @@ export async function decideApproval(app: App, orgId: string, approver: Actor, a
   const original = JSON.parse(a.actor) as Actor;
   // an AI's delete waits, even after a yes (ops/index.ts): a person can still stop it for 48 hours
   if (original.kind !== 'user' && holds?.isHeld(a.tool, openInput(app, orgId, approvalId, a.input), original)) return { status: 'ok', output: { held: true, until: holds.hold(app, orgId, { id: approvalId, tool: a.tool, actor: original, by: approver.name }), note: 'It waits 48 hours, and you can cancel it until then.' }, auditId: '', durationMs: 0 };
-  return execute(app, orgId, { ...original, name: `${original.name} (approved by ${approver.name})` }, a.tool, openInput(app, orgId, approvalId, a.input), { approvalId });
+  return closeIfRefused(app, approvalId, await execute(app, orgId, { ...original, name: `${original.name} (approved by ${approver.name})` }, a.tool, openInput(app, orgId, approvalId, a.input), { approvalId }));
+}
+
+// O-1: the gate can still refuse an approved action (Autopilot was paused, a rule was added since). Then the approval is
+// closed, not left "approved" for a later replay once things change.
+export function closeIfRefused(app: App, approvalId: string, r: ToolResult): ToolResult {
+  if (r.status === 'denied' || r.status === 'error') run(app.db, `UPDATE approvals SET status = 'done', result = ? WHERE id = ? AND status = 'approved'`, `refused: ${r.status === 'denied' ? r.why : r.error.message}`, approvalId);
+  return r;
 }

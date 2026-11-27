@@ -4,7 +4,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { App } from '../app.ts';
 import { all, get, id, json, now, run, type DB } from '../db.ts';
-import { defineTool, execute, openInput, setHolds, stillStanding, tools as allTools, type Actor } from '../tools/runtime.ts';
+import { closeIfRefused, defineTool, execute, openInput, setHolds, stillStanding, tools as allTools, type Actor } from '../tools/runtime.ts';
 import { requireHuman } from '../tools/helpers.ts';
 import { Unit7Error, notFound } from '../errors.ts';
 import { assertReachable, safeFetch } from '../netguard.ts';
@@ -135,7 +135,7 @@ export async function runHeld(app: App, nowMs = Date.now()) {
       continue;
     }
     run(app.db, `UPDATE held_deletes SET status = 'done' WHERE id = ?`, h.id);
-    if (a) { await execute(app, h.org_id, { ...who, name: `${who.name} (approved by ${h.by}, after 48 hours)` }, h.tool, openInput(app, h.org_id, h.approval_id, a.input), { approvalId: h.approval_id }).catch(() => undefined); done.push(h.id); }
+    if (a) { await execute(app, h.org_id, { ...who, name: `${who.name} (approved by ${h.by}, after 48 hours)` }, h.tool, openInput(app, h.org_id, h.approval_id, a.input), { approvalId: h.approval_id }).then((r) => closeIfRefused(app, h.approval_id, r)).catch(() => undefined); done.push(h.id); }
   }
   return done;
 }

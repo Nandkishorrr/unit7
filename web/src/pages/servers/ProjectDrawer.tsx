@@ -123,8 +123,8 @@ function Body({ x, c, onClose, human, onConnect, sizes, section, projectHref, li
             {c.domains[0] && <a href={`https://${c.domains[0]}`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3.5 text-[12.5px] font-medium text-bg transition hover:opacity-90">Open<ArrowUpRight size={13} /></a>}
             {projectHref && <A href={projectHref} className="inline-flex h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-3 text-[12.5px] font-medium transition hover:bg-raised">Manage<ArrowUpRight size={12} /></A>}
             {deploy && <>
-              <Button size="sm" variant="secondary" icon={<RotateCw size={13} />} loading={cool.busy === k + 'restart'} disabled={!human || !!cool.busy} onClick={() => void cool.run(k + 'restart', c.main!, 'restart')}>Restart</Button>
-              <Button size="sm" variant="secondary" icon={<Rocket size={13} />} loading={cool.busy === k + 'deploy'} disabled={!human || !!cool.busy} onClick={() => void cool.run(k + 'deploy', c.main!, 'deploy')}>Deploy</Button>
+              <Button size="sm" variant="secondary" icon={<RotateCw size={13} />} loading={cool.busy === k + 'restart'} disabled={!human || !!cool.busy} onClick={() => cool.run(k + 'restart', c.main!, 'restart')}>Restart</Button>
+              <Button size="sm" variant="secondary" icon={<Rocket size={13} />} loading={cool.busy === k + 'deploy'} disabled={!human || !!cool.busy} onClick={() => cool.run(k + 'deploy', c.main!, 'deploy')}>Deploy</Button>
               <Button size="sm" variant="ghost" className="text-bad hover:bg-bad/8 hover:text-bad" icon={<SquareStop size={13} />} disabled={!human || !!cool.busy} onClick={() => setSure(true)}>Stop</Button>
               {human && c.main?.coolify?.uuid && <StagingButton size="sm" target={{ serverId: x.serverId, app: c.main.coolify.uuid, name: c.name }} />}
             </>}
@@ -258,7 +258,7 @@ function Settings({ x, p, human, connected, onConnect }: { x: Xray; p: XPart; hu
       {changed && (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-tile bg-blue-soft px-3 py-2 text-[12.5px] text-blue-text">
           <span className="flex-1">Saved. Coolify uses it from the next deploy.</span>
-          {canDeploy(x) && <Button size="sm" variant="primary" icon={<Rocket size={13} />} loading={cool.busy === 'apply'} onClick={() => void cool.run('apply', p, 'deploy').then(() => setChanged(false))}>Redeploy to apply</Button>}
+          {canDeploy(x) && <Button size="sm" variant="primary" icon={<Rocket size={13} />} loading={cool.busy === 'apply'} onClick={() => cool.run('apply', p, 'deploy').then(() => setChanged(false))}>Redeploy to apply</Button>}
         </div>
       )}
       <ActionOutcome c={cool} k="apply" />

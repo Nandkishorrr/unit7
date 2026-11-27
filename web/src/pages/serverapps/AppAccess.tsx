@@ -97,7 +97,7 @@ function AppRow({ serverId, a, human, onChanged }: { serverId: string; a: Server
           {a.url && <a href={a.url} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-3 text-[12.5px] font-medium transition hover:bg-raised">Open<ArrowUpRight size={12} /></a>}
           {on && human && <Button size="sm" variant="soft" icon={<Link2 size={13} />} onClick={() => setWire(true)}>Use in my app…</Button>}
           {on && <button type="button" aria-expanded={keys} onClick={() => setKeys((k) => !k)} className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-raised">Keys<ChevronDown size={13} className={cx('transition-transform', keys && 'rotate-180')} /></button>}
-          {!on && human && a.canConnect && <Button size="sm" variant="primary" loading={busy} icon={<Plug size={13} />} onClick={() => void connect()}>{a.access === 'paste' ? 'Add its key' : 'Connect'}</Button>}
+          {!on && human && a.canConnect && <Button size="sm" variant="primary" loading={busy} icon={<Plug size={13} />} onClick={() => connect()}>{a.access === 'paste' ? 'Add its key' : 'Connect'}</Button>}
           {!on && !a.canConnect && <span className="text-[12px] text-muted">Needs root on the server</span>}
           {!human && !on && <span className="text-[12px] text-muted">An owner or admin connects it</span>}
         </div>

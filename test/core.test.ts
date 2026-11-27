@@ -141,6 +141,14 @@ test('O-1: an approval whose asker lost access (key revoked, or left) does not r
   run(app.db, 'DELETE FROM memberships WHERE org_id = ? AND user_id = ?', o.orgId, other.userId);
   await assert.rejects(decideApproval(app, o.orgId, o.human, (r2 as any).approvalId, true), (e: any) => e.code === 'approval_orphaned');
   assert.equal(all(app.db, 'SELECT 1 FROM env_vars').length, 0);
+  // the gate refuses after the yes (Autopilot paused since): the approval is closed, not left to replay later
+  const r3 = await o.a('env.set', { environmentId: prodEnv, key: 'C', value: '3' });
+  run(app.db, `UPDATE orgs SET paused_at = ? WHERE id = ?`, new Date().toISOString(), o.orgId);
+  assert.equal((await decideApproval(app, o.orgId, o.human, (r3 as any).approvalId, true)).status, 'denied');
+  assert.equal(get<{ status: string }>(app.db, 'SELECT status FROM approvals WHERE id = ?', (r3 as any).approvalId)!.status, 'done');
+  run(app.db, `UPDATE orgs SET paused_at = NULL WHERE id = ?`, o.orgId);
+  assert.equal(((await o.a('env.set', { environmentId: prodEnv, key: 'C', value: '3' }, { approvalId: (r3 as any).approvalId })) as any).error?.code, 'approval_invalid');
+  assert.equal(all(app.db, 'SELECT 1 FROM env_vars').length, 0);
 });
 
 test('approvals: agent destructive action waits for a person, runs once', async () => {

@@ -180,7 +180,7 @@ export function FleetCard({ serviceId, className }: { serviceId: string; classNa
   const actions = (
     <>
       <HoverCard content={<p className="max-w-[240px] text-[12.5px] text-ink-2">{f.words.rolling}</p>}>
-        <Button size="sm" variant="soft" icon={<Rocket size={13} />} disabled={live} onClick={() => void act('fleet.deploy', { serviceId }, { success: 'Released on every server' }).then(() => reload())}>Roll out</Button>
+        <Button size="sm" variant="soft" icon={<Rocket size={13} />} disabled={live} onClick={() => act('fleet.deploy', { serviceId }, { success: 'Released on every server' }).then(() => reload())}>Roll out</Button>
       </HoverCard>
       <StartCanary f={f} onStarted={() => void reload()} />
       <Button size="sm" variant="secondary" icon={<Plus size={13} />} onClick={() => setAdding(true)} disabled={live}>Add a server</Button>

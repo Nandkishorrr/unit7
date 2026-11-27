@@ -153,15 +153,15 @@ export function FilesPage({ me }: { me: Me }) {
                 <Crumbs path={here} onGo={(p) => go({ path: p })} />
                 <div className="flex flex-wrap items-center gap-2">
                   {busy && <span role="status" className="max-w-[240px] truncate text-[12.5px] text-muted">{busy}</span>}
-                  <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => void load()}>Refresh</Button>
-                  {canChange && list && <><Button variant="ghost" size="sm" icon={<FilePlus2 size={14} />} onClick={() => void newFile()}>New file</Button><Button variant="soft" size="sm" icon={<Upload size={14} />} onClick={() => picker.current?.click()}>Upload</Button></>}
+                  <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => load()}>Refresh</Button>
+                  {canChange && list && <><Button variant="ghost" size="sm" icon={<FilePlus2 size={14} />} onClick={() => newFile()}>New file</Button><Button variant="soft" size="sm" icon={<Upload size={14} />} onClick={() => picker.current?.click()}>Upload</Button></>}
                   <input ref={picker} type="file" multiple hidden aria-label="Choose files to upload" onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
                 </div>
               </div>
               {error && (
                 <div role="alert" className="rounded-card border border-bad/25 bg-bad/5 px-4 py-3">
                   <ErrorLine text={error.text} className="text-[13.5px]" title="Why Unit7 couldn’t open it" />
-                  <div className="mt-2 flex gap-2"><Button variant="ghost" size="sm" onClick={() => void load()}>Try again</Button>{path && <Button variant="ghost" size="sm" onClick={() => go({ path: '' })}>Go back to the start</Button>}</div>
+                  <div className="mt-2 flex gap-2"><Button variant="ghost" size="sm" onClick={() => load()}>Try again</Button>{path && <Button variant="ghost" size="sm" onClick={() => go({ path: '' })}>Go back to the start</Button>}</div>
                 </div>
               )}
               <div className={cx('grid grid-cols-1 items-start gap-4', file && 'xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
@@ -262,7 +262,7 @@ function FilePanel({ file, at, canChange, onDirty, onClose, onDownload, onSaved 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {file.secret && <Badge tone="warn"><Lock size={12} />Secret file</Badge>}
-          {draft !== null ? <><Button variant="ghost" size="sm" onClick={() => edit(null)}>Cancel</Button><Button variant="primary" size="sm" loading={saving} disabled={draft === plain} icon={<Save size={14} />} onClick={() => void save()}>Save</Button></>
+          {draft !== null ? <><Button variant="ghost" size="sm" onClick={() => edit(null)}>Cancel</Button><Button variant="primary" size="sm" loading={saving} disabled={draft === plain} icon={<Save size={14} />} onClick={() => save()}>Save</Button></>
             : <>{editable && <Button variant="soft" size="sm" onClick={() => edit(plain)}>Edit</Button>}<Button variant="ghost" size="sm" icon={<Download size={14} />} onClick={onDownload}>Download</Button></>}
         </div>
       </div>

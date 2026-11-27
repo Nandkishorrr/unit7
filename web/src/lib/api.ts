@@ -113,6 +113,17 @@ export function reportLoad(key: object, f?: LoadFailure) {
 }
 export const useLoadFailures = () => useSyncExternalStore((cb) => { failureSubs.add(cb); return () => failureSubs.delete(cb); }, () => failureList);
 
+// The same address asked for by several parts of a page at once (the shell, the page, a card; or all of them after one
+// live event) is fetched once. A fresh fetch (reload after a change) replaces the shared one, so nobody gets older data.
+const inflight = new Map<string, Promise<unknown>>();
+function shared<T>(p: string, fresh = false): Promise<T> {
+  const was = inflight.get(p);
+  if (was && !fresh) return was as Promise<T>;
+  const f: Promise<T> = api<T>(p).finally(() => { if (inflight.get(p) === f) inflight.delete(p); });
+  inflight.set(p, f);
+  return f;
+}
+
 // --- data hook: fetch, then refetch when something changes (debounced on live events) ---
 // quiet: a failed load isn't listed above the page (the caller shows it itself, or it's expected, like "who am I?" before sign-in)
 export function useApi<T = any>(path: string | null, o: { live?: boolean | ((e: LiveEvent) => boolean); quiet?: boolean } = { live: true }) {
@@ -121,18 +132,18 @@ export function useApi<T = any>(path: string | null, o: { live?: boolean | ((e: 
   pathRef.current = path;
   const key = useRef({}).current;
   const has = useRef(false);
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh?: boolean) => {
     const p = pathRef.current;
     if (!p) return;
     try {
-      const data = await api<T>(p);
+      const data = await shared<T>(p, fresh === true);
       if (pathRef.current !== p) return;
       has.current = true;
       reportLoad(key);
       setState({ data, loading: false, of: p });
     } catch (e) {
       if (pathRef.current !== p) return;
-      if (!has.current && !o.quiet) reportLoad(key, { message: (e as ApiError).message, retry: load, signedOut: (e as ApiError).status === 401 });
+      if (!has.current && !o.quiet) reportLoad(key, { message: (e as ApiError).message, retry: () => load(true), signedOut: (e as ApiError).status === 401 });
       setState((s) => ({ ...s, error: e as ApiError, loading: false }));
     }
   }, []);
@@ -151,11 +162,11 @@ export function useApi<T = any>(path: string | null, o: { live?: boolean | ((e: 
       if (e.live && e.type !== 'agent.done' && e.type !== 'map.rechecked') return;
       if (typeof o.live === 'function' && !o.live(e)) return;
       clearTimeout(t);
-      t = setTimeout(load, 250);
+      t = setTimeout(() => load(), 250);
     });
     return () => { off(); clearTimeout(t); };
   }, [o.live, load]);
-  return { ...state, reload: load };
+  return { ...state, reload: useCallback(() => load(true), [load]) };
 }
 
 // --- tools: the one write path ---

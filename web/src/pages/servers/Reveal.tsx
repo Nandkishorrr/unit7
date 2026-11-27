@@ -136,13 +136,13 @@ function NoValue({ k, r }: { k: string; r: ReturnType<typeof useReveal> }) {
             {pasted ? <>
               {r.info?.dashboard && <a href={`${r.info.dashboard}/security/api-tokens`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3 text-[12.5px] font-medium transition hover:bg-raised">Open API tokens<ExternalLink size={12} /></a>}
               <Button size="sm" variant="primary" onClick={() => setPasting(true)}>Paste a new token</Button>
-            </> : <Button size="sm" variant="primary" loading={r.busy === `allow:${k}`} disabled={!r.info} onClick={() => void r.allow(k)}>Allow</Button>}
+            </> : <Button size="sm" variant="primary" loading={r.busy === `allow:${k}`} disabled={!r.info} onClick={() => r.allow(k)}>Allow</Button>}
           </div>
         </div>
         <div className="flex flex-col gap-2 rounded-control bg-surface p-3 ring-1 ring-line">
           <p className="flex items-center gap-2 text-[13px] font-semibold"><Server size={14} className="shrink-0 text-blue-text" />Read it from the server instead</p>
           <p className="text-[12px] text-muted">Unit7 reads only this one setting from the running app, over its server connection. Nothing else is read, and it’s noted in Activity.</p>
-          <div className="mt-auto"><Button size="sm" variant="secondary" loading={r.busy === k} onClick={() => void r.fromServer(k)}>Read from the server</Button></div>
+          <div className="mt-auto"><Button size="sm" variant="secondary" loading={r.busy === k} onClick={() => r.fromServer(k)}>Read from the server</Button></div>
         </div>
       </div>
       {pasting && r.info && (
@@ -176,6 +176,6 @@ export function GivePermission({ serverId, human, onDone }: { serverId: string; 
     else toast('bad', 'Unit7 couldn’t make the new key', o?.problem ? tidy(o.problem) : errOf(r), { action: { label: 'Try again', onClick: allow } });
   };
   return info.automatic
-    ? <Button size="sm" variant="primary" loading={busy} icon={<KeyRound size={13} />} onClick={() => void allow()} className="mt-3">Allow Unit7 to read logs</Button>
+    ? <Button size="sm" variant="primary" loading={busy} icon={<KeyRound size={13} />} onClick={() => allow()} className="mt-3">Allow Unit7 to read logs</Button>
     : info.dashboard ? <a href={`${info.dashboard}/security/api-tokens`} target="_blank" rel="noopener" className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-white/12 px-3 text-[12.5px] font-medium text-white transition hover:bg-white/20">Give the token “read:sensitive” in Coolify<ExternalLink size={12} /></a> : null;
 }

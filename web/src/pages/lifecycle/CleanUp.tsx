@@ -82,7 +82,7 @@ export function CleanUp({ open, onClose, onChanged }: { open: boolean; onClose: 
                     <div role="status" className="flex w-full min-w-0 animate-[fade_0.25s_ease-out] items-center gap-3">
                       <StatusMark state="ok" size={32} solid label="Kept" />
                       <p className="min-w-0 flex-1 text-[13.5px] text-ink-2"><span className="font-semibold text-ink">Got it:</span> Unit7 won’t suggest {c.name} again{k.important ? ', and takes extra care with it' : ''}.</p>
-                      <Button size="sm" variant="ghost" onClick={() => void undoKeep(c)}>Undo</Button>
+                      <Button size="sm" variant="ghost" onClick={() => undoKeep(c)}>Undo</Button>
                     </div>
                   ) : (
                     <>

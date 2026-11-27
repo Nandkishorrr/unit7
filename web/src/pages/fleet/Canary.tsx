@@ -91,9 +91,9 @@ export function CanaryPanel({ f, onChange, className }: { f: Fleet; onChange: ()
         <TwoLines points={c.points} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <Button size="sm" variant="dark" icon={<Rocket size={13} />} disabled={c.status === 'starting'} onClick={() => void ctl('promote')}>Promote now</Button>
-        {c.status === 'held' ? <Button size="sm" variant="soft" icon={<Play size={13} />} onClick={() => void ctl('resume')}>Carry on</Button>
-          : <Button size="sm" variant="soft" icon={<Pause size={13} />} disabled={c.status === 'starting'} onClick={() => void ctl('hold')}>Hold</Button>}
+        <Button size="sm" variant="dark" icon={<Rocket size={13} />} disabled={c.status === 'starting'} onClick={() => ctl('promote')}>Promote now</Button>
+        {c.status === 'held' ? <Button size="sm" variant="soft" icon={<Play size={13} />} onClick={() => ctl('resume')}>Carry on</Button>
+          : <Button size="sm" variant="soft" icon={<Pause size={13} />} disabled={c.status === 'starting'} onClick={() => ctl('hold')}>Hold</Button>}
         <HoverCard content={<p className="max-w-[240px] text-[12.5px] text-ink-2">Every visitor goes back to v{c.from ?? 'before'}, which kept running all along. It also happens by itself if the new one does clearly worse.</p>}>
           <HoldButton size="sm" icon={<RotateCcw size={13} />} disabled={c.status === 'starting'} onConfirm={() => ctl('rollback')}>Roll back</HoldButton>
         </HoverCard>
@@ -134,7 +134,7 @@ export function StartCanary({ f, onStarted }: { f: Fleet; onStarted: () => void 
         </ol>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setOpen(false)}>Not now</Button>
-          <Button variant="primary" icon={<FlaskConical size={15} />} onClick={() => void start()}>Start with {share}%</Button>
+          <Button variant="primary" icon={<FlaskConical size={15} />} onClick={() => start()}>Start with {share}%</Button>
         </div>
       </Modal>
     </>

@@ -152,7 +152,7 @@ function Steps({ s, wanted }: { s: State; wanted?: string }) {
       {s.source ? (
         <Step n={2} title="Make it yours">
           {s.error && <Note tone="bad">{s.error}</Note>}
-          {s.error && !found && <Button className="mt-3" size="sm" variant="secondary" icon={<RefreshCw size={13} />} onClick={() => void look()}>Try again</Button>}
+          {s.error && !found && <Button className="mt-3" size="sm" variant="secondary" icon={<RefreshCw size={13} />} onClick={() => look()}>Try again</Button>}
           {!found && !s.error && <Looking repo={!!s.source && 'repo' in s.source} />}
           {found && <Where s={s} found={found} place={place} wanted={wanted} />}
           {found && place && !found.publishRefused && <Yours s={s} place={place} />}
@@ -588,9 +588,9 @@ function Stopped({ s, run, failed }: { s: State; run: Run; failed: Exclude<ToolR
       {!!run.lines.length && <ul className="space-y-1 border-t border-line pt-3 text-[12.5px] text-muted">{run.lines.slice(-4).map((l, i) => <li key={i} className="[overflow-wrap:anywhere]">{l}</li>)}</ul>}
       {!!settings.length && <Settings s={s} keys={settings} title="Settings your code reads" note="A missing setting is a common reason a build stops. Fill in what you have, then build again." saveLabel="Save and build again" onSave={() => again(s, run, true)} />}
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-        {taken && <Button variant="primary" onClick={() => void update()}>Update what’s live</Button>}
-        {noWebsite && <Button variant="primary" className="max-w-full" onClick={() => void newWebsite(run)}><span className="truncate">Create {String(run.input.domain)} on your plan</span></Button>}
-        {run.plans?.map((p) => <Button key={p.plan} variant="primary" className="max-w-full" onClick={() => void newWebsite(run, p.plan)}><span className="truncate">{p.websites.length ? `On the plan with ${p.websites.slice(0, 2).join(', ')}` : `On plan ${p.plan}`}</span></Button>)}
+        {taken && <Button variant="primary" onClick={() => update()}>Update what’s live</Button>}
+        {noWebsite && <Button variant="primary" className="max-w-full" onClick={() => newWebsite(run)}><span className="truncate">Create {String(run.input.domain)} on your plan</span></Button>}
+        {run.plans?.map((p) => <Button key={p.plan} variant="primary" className="max-w-full" onClick={() => newWebsite(run, p.plan)}><span className="truncate">{p.websites.length ? `On the plan with ${p.websites.slice(0, 2).join(', ')}` : `On plan ${p.plan}`}</span></Button>)}
         {step?.href && <Button variant="primary" onClick={() => navigate(step.href!)}>{step.label}</Button>}
         {(built || step?.kind === 'retry') && <Button variant={step?.kind === 'retry' || built ? 'primary' : 'secondary'} icon={<RefreshCw size={14} />} onClick={() => again(s, run, built)}>Try again</Button>}
         {step?.kind === 'ask' && <AskButton size="md" label="Ask Unit7 why" prompt={`Putting ${String(run.input.name)} live on ${run.where} failed: “${said(failed)}”. Why, and how do I fix it?`} />}

@@ -87,7 +87,7 @@ function Row({ name, part, human, done }: { name: string; part: Part; human: boo
         <p className="text-[13.5px] font-medium text-ink">{name} <span className="font-normal text-muted">· {look.word}</span></p>
         {[part.note, part.fix && part.advice, part.watching].filter(Boolean).map((t) => <p key={t} className={cx(WRAP, 'text-[12.5px] text-muted')}>{t}</p>)}
       </div>
-      {human && part.fix && <Button size="sm" variant="soft" loading={busy} onClick={() => void fix()}>{part.fix.label}</Button>}
+      {human && part.fix && <Button size="sm" variant="soft" loading={busy} onClick={() => fix()}>{part.fix.label}</Button>}
       {said && <div className="w-full"><SaidBox said={said} /></div>}
     </li>
   );
@@ -114,7 +114,7 @@ function Sending({ c, human, reload }: { c: Check; human: boolean; reload: () =>
   return (
     <Panel icon={<Send size={18} />} title="Sending" sub={c.sender ? <>Mail goes out as <span className={cx(WRAP, 'font-medium text-ink-2')}>{c.sender.from}</span>, through {c.sender.via}.</> : 'Nothing can send from this domain through Unit7 yet.'}
       badge={<Badge tone={c.sender ? 'ok' : 'neutral'}>{c.sender ? 'Set up' : 'Not set up'}</Badge>}>
-      {human && !c.sender && <Button variant="primary" icon={<Send size={15} />} loading={busy} onClick={() => void setup()}>Set up sending</Button>}
+      {human && !c.sender && <Button variant="primary" icon={<Send size={15} />} loading={busy} onClick={() => setup()}>Set up sending</Button>}
       {said && <SaidBox said={said} />}
       <ul className={cx('divide-y divide-line', !c.sender && human && 'mt-3')}>
         <Row name="SPF" part={c.spf} human={human} done={reload} />
@@ -211,10 +211,10 @@ function OneDomain({ domain, human }: { domain: string; human: boolean }) {
     <div className="w-full max-w-[880px] space-y-5 pb-16">
       <A href="/email" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted transition hover:text-ink"><ArrowLeft size={14} />All domains</A>
       <PageHeader title={<span className={WRAP}>{domain}</span>} subtitle={data?.verdict ?? 'Reading its DNS and your connected accounts…'}
-        actions={<Button variant="secondary" icon={<RefreshCw size={15} />} loading={checking} onClick={() => void check()}>Check it</Button>} />
+        actions={<Button variant="secondary" icon={<RefreshCw size={15} />} loading={checking} onClick={() => check()}>Check it</Button>} />
       {at && <p className="-mt-5 text-[12.5px] text-muted" role="status">Checked at {at}.</p>}
       {!data && !error && <div className="space-y-5"><Skeleton className="h-64 rounded-card" /><Skeleton className="h-48 rounded-card" /></div>}
-      {!data && error && <Card className="p-5"><ErrorLine text={error} title="Email" /><Button className="mt-3" variant="secondary" onClick={() => void reload()}>Try again</Button></Card>}
+      {!data && error && <Card className="p-5"><ErrorLine text={error} title="Email" /><Button className="mt-3" variant="secondary" onClick={() => reload()}>Try again</Button></Card>}
       {data && <><Sending c={data} human={human} reload={() => void reload()} /><Forwarding c={data} human={human} reload={() => void reload()} /></>}
       {data?.forwarding.state === 'on' && <p className="px-1 text-[12.5px] text-muted">To test a forward, send from another address: mail you send yourself can look lost, because some inboxes hide their own.</p>}
     </div>
